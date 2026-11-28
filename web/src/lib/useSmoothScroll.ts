@@ -1,7 +1,8 @@
 /**
- * Inertial wheel scrolling with Lenis, so scroll-linked scenes (the paper plane, the pinned How it
- * works beat) move smoothly instead of in wheel-sized jumps. Touch keeps native scrolling, and
- * nothing is installed when the reader prefers reduced motion.
+ * Smoothed wheel scrolling with Lenis, so scroll-linked scenes (the paper plane, the pinned How it
+ * works beat) move smoothly instead of in wheel-sized jumps. Tuned to feel direct: the page closes
+ * most of the gap to each wheel turn within a few frames, with only a short settle. Touch keeps
+ * native scrolling, and nothing is installed when the reader prefers reduced motion.
  *
  * The running instance is shared through this module so that scroll-linked code can draw in the
  * same frame Lenis moves the page (onSmoothScroll), and so programmatic scrolls go through Lenis
@@ -23,9 +24,9 @@ type Listener = (tick: SmoothScrollTick) => void
 let active: Lenis | null = null
 const listeners = new Set<Listener>()
 
-// In and out so long anchor jumps start and arrive gently instead of snapping off the mark.
-const glide = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-const JUMP = { duration: 1.15, easing: glide }
+// Anchor jumps leave at once and settle gently on the mark (ease out), and stay short.
+const glide = (t: number) => 1 - Math.pow(1 - t, 4)
+const JUMP = { duration: 0.8, easing: glide }
 
 /** Subscribe to every scroll Lenis drives. Returns the unsubscribe function. */
 export function onSmoothScroll(listener: Listener): () => void {
@@ -61,8 +62,8 @@ export function useSmoothScroll(): void {
     if (reduce) return
     const lenis = new Lenis({
       autoRaf: true,
-      // A little more glide than the default 0.1, still quick to answer a new wheel turn.
-      lerp: 0.09,
+      // Less trailing than the default 0.1: each frame covers 16% of the remaining distance.
+      lerp: 0.16,
       smoothWheel: true,
       // Wheel over a scrollable box (the question textarea, a wide table) scrolls that box.
       allowNestedScroll: true,
