@@ -805,3 +805,13 @@ and `vercel.json` are unchanged; notes and the contract table live in `docs/REVA
 *Why:* the page must make a student understand in seconds that dates come from code and cited
 rules, and look like a product with care behind it rather than a generic AI template.
 *Tradeoff:* the dark theme is dropped, and three new font files add weight to the first load.
+
+**D80. Show measured results instead of usage stats in the landing page's live section.**
+Owner-approved on 2026-11-28. The backend has no stats endpoint and none is added.
+- The "Measured" beat shows R14 and R12 from RESULTS.md with their caveat (builder written sets,
+  uncalibrated judge) and the regulation snapshot date that `GET /api/health` already returns.
+- `LIVE_ACTIVITY_SOURCE` in `web/src/config.ts` selects an optional activity strip: `"api"` (health
+  status only), `"mock"` (sample counters, always labelled "Demo data"), or `"off"` (default).
+*Why:* invented visitor or question counts on an immigration deadline tool would mislead, even with
+a label. *Tradeoff:* no live social proof until a real stats endpoint exists (listed under "Needs
+Backend" in `docs/REVAMP_NOTES.md`).
