@@ -1,7 +1,7 @@
 /**
  * ics: pure helpers that turn one Niyam answer into an iCalendar (RFC 5545) file.
  * Used by AddToCalendar (the "Add to calendar" action next to "Download PDF" in Results).
- * Data contract: `calendarEvents(reply)` lists one all-day event per dated deadline (a window
+ * Data contract: `calendarEvents(reply, asOf?)` lists one all-day event per dated deadline (a window
  * gives an "opens" and a "closes" event); `buildIcs(reply, asOf)` returns the whole file as a
  * string with CRLF line endings, lines folded at 75 octets and TEXT values escaped. `asOf` is the
  * answer's YYYY-MM-DD date and becomes DTSTAMP, so the same answer always yields the same file.
@@ -32,9 +32,10 @@ export interface CalendarEvent {
 /**
  * Every dated deadline in the answer, sorted by date then by the answer's own order. A finding
  * with an `opens` date is a window, so it gets "<rule> opens" and "<rule> closes"; a finding with
- * only `closes` is a single deadline titled by its rule. Rules that do not apply are skipped.
+ * only `closes` is a single deadline titled by its rule. Rules that do not apply are skipped, and
+ * with `asOf` so are dates before it, since an alarm for a past day is noise.
  */
-export function calendarEvents(reply: Reply): CalendarEvent[] {
+export function calendarEvents(reply: Reply, asOf?: string): CalendarEvent[] {
   const events: (CalendarEvent & { order: number })[] = []
   reply.findings.forEach((finding, index) => {
     if (finding.status === 'not_applicable') return
@@ -48,8 +49,9 @@ export function calendarEvents(reply: Reply): CalendarEvent[] {
       events.push(makeEvent(finding, 'closes', finding.closes, name, index * 2 + 1))
     }
   })
-  events.sort((a, b) => (a.date === b.date ? a.order - b.order : a.date < b.date ? -1 : 1))
-  return events.map(({ order: _order, ...event }) => event)
+  const ahead = asOf === undefined ? events : events.filter((event) => event.date >= asOf)
+  ahead.sort((a, b) => (a.date === b.date ? a.order - b.order : a.date < b.date ? -1 : 1))
+  return ahead.map(({ order: _order, ...event }) => event)
 }
 
 function makeEvent(finding: Finding, edge: 'opens' | 'closes', date: string, title: string, order: number) {
@@ -57,7 +59,7 @@ function makeEvent(finding: Finding, edge: 'opens' | 'closes', date: string, tit
   return { uid: `${rule}-${edge}-${compact(date)}@niyam`, date, title, finding, order }
 }
 
-/** The whole .ics file for one answer. Empty of events when the answer has no dated deadlines. */
+/** The whole .ics file for one answer. Empty of events when no dated deadline is on or after asOf. */
 export function buildIcs(reply: Reply, asOf: string): string {
   const stamp = `${compact(asOf)}T000000Z`
   const lines = [
@@ -68,7 +70,7 @@ export function buildIcs(reply: Reply, asOf: string): string {
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeText('Niyam deadlines')}`,
   ]
-  for (const event of calendarEvents(reply)) {
+  for (const event of calendarEvents(reply, asOf)) {
     lines.push(
       'BEGIN:VEVENT',
       `UID:${event.uid}`,

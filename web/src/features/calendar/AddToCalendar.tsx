@@ -17,7 +17,7 @@ import './calendar.css'
 const SAVED_MS = 2400
 
 export function AddToCalendar({ reply, asOf }: { reply: Reply; asOf: string }) {
-  const count = useMemo(() => calendarEvents(reply).length, [reply])
+  const count = useMemo(() => calendarEvents(reply, asOf).length, [reply, asOf])
   const [saved, setSaved] = useState(false)
   const [message, setMessage] = useState('')
   const timer = useRef<number | undefined>(undefined)

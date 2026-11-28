@@ -88,7 +88,7 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
   }
   const deadline = headlineDeadline(reply.findings, asOf)
   const dated = reply.findings.filter((f) => f.opens || f.closes)
-  const hasCalendarDates = calendarEvents(reply).length > 0
+  const hasCalendarDates = calendarEvents(reply, asOf).length > 0
   const facts = Object.entries(reply.facts).filter(
     ([, value]) => value !== null && !(Array.isArray(value) && value.length === 0),
   )
