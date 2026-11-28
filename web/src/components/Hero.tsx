@@ -3,8 +3,8 @@
  * and white clouds (HERO_SKY), masked and veiled so it fades into the white to blue gradient and
  * every line of text keeps AA contrast. On wide screens it drifts a little slower than the page
  * (useParallax, transform only); on phones and under reduced motion it holds still. Over it sit
- * a soft glow and a faint field of day squares, a status pill with the regulation date and an
- * "Open source" badge linking to the repository, a two tone headline whose words rise out of
+ * a soft glow and a faint field of day squares, a status pill with the regulation and its
+ * freshness against eCFR (features/freshness) and an "Open source" badge linking to the repository, a two tone headline whose words rise out of
  * their own masks, a strip of days ticking under it, and the question card (the primary CTA,
  * passed in as children) with trust notes beneath it. After the first question the card is
  * scanned in place, so the trust notes and the plane fallback step aside (CSS, keyed on the
@@ -16,7 +16,7 @@
  */
 import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-import { formatDate } from '../lib/format'
+import { RegulationFreshness } from '../features/freshness'
 import { Icon } from './Icon'
 import { HERO_SKY, useParallax } from './media'
 import { useOffscreenPause } from './passport/useOffscreenPause'
@@ -64,11 +64,10 @@ export function Hero({ children, snapshot }: { children: ReactNode; snapshot: st
           <span className={snapshot ? 'live-dot' : 'hero-pill-square'} aria-hidden="true" />
           <span>OPT, STEM OPT and cap-gap</span>
           <span className="hero-pill-sep" aria-hidden="true" />
-          <span className="hero-pill-cfr mono">
-            8 CFR 214.2(f){snapshot ? `, as of ${formatDate(snapshot)}` : ''}
-          </span>
-          {/* FRESHNESS STATUS SLOT: the freshness feature renders its status element here,
-              after the regulation date and before the Open source badge. */}
+          <span className="hero-pill-cfr mono">8 CFR 214.2(f)</span>
+          {/* Niyam's copy of the regulation against the latest eCFR amendment; renders nothing
+              while loading or when eCFR cannot be reached. */}
+          <RegulationFreshness snapshot={snapshot} />
           <a className="hero-oss" href={REPO} target="_blank" rel="noopener noreferrer">
             <Icon name="github" />
             Open source

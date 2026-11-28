@@ -5,10 +5,10 @@
  * project column links to the source with the GitHub mark and notes the MIT license. It also
  * mounts the recorded answer's print sheet (hidden on screen), so printing the homepage yields a
  * complete answer document.
- * Story beat: none (after beat 8).
+ * Story beat: none (after beat 9).
  * Props: `snapshot` is the eCFR snapshot date from /api/health (YYYY-MM-DD), or null when unknown.
  */
-import { formatDate } from '../lib/format'
+import { RegulationFreshness } from '../features/freshness'
 import { Icon, Mark, Wordmark, type IconName } from './Icon'
 import { RecordedPrint } from './print/RecordedPrint'
 
@@ -127,10 +127,10 @@ export function Footer({ snapshot }: { snapshot: string | null }) {
               <strong>Not legal advice.</strong> Niyam explains 8 CFR 214.2(f) and computes dates
               from what you tell it. Confirm every deadline with your DSO.
             </p>
-            <p className="footer-meta">
-              {snapshot ? `Regulation text as of ${formatDate(snapshot)} (eCFR). ` : ''}
-              Follow-up questions stay in this page only and clear on reload. No accounts.
-            </p>
+            <div className="footer-meta">
+              <RegulationFreshness snapshot={snapshot} variant="footer" />
+              <p>Follow-up questions stay in this page only and clear on reload. No accounts.</p>
+            </div>
           </div>
         </div>
 

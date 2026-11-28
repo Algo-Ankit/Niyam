@@ -211,7 +211,15 @@
 }
 
 .footer-meta {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
   color: var(--footer-muted);
+}
+
+.footer-meta p {
+  margin: 0;
 }
 
 /*
