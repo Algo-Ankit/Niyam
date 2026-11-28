@@ -2386,6 +2386,80 @@
   }
 }
 
+/*
+ * Story photos (components/media/Photo, files in STORY_PHOTOS). Two placements, both inside a
+ * beat's .wrap and both capped at the stage width so photos never outrun the text above them.
+ *  .beat-photo       one wide band: 21:9 on wide screens, 16:10 on tablets, 4:3 on phones.
+ *  .beat-photo-duo   a pair: a square photo and a 2:1 photo of equal height on wide screens,
+ *                    two 4:5 portraits side by side on phones.
+ *  .beat-photo-lead  added to .beat-photo when the band opens a beat above its head.
+ * The frames crop with object-fit: cover; each photo's `position` keeps its subject in view.
+ */
+.beat-photo,
+.beat-photo-duo {
+  max-width: 1040px;
+  margin: var(--beat-gap) auto 0;
+}
+
+.beat-photo .photo-frame {
+  aspect-ratio: 21 / 9;
+}
+
+.beat-photo-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--s4);
+}
+
+.beat-photo-duo > .photo:first-child .photo-frame {
+  aspect-ratio: 1;
+}
+
+.beat-photo-duo > .photo:last-child .photo-frame {
+  aspect-ratio: 2 / 1;
+}
+
+/* After a head the photo follows the lede closely; a lead photo opens the beat above its head. */
+.beat-head + .beat-photo,
+.beat-head + .beat-photo-duo {
+  margin-top: var(--s10);
+}
+
+.beat-photo.beat-photo-lead {
+  margin: 0 auto var(--s10);
+}
+
+@media (max-width: 899px) {
+  .beat-photo .photo-frame {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 599px) {
+  .beat-photo .photo-frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .beat-photo-duo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s3);
+  }
+
+  .beat-photo-duo > .photo:first-child .photo-frame,
+  .beat-photo-duo > .photo:last-child .photo-frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Two narrow portraits leave no room for a tag; the beat's headline carries the message. */
+  .beat-photo-duo .photo-caption {
+    display: none;
+  }
+
+  .beat-photo-duo .photo-frame {
+    border-radius: var(--radius-md);
+  }
+}
+
 /* Reduced motion: every beat rests in its final, ordered, fully readable state. */
 
 @media (prefers-reduced-motion: reduce) {
