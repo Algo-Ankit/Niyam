@@ -6,6 +6,8 @@
  * one English "message" string that AskForm passes to onAsk; nothing else leaves the card. Dates
  * are sent as YYYY-MM-DD, which the extract stage reads exactly.
  * mrzLines builds the card's machine readable style strip only from what the student typed.
+ * fieldsFromValues and valuesFromFields turn the card into a flat string record and back, for an
+ * optional saved profile (topic, dates, yes boxes and fiscal year; never the note or free text).
  */
 
 export type TopicId = 'opt' | 'unemployment' | 'stem' | 'capgap'
@@ -47,7 +49,10 @@ export const NOTE_MAX = 300
 
 export interface DateField {
   key: DateKey
+  /** The full name, used inside the composed sentence. */
   label: string
+  /** The short card label, printed in mono uppercase. */
+  short: string
   required: boolean
 }
 
@@ -60,19 +65,19 @@ export interface Topic {
   dates: DateField[]
   /** The optional job pair, drawn as one row (Unemployment days only). */
   jobPair: boolean
-  /** A required yes box. */
-  check: { key: CheckKey; label: string; hint: string } | null
+  /** A required yes box: `title` is the card label, `label` the box text, `hint` its error. */
+  check: { key: CheckKey; title: string; label: string; hint: string } | null
   fiscalYear: boolean
 }
 
 export const TOPICS: Topic[] = [
   {
     id: 'opt',
-    label: 'OPT filing window',
+    label: 'OPT filing',
     code: 'FILING<WINDOW',
     dates: [
-      { key: 'programEnd', label: 'Program end date', required: true },
-      { key: 'optRec', label: 'DSO recommended OPT on', required: false },
+      { key: 'programEnd', label: 'Program end date', short: 'Program end', required: true },
+      { key: 'optRec', label: 'DSO recommended OPT on', short: 'DSO recommended OPT', required: false },
     ],
     jobPair: false,
     check: null,
@@ -83,8 +88,8 @@ export const TOPICS: Topic[] = [
     label: 'Unemployment days',
     code: 'UNEMPLOYMENT',
     dates: [
-      { key: 'programEnd', label: 'Program end date', required: true },
-      { key: 'eadStart', label: 'OPT EAD start date', required: true },
+      { key: 'programEnd', label: 'Program end date', short: 'Program end', required: true },
+      { key: 'eadStart', label: 'OPT EAD start date', short: 'EAD start', required: true },
     ],
     jobPair: true,
     check: null,
@@ -92,19 +97,20 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'stem',
-    label: 'STEM extension',
+    label: 'STEM OPT',
     code: 'STEM<EXTENSION',
     dates: [
-      { key: 'optEnd', label: 'OPT end date', required: true },
-      { key: 'stemRec', label: 'DSO recommended STEM OPT on', required: false },
+      { key: 'optEnd', label: 'OPT end date', short: 'OPT end', required: true },
+      { key: 'stemRec', label: 'DSO recommended STEM OPT on', short: 'DSO recommended STEM', required: false },
     ],
     jobPair: false,
     // The STEM filing rule only runs for a degree on the STEM list, so the card asks instead of
     // assuming it.
     check: {
       key: 'stemDegree',
-      label: 'My degree is on the STEM designated degree list',
-      hint: 'The STEM extension needs a degree on the STEM list. Tick this if yours is.',
+      title: 'STEM degree',
+      label: 'On the STEM designated degree list',
+      hint: 'Needed for the STEM extension.',
     },
     fiscalYear: false,
   },
@@ -112,12 +118,13 @@ export const TOPICS: Topic[] = [
     id: 'capgap',
     label: 'Cap-gap',
     code: 'CAP<GAP',
-    dates: [{ key: 'optEnd', label: 'OPT end date', required: true }],
+    dates: [{ key: 'optEnd', label: 'OPT end date', short: 'OPT end', required: true }],
     jobPair: false,
     check: {
       key: 'h1bFiled',
-      label: 'An H-1B petition was filed for me on or before April 1',
-      hint: 'Cap-gap only covers a student with a filed H-1B petition. Tick this if yours was.',
+      title: 'H-1B petition',
+      label: 'Filed for me on or before April 1',
+      hint: 'Needed for cap-gap.',
     },
     fiscalYear: true,
   },
@@ -135,41 +142,40 @@ function validDate(value: string): boolean {
   return year >= 2000 && year <= 2100
 }
 
-// "Program end date" reads "program end date" mid sentence; "OPT end date" keeps its acronym.
-const lower = (label: string) => (/^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label)
-
-/** Required fields still empty, as short phrases for the hint next to the button. */
-export function missingRequired(topic: Topic, v: Values): string[] {
-  const missing = topic.dates.filter((d) => d.required && v[d.key] === '').map((d) => lower(d.label))
-  if (topic.check && !v[topic.check.key]) missing.push(topic.id === 'stem' ? 'the STEM degree box' : 'the H-1B petition box')
-  return missing
-}
+const CHECK_DATE = 'Check this date.'
 
 /**
- * One human hint per field that needs one. The card shows a hint only once that field was
- * touched, so nothing turns red while the student is still on their way to it.
+ * One short hint per field that needs one. The card shows a hint only after a submit attempt, or
+ * once a field holding a value was left, so nothing turns red while the student is on the way.
  */
 export function fieldErrors(topic: Topic, v: Values): Partial<Record<FieldKey, string>> {
   const errors: Partial<Record<FieldKey, string>> = {}
   for (const d of topic.dates) {
     const value = v[d.key]
-    if (value === '' && d.required) errors[d.key] = `Add your ${lower(d.label)}.`
-    else if (value !== '' && !validDate(value)) errors[d.key] = 'Check this date, including the year.'
+    if (value === '' && d.required) errors[d.key] = 'Required.'
+    else if (value !== '' && !validDate(value)) errors[d.key] = CHECK_DATE
   }
   if (topic.jobPair) {
-    if (v.jobStart !== '' && !validDate(v.jobStart)) errors.jobStart = 'Check this date, including the year.'
-    if (v.jobEnd !== '' && !validDate(v.jobEnd)) errors.jobEnd = 'Check this date, including the year.'
-    else if (v.jobEnd !== '' && v.jobStart === '') errors.jobEnd = 'Add the day this job started too.'
-    else if (v.jobEnd !== '' && v.jobStart !== '' && v.jobEnd < v.jobStart)
-      errors.jobEnd = 'The job ends before it starts. Check both dates.'
+    if (v.jobStart !== '' && !validDate(v.jobStart)) errors.jobStart = CHECK_DATE
+    if (v.jobEnd !== '' && !validDate(v.jobEnd)) errors.jobEnd = CHECK_DATE
+    else if (v.jobEnd !== '' && v.jobStart === '') errors.jobEnd = 'Add the job start too.'
+    else if (v.jobEnd !== '' && v.jobStart !== '' && v.jobEnd < v.jobStart) errors.jobEnd = 'Ends before it starts.'
   }
   if (topic.check && !v[topic.check.key]) errors[topic.check.key] = topic.check.hint
   if (topic.fiscalYear && v.fiscalYear !== '') {
     const fy = v.fiscalYear.trim()
-    if (!/^\d{4}$/.test(fy) || Number(fy) < 2000 || Number(fy) > 2100)
-      errors.fiscalYear = 'Use the 4 digit fiscal year, for example 2027.'
+    if (!/^\d{4}$/.test(fy) || Number(fy) < 2000 || Number(fy) > 2100) errors.fiscalYear = 'Use 4 digits, like 2027.'
   }
   return errors
+}
+
+/** Field keys in card order, for focusing the first one that needs attention. */
+export function fieldOrder(topic: Topic): FieldKey[] {
+  const keys: FieldKey[] = topic.dates.map((d) => d.key)
+  if (topic.jobPair) keys.push('jobStart', 'jobEnd')
+  if (topic.fiscalYear) keys.push('fiscalYear')
+  if (topic.check) keys.push(topic.check.key)
+  return keys
 }
 
 export function canCompose(topic: Topic, v: Values): boolean {
@@ -248,4 +254,34 @@ export function mrzLines(code: string, dates: string[], extra = ''): [string, st
 
 export function datesInText(text: string): string[] {
   return [...text.matchAll(/\b(\d{4}-\d{2}-\d{2})\b/g)].map((m) => m[1] ?? '').filter(validDate).slice(0, 4)
+}
+
+/** A flat string record of the card, for an optional saved profile. */
+export type Fields = Record<string, string>
+
+const DATE_KEYS: DateKey[] = ['programEnd', 'optRec', 'eadStart', 'jobStart', 'jobEnd', 'optEnd', 'stemRec']
+const CHECK_KEYS: CheckKey[] = ['stemDegree', 'h1bFiled']
+
+/** The topic, dates, yes boxes ("yes" or "") and fiscal year. The note is never included. */
+export function fieldsFromValues(topicId: TopicId, v: Values): Fields {
+  const fields: Fields = { topic: topicId }
+  for (const key of DATE_KEYS) fields[key] = v[key]
+  for (const key of CHECK_KEYS) fields[key] = v[key] ? 'yes' : ''
+  fields.fiscalYear = v.fiscalYear
+  return fields
+}
+
+/** Reads a saved record back, keeping only well formed values; anything else starts empty. */
+export function valuesFromFields(fields: Fields | undefined): { topicId: TopicId | null; values: Values } {
+  const values: Values = { ...EMPTY_VALUES }
+  if (!fields) return { topicId: null, values }
+  for (const key of DATE_KEYS) {
+    const value = fields[key] ?? ''
+    if (validDate(value)) values[key] = value
+  }
+  for (const key of CHECK_KEYS) values[key] = fields[key] === 'yes' || fields[key] === 'true'
+  const fy = fields.fiscalYear ?? ''
+  if (/^\d{4}$/.test(fy)) values.fiscalYear = fy
+  const topicId = TOPICS.find((t) => t.id === fields.topic)?.id ?? null
+  return { topicId, values }
 }

@@ -1,38 +1,42 @@
 /*
- * The question box: the hero's Niyam student work record card (guided fields, free text, and the
- * in place scan), the follow-up form, the conversation line and earlier turns.
+ * The question box: the hero's Niyam student work record card (Guided or Free text, and the in
+ * place scan), the follow-up form, the conversation line and earlier turns.
  *
- * Passport visual language (shared with the scan strip in pipeline.css): paper white with a
- * faint guilloche, a mono top band over a hairline, a photo slot holding the Niyam mark, mono
- * uppercase 11px labels over mono 15px values, round ink stamps, a two line machine readable
- * style strip and the line "Niyam work record. Not an official document."
- * Motion: micro-interactions 120 to 200 ms, reveals 250 to 450 ms, transform and opacity only.
+ * The card borrows the shape of a travel visa foil, as inspiration only: a colored header band
+ * over a sky photo, a toolbar with the Guided or Free text toggle, a photo slot holding the Niyam
+ * mark, a two column grid of mono uppercase 11px labels over 15px values, a faint guilloche and a
+ * ghost of the mark, round ink stamps, a two line machine readable style strip and the line
+ * "Niyam work record. Not an official document." No seals, flags, official names or numbers.
+ * Motion: micro-interactions 120 to 200 ms, reveals 220 to 400 ms, transform and opacity only.
  */
 
 .ask {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
 }
 
 /* Card */
 
 .pp-card {
-  --pp-pad: 24px;
+  --pp-pad: var(--s6);
+  --pp-photo: 92px;
   position: relative;
   container-type: inline-size;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto 1fr auto auto auto;
-  background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+  /* The strip clips its overflow, so its row is max-content: the card grows instead of the strip. */
+  grid-template-rows: auto auto 1fr auto max-content auto;
+  background: linear-gradient(165deg, var(--paper) 0%, #f8faff 55%, var(--sky-1) 100%);
   border: 1px solid var(--line-strong);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   box-shadow:
     0 1px 0 rgb(10 22 48 / 0.04),
     0 2px 6px -2px rgb(10 22 48 / 0.06),
     0 28px 56px -32px rgb(10 22 48 / 0.34);
 }
 
-/* Clipped layers: the guilloche paper and the scan light. */
+/* Clipped layers: the guilloche paper (with the ghost mark) and the scan light. */
 .pp-paper,
 .pp-scanbox {
   position: absolute;
@@ -56,7 +60,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 .pp-guilloche path {
@@ -74,6 +78,7 @@
 }
 
 .pp-band,
+.pp-bar,
 .pp-body,
 .pp-slot,
 .pp-mrz,
@@ -82,135 +87,131 @@
   z-index: 1;
 }
 
-/* Top band: the codes over a hairline, then the topic tabs. */
+/* Header band: navy over a sky photo, white mono codes. */
 
 .pp-band {
-  display: grid;
-  gap: 10px;
-  padding: 12px var(--pp-pad);
-  border-bottom: 1px solid var(--line);
-}
-
-.pp-band-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--s3);
+  min-height: 40px;
+  padding: 0 var(--pp-pad);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  background:
+    linear-gradient(90deg, rgb(10 22 48 / 0.94) 0%, rgb(10 22 48 / 0.78) 45%, rgb(23 52 184 / 0.72) 100%),
+    url('/images/story/sky-clouds.jpg') center 38% / cover no-repeat,
+    var(--ink);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 1.3;
   text-transform: uppercase;
+  color: var(--paper);
 }
 
 .pp-code {
   letter-spacing: 0.16em;
-  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pp-band-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pp-band-end .icon {
+  width: 14px;
+  height: 14px;
 }
 
 .pp-band-title {
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  min-width: 0;
+  letter-spacing: var(--tracking-label);
+  color: rgb(255 255 255 / 0.86);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Topic tabs: a radio group drawn as a segmented control; arrow keys move between topics. */
+/* Toolbar: the Guided or Free text toggle, and the ask date. */
 
-.pp-topics {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+.pp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 14px var(--pp-pad) 0;
 }
 
-.pp-topic-row {
-  display: flex;
-  gap: 2px;
+.pp-mode {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: 232px;
   padding: 3px;
   background: var(--paper-2);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
-.pp-topic {
-  position: relative;
-  flex: 1 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 560;
-  line-height: 1.2;
-  color: var(--ink-2);
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
-  transition:
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
-}
-
-.pp-topic:hover {
-  background: rgb(255 255 255 / 0.7);
-  color: var(--ink);
-}
-
-.pp-topic.is-active {
+.pp-mode-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: var(--radius-pill);
   background: var(--paper);
-  color: var(--ink);
   box-shadow:
     inset 0 0 0 1px var(--line-strong),
     0 1px 2px rgb(10 22 48 / 0.1);
+  transition: transform var(--dur-base) var(--ease-soft);
 }
 
-.pp-topic:has(input:focus-visible) {
-  box-shadow: var(--focus);
+.pp-mode[data-mode='free'] .pp-mode-thumb {
+  transform: translateX(100%);
 }
 
-.pp-topics:disabled .pp-topic {
-  cursor: default;
+.pp-mode-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--chip-h);
+  padding: 0 var(--s4);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 560;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--dur-instant) var(--ease-out);
 }
 
-.pp-topics:disabled .pp-topic:not(.is-active) {
-  opacity: 0.55;
-  background: transparent;
-}
-
-/* Body: the photo slot beside the fields, with the round stamps laid over the photo corner. */
-
-.pp-body {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-  padding: 18px var(--pp-pad) 16px;
-}
-
-.pp-photo {
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-}
-
-.pp-photo-tile {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 100px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 100%);
-  box-shadow: inset 0 0 0 1px #cddafa;
+.pp-mode-opt:hover,
+.pp-mode-opt.is-active {
   color: var(--ink);
 }
 
+.pp-mode-opt:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+
+.pp-mode[aria-disabled='true'] .pp-mode-opt {
+  cursor: default;
+}
+
+.pp-mode[aria-disabled='true'] .pp-mode-opt:not(.is-active) {
+  opacity: 0.55;
+}
+
 .pp-asked {
-  display: grid;
-  gap: 3px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s2);
+  min-width: 0;
 }
 
 .pp-value {
@@ -221,33 +222,108 @@
   white-space: nowrap;
 }
 
-.pp-label {
+/* Body: the photo slot beside the field grid, with the round stamps laid over the photo corner. */
+
+.pp-body {
+  display: grid;
+  grid-template-columns: var(--pp-photo) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s5);
+  padding: var(--s4) var(--pp-pad);
+}
+
+.pp-photo-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--pp-photo);
+  aspect-ratio: 92 / 112;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.08) 0%, rgb(10 22 48 / 0.16) 100%),
+    url('/images/story/sky-clouds.jpg') 42% 50% / cover no-repeat,
+    var(--sky-2);
+  box-shadow:
+    inset 0 0 0 1px rgb(10 22 48 / 0.14),
+    0 1px 2px rgb(10 22 48 / 0.08);
+}
+
+.pp-photo-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.94);
+  color: var(--ink);
+  box-shadow: 0 6px 16px -8px rgb(10 22 48 / 0.5);
+}
+
+.pp-photo {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+}
+
+/* A pale second copy of the mark under the photo, the way a foil repeats its portrait small. */
+.pp-ghost {
+  color: var(--ink-2);
+  opacity: 0.14;
+}
+
+.pp-ghost svg {
   display: block;
+}
+
+.pp-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
   padding: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 400;
   line-height: 1.3;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .pp-opt {
+  flex: none;
+  font-size: 10px;
   letter-spacing: 0.04em;
   text-transform: none;
+  color: var(--muted);
 }
 
 .pp-main {
   min-width: 0;
 }
 
-/* Fields */
+/* A mode switch fades the new pane in, once. */
+.pp-pane {
+  animation: pp-pane-in var(--dur-base) var(--ease-out) both;
+}
+
+@keyframes pp-pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Fields: two columns of labelled cells. */
 
 .pp-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 16px;
+  gap: var(--s3) var(--s4);
 }
 
 .pp-field {
@@ -272,25 +348,88 @@
   margin-bottom: 6px;
 }
 
+/* Topic: a row of chips; arrow keys move between them (native radios). */
+
+.pp-topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  clear: both;
+}
+
+.pp-topic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--chip-h);
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.92);
+  font-size: var(--text-sm);
+  font-weight: 560;
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.pp-topic:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.pp-topic:active {
+  transform: scale(var(--press-scale));
+}
+
+.pp-topic.is-active {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.pp-topic:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+
+.pp-topics:disabled .pp-topic {
+  cursor: default;
+  transform: none;
+}
+
+.pp-topics:disabled .pp-topic:not(.is-active) {
+  opacity: 0.55;
+  border-color: var(--line);
+}
+
+/* Inputs */
+
 .pp-input {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 38px;
+  min-height: var(--input-h);
   margin: 0;
-  padding: 0 12px;
+  padding: 0 var(--s3);
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.92);
+  background: rgb(255 255 255 / 0.94);
   font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 36px;
+  font-size: var(--text-md);
+  line-height: calc(var(--input-h) - 2px);
   color: var(--ink);
   -webkit-appearance: none;
   appearance: none;
   transition:
-    border-color 140ms var(--ease-out),
-    background-color 140ms var(--ease-out);
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
 }
 
 .pp-input::placeholder {
@@ -309,7 +448,7 @@
 .pp-input::-webkit-calendar-picker-indicator {
   opacity: 0.55;
   cursor: pointer;
-  transition: opacity 140ms var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .pp-input:hover::-webkit-calendar-picker-indicator {
@@ -338,49 +477,36 @@
 }
 
 .pp-error {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--alert);
-  animation: pp-fade 200ms var(--ease-out) both;
+  animation: pp-fade 180ms var(--ease-out) both;
 }
 
 .pp-textarea {
   min-height: 116px;
-  padding: 10px 12px;
+  padding: 10px var(--s3);
   resize: vertical;
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: var(--text-md);
+  line-height: var(--leading);
 }
 
-/* The optional job: two dates on one row. */
-.pp-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  clear: both;
-}
-
-.pp-pair-item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.pp-sublabel {
-  font-size: 13px;
+.pp-hint {
+  font-size: var(--text-sm);
+  line-height: 1.4;
   color: var(--muted);
+  text-wrap: pretty;
 }
 
-/* Yes box */
+/* Yes box, the same height as an input so a row stays even. */
 .pp-check {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
+  min-height: var(--input-h);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--ink);
   cursor: pointer;
 }
@@ -389,7 +515,7 @@
   flex: none;
   width: 18px;
   height: 18px;
-  margin: 1px 0 0;
+  margin: 0;
   border: 1.5px solid var(--line-strong);
   border-radius: 5px;
   background: var(--paper) center / 12px 12px no-repeat;
@@ -397,9 +523,9 @@
   appearance: none;
   cursor: pointer;
   transition:
-    background-color 140ms var(--ease-out),
-    border-color 140ms var(--ease-out),
-    transform 120ms var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
 }
 
 .pp-checkbox:checked {
@@ -430,7 +556,7 @@
   display: flex;
   align-items: center;
   border-color: transparent;
-  background: rgb(238 243 255 / 0.55);
+  background: rgb(238 243 255 / 0.6);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -450,7 +576,7 @@
   color: var(--ink);
   -webkit-text-fill-color: var(--ink);
   border-color: transparent;
-  background: rgb(238 243 255 / 0.55);
+  background: rgb(238 243 255 / 0.6);
   resize: none;
 }
 
@@ -458,7 +584,7 @@
 
 .pp-slot {
   display: grid;
-  padding: 0 var(--pp-pad) 16px;
+  padding: 0 var(--pp-pad) var(--s4);
   scroll-margin-top: 72px;
 }
 
@@ -470,7 +596,7 @@
 .pp-actions,
 .pp-scanrow {
   transition:
-    opacity 220ms var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
     visibility 0s linear 0s;
 }
 
@@ -486,60 +612,33 @@
 .pp-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-end;
+  gap: var(--s4);
 }
 
-.pp-actions-text {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
+.pp-attempt {
+  flex: 1 1 auto;
   min-width: 0;
-}
-
-.pp-hint {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.4;
-  color: var(--muted);
-  text-wrap: pretty;
+  color: var(--alert);
 }
 
-.pp-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--blue);
-  text-decoration: underline;
-  text-decoration-color: rgb(31 69 229 / 0.35);
-  text-underline-offset: 3px;
-  transition:
-    color 140ms var(--ease-out),
-    text-decoration-color 140ms var(--ease-out);
-}
-
-.pp-link:hover:not(:disabled) {
-  color: var(--blue-deep);
-  text-decoration-color: currentColor;
-}
-
-.pp-link:disabled {
-  color: var(--muted);
+.pp-attempt:empty {
+  display: none;
 }
 
 .pp-submit {
   flex: none;
-  min-height: 40px;
+  min-height: var(--btn-h);
   padding: 0 18px;
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .pp-scanrow {
   display: grid;
   align-content: start;
-  gap: 8px;
+  gap: var(--s2);
 }
 
 .pp-scan-note {
@@ -548,15 +647,15 @@
   align-items: baseline;
   gap: 2px 10px;
   min-height: 1.45em;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--muted);
 }
 
 .pp-scan-status {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   color: var(--blue);
@@ -594,7 +693,7 @@
 .pp-fine {
   padding: 6px var(--pp-pad) 14px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--muted);
 }
@@ -646,15 +745,16 @@
 .pp-stamp-word {
   padding: 2px 0;
   border-block: 1px solid currentColor;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0.06em;
 }
 
+/* DEADLINE lands at the top right of the fields; CHECKED or STOPPED on the paper under the photo. */
 .pp-stamp-deadline {
-  top: 6px;
-  left: calc(var(--pp-pad) - 10px);
+  top: 2px;
+  right: var(--pp-pad);
   width: 64px;
   height: 64px;
 }
@@ -664,8 +764,8 @@
 }
 
 .pp-stamp-checked {
-  top: 76px;
-  left: calc(var(--pp-pad) + 18px);
+  top: 104px;
+  left: calc(var(--pp-pad) + 6px);
 }
 
 @keyframes pp-stamp-press {
@@ -733,7 +833,7 @@
   position: absolute;
   inset: -4px -6px;
   z-index: -1;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--blue-soft);
   opacity: 0;
   pointer-events: none;
@@ -756,56 +856,39 @@
   }
 }
 
-/* Wide screens: the record keeps a passport data page's proportions. */
+/*
+ * Wide screens: the record keeps a foil's landscape proportions when its content allows. The
+ * explicit width keeps the ratio from widening the card when its content is taller.
+ */
 @media (min-width: 720px) {
   .pp-card {
+    width: 100%;
     aspect-ratio: 1.42;
   }
 }
 
-/* Narrow cards: the photo slot becomes a small row, fields stack, tabs form a 2 by 2 grid. */
+/* Narrower cards: a smaller photo, the band title gives way, the toggle fills the row. */
 
 @container (max-width: 560px) {
-  .pp-band {
-    padding: 12px 16px;
-  }
-
-  .pp-band-title {
-    display: none;
-  }
-
-  .pp-topic-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-radius: 14px;
-  }
-
-  .pp-topic {
-    border-radius: 10px;
-    padding: 0 8px;
+  .pp-card {
+    --pp-pad: var(--s4);
+    --pp-photo: 68px;
   }
 
   .pp-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    padding: 14px 16px;
+    gap: var(--s4);
+    padding: 14px var(--pp-pad);
   }
 
-  .pp-photo {
-    grid-template-columns: 44px auto;
-    align-items: center;
-    gap: 12px;
+  .pp-photo-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
   }
 
-  .pp-photo-tile {
-    width: 44px;
-    height: 52px;
-    border-radius: 10px;
-  }
-
-  .pp-photo-tile svg {
-    width: 24px;
-    height: 24px;
+  .pp-photo-mark svg {
+    width: 22px;
+    height: 22px;
   }
 
   .pp-stamp {
@@ -814,56 +897,62 @@
   }
 
   .pp-stamp-deadline {
-    top: 4px;
-    left: auto;
-    right: 86px;
     width: 56px;
     height: 56px;
   }
 
   .pp-stamp-checked {
-    top: 2px;
-    left: auto;
-    right: 14px;
-  }
-
-  .pp-slot {
-    padding: 0 16px 14px;
+    top: 78px;
+    left: calc(var(--pp-pad) + 2px);
   }
 
   .pp-actions {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 10px;
   }
 
   .pp-submit {
     width: 100%;
   }
 
-  .pp-mrz {
-    margin: 0 16px;
-    font-size: min(13px, calc((100cqi - 32px) / 29));
-  }
-
   .pp-fine {
-    padding: 6px 16px 12px;
+    padding: 6px var(--pp-pad) 12px;
   }
 }
 
-@container (max-width: 440px) {
+@container (max-width: 480px) {
+  .pp-band-title,
+  .pp-asked,
+  .pp-photo,
+  .pp-ghost {
+    display: none;
+  }
+
+  .pp-mode {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pp-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .pp-fields {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
   }
 
-  .pp-pair {
-    gap: 10px;
+  /* Without the photo, the stamps sit at the top right of the fields. */
+  .pp-stamp-deadline {
+    top: 2px;
+    left: auto;
+    right: 84px;
   }
 
-  .pp-pair-item {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+  .pp-stamp-checked {
+    top: 0;
+    left: auto;
+    right: var(--pp-pad);
   }
 
   .pp-input {
@@ -1183,10 +1272,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pp-mode-thumb,
+  .pp-mode-opt,
   .pp-topic,
   .pp-input,
   .pp-checkbox,
-  .pp-link,
   .pp-actions,
   .pp-scanrow,
   .pp-scanlight,
@@ -1199,6 +1289,7 @@
 
   .pp-card[data-scan='scanning'] .pp-scanlight,
   .pp-card[data-scan='scanning'] .pp-field::after,
+  .pp-pane,
   .pp-stamp,
   .pp-error,
   .session-bar {
@@ -1212,7 +1303,8 @@
   }
 
   .ask-sample:hover:not(:disabled) .ask-sample-icon,
-  .pp-checkbox:active:not(:disabled) {
+  .pp-checkbox:active:not(:disabled),
+  .pp-topic:active {
     transform: none;
   }
 }
