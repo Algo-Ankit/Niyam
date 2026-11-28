@@ -11,7 +11,8 @@
  * move and select, the panel is focusable and labelled by its tab. Only the open panel is
  * mounted, and each panel's code is loaded on first use (hovering or focusing a tab starts the
  * download early), so the page itself stays light. Panels cross fade with opacity and a 6px
- * rise; under reduced motion they swap in place.
+ * rise; under reduced motion they swap in place. When the tab row is wider than the screen it
+ * scrolls inside itself: its hidden side fades out, and a chosen tab is scrolled into the middle.
  * Props: `onAsk` sends a composed question into the app's ask flow (the tracker's and the STEM
  * check's "Ask" buttons); `busy` disables those buttons while an answer is running.
  */
@@ -19,6 +20,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import {
   lazy,
   Suspense,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -86,12 +88,43 @@ export function Toolkit({ onAsk, busy }: PanelProps) {
   const uid = useId()
   const [active, setActive] = useState<TabId>('tracker')
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
+  const rowRef = useRef<HTMLDivElement>(null)
+  const [more, setMore] = useState({ left: false, right: false })
+
+  // Tracks which side of a scrolling tab row hides tabs, so that side can fade as a hint.
+  useEffect(() => {
+    const row = rowRef.current
+    if (!row) return
+    const update = () => {
+      const left = row.scrollLeft > 1
+      const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 1
+      setMore((m) => (m.left === left && m.right === right ? m : { left, right }))
+    }
+    update()
+    row.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      row.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
   const tabId = (id: TabId) => `${uid}-tab-${id}`
   const panelId = (id: TabId) => `${uid}-panel-${id}`
 
   function select(id: TabId, focus: boolean) {
     setActive(id)
-    if (focus) tabRefs.current[id]?.focus()
+    const tab = tabRefs.current[id]
+    if (focus) tab?.focus({ preventScroll: true })
+    const row = rowRef.current
+    if (tab && row && row.scrollWidth > row.clientWidth) {
+      const rowBox = row.getBoundingClientRect()
+      const tabBox = tab.getBoundingClientRect()
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      row.scrollBy({
+        left: tabBox.left - rowBox.left - (rowBox.width - tabBox.width) / 2,
+        behavior: smooth ? 'smooth' : 'auto',
+      })
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -131,7 +164,13 @@ export function Toolkit({ onAsk, busy }: PanelProps) {
         />
 
         <div className="toolkit">
-          <div className="toolkit-tabs" role="tablist" aria-label="Student toolkit" onKeyDown={onKeyDown}>
+          <div
+            ref={rowRef}
+            className={`toolkit-tabs${more.left ? ' more-left' : ''}${more.right ? ' more-right' : ''}`}
+            role="tablist"
+            aria-label="Student toolkit"
+            onKeyDown={onKeyDown}
+          >
             {TABS.map((tab) => {
               const selected = tab.id === active
               return (

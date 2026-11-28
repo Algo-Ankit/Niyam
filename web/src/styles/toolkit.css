@@ -32,6 +32,19 @@
   display: none;
 }
 
+/* A side that hides more tabs fades out, so a phone shows the row scrolls. */
+.toolkit-tabs.more-right {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+}
+
+.toolkit-tabs.more-left {
+  mask-image: linear-gradient(90deg, transparent, #000 40px);
+}
+
+.toolkit-tabs.more-left.more-right {
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+
 .toolkit-tab {
   position: relative;
   flex: none;
