@@ -215,7 +215,7 @@ export function PlaneScene({ variant }: { variant: 'fold' | 'land' }) {
 
   return (
     <div ref={rootRef} className={`plane-scene plane-${variant}`}>
-      <svg viewBox={variant === 'fold' ? '0 0 640 340' : '0 0 560 260'} role="img" aria-label={title}>
+      <svg viewBox={variant === 'fold' ? '70 20 470 300' : '0 0 560 260'} role="img" aria-label={title}>
         <defs>
           <filter id={filterId} x="-15%" y="-15%" width="130%" height="130%">
             <feTurbulence ref={noiseRef} type="fractalNoise" baseFrequency="0.035" numOctaves={2} seed={1} result="n" />
@@ -269,7 +269,7 @@ export function PlaneScene({ variant }: { variant: 'fold' | 'land' }) {
           </g>
         </g>
         {variant === 'fold' && (
-          <text className="plane-note" x="24" y="318">
+          <text className="plane-note" x="96" y="304">
             {frame.note}
           </text>
         )}

@@ -45,7 +45,7 @@ export function Tension() {
               <span>{RECORDED.question}</span>
             </figcaption>
             <div className="compare-stage" style={{ ['--split' as string]: `${split}%` }}>
-              <div className="compare-panel compare-niyam" aria-hidden={split > 92}>
+              <div className="compare-panel compare-niyam">
                 <span className="label">Niyam, computed by code</span>
                 <p className="compare-answer">
                   {formatDate(window0.opens)} to {formatDate(window0.closes)}
@@ -56,7 +56,7 @@ export function Tension() {
                 </p>
                 <span className="cite mono">{shortCitation(window0.citation)}</span>
               </div>
-              <div className="compare-panel compare-guess" aria-hidden={split < 8}>
+              <div className="compare-panel compare-guess">
                 <span className="label">A confident guess</span>
                 <p className="compare-answer">
                   <s>About July 14, 2026</s>

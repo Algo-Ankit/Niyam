@@ -207,8 +207,9 @@ button:disabled {
   color: var(--paper);
 }
 
+/* Disabled keeps the cobalt identity, faded, so the main CTA never looks broken above the fold. */
 .btn-primary:disabled {
-  background: var(--line-strong);
+  background: #9fb1f3;
   color: var(--paper);
   box-shadow: none;
 }

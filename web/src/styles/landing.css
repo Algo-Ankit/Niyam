@@ -6,7 +6,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgb(255 255 255 / 0.94);
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 
@@ -473,21 +473,31 @@
     transform: none;
   }
 
+  /* Too narrow to read two overlapping answers: stack them, guess first, and drop the slider. */
   .compare-stage {
-    min-height: 300px;
+    min-height: 0;
+    display: grid;
   }
 
   .compare-panel {
+    position: static;
     padding: var(--s5);
-    align-content: end;
   }
 
   .compare-guess {
-    align-content: start;
+    order: -1;
+    clip-path: none;
+    border-bottom: 1px solid var(--line);
   }
 
-  .compare-niyam .compare-note {
-    max-width: 24ch;
+  .compare-niyam {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .compare-handle,
+  .compare-range {
+    display: none;
   }
 }
 
