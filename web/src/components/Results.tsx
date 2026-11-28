@@ -1,18 +1,24 @@
 /**
  * Results: one answer. The question and its explanation (dates written out, citations as numbered
  * footnotes into the Sources list), a boarding pass for the headline deadline, the timeline, one
- * card per rule, what Niyam understood and still needs, the numbered sources, feedback, and a
- * "Download PDF" action that prints this answer's PrintSheet.
+ * card per rule (status, countdown, "Remind me"), what to prepare (checklists), what Niyam
+ * understood and still needs, the numbered sources and feedback. The answer's actions row holds
+ * "Download PDF" (prints this answer's PrintSheet), "Add to calendar" (an .ics of every date) and
+ * "Share with your DSO" (a link carrying the dates and question).
  * Story beat: none (answer flow). Props: `reply` from /api/ask, `asOf` (YYYY-MM-DD), `sample` for
  * the recorded answer (no feedback), `turnPrefix` keeps source ids unique across turns.
  */
 import { motion, type Variants } from 'motion/react'
 import { useRef, useState } from 'react'
 
+import { AddToCalendar, calendarEvents } from '../features/calendar'
+import { ChecklistsForAnswer } from '../features/checklists'
+import { Countdown } from '../features/countdown'
+import { RemindMe } from '../features/reminders'
+import { ShareButton } from '../features/share'
 import { sendFeedback } from '../lib/api'
 import {
   STATUS_INFO,
-  daysBetween,
   explanationParts,
   factLabel,
   footnoteOrder,
@@ -82,6 +88,7 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
   }
   const deadline = headlineDeadline(reply.findings, asOf)
   const dated = reply.findings.filter((f) => f.opens || f.closes)
+  const hasCalendarDates = calendarEvents(reply).length > 0
   const facts = Object.entries(reply.facts).filter(
     ([, value]) => value !== null && !(Array.isArray(value) && value.length === 0),
   )
@@ -98,14 +105,24 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
       <motion.div variants={rise} className="card answer">
         <div className="answer-top">
           <p className="asked label">You asked</p>
-          <button
-            type="button"
-            className="btn btn-secondary btn-small answer-pdf"
-            onClick={() => sheet.current && printSheet(sheet.current)}
-          >
-            <DownloadIcon />
-            Download PDF
-          </button>
+          {/* One toolbar for everything you can take away from this answer. On phones the row
+              drops under "You asked" and each action keeps its icon and a one word label. */}
+          <div className="answer-actions" role="group" aria-label="Save or share this answer">
+            <button
+              type="button"
+              className="btn btn-secondary btn-small answer-pdf"
+              aria-label="Download PDF"
+              onClick={() => sheet.current && printSheet(sheet.current)}
+            >
+              <DownloadIcon />
+              <span>
+                <span className="act-long">Download </span>PDF
+              </span>
+            </button>
+            {/* A recorded answer's dates are not the visitor's, so only the PDF is offered there. */}
+            {!sample && hasCalendarDates && <AddToCalendar reply={reply} asOf={asOf} />}
+            {!sample && <ShareButton reply={reply} asOf={asOf} />}
+          </div>
         </div>
         <h2 className="question">{reply.question}</h2>
         {reply.explanation !== null ? (
@@ -173,11 +190,17 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
                 finding={finding}
                 note={noteFor(finding.citation)}
                 onCite={showSource}
+                asOf={asOf}
+                remind={!sample}
               />
             ))}
           </motion.ul>
         </motion.div>
       )}
+
+      <motion.div variants={rise}>
+        <ChecklistsForAnswer findings={reply.findings} />
+      </motion.div>
 
       <motion.div variants={rise} className="split">
         <div className="card">
@@ -299,7 +322,6 @@ function BoardingPass({
   onCite: (citation: string) => void
 }) {
   const status = STATUS_INFO[finding.status]
-  const days = daysBetween(asOf, finding.closes)
   return (
     <motion.section variants={rise} className="card pass" aria-labelledby={titleId}>
       <div className="pass-main">
@@ -307,7 +329,10 @@ function BoardingPass({
           <h3 id={titleId} className="label pass-kicker">
             Next deadline
           </h3>
-          <span className={`pill tone-${status.tone}`}>{status.label}</span>
+          <span className="pass-chips">
+            <Countdown closes={finding.closes} asOf={asOf} />
+            <span className={`pill tone-${status.tone}`}>{status.label}</span>
+          </span>
         </div>
         <p className="pass-rule">{ruleTitle(finding.rule)}</p>
         <p className="pass-date">{formatDate(finding.closes)}</p>
@@ -336,10 +361,6 @@ function BoardingPass({
               <dd>{formatDate(finding.opens)}</dd>
             </div>
           )}
-          <div>
-            <dt>Days left</dt>
-            <dd>{days === 0 ? 'Today' : days}</dd>
-          </div>
         </dl>
       </div>
       <div className="pass-stub">
@@ -449,17 +470,24 @@ function FindingCard({
   finding,
   note,
   onCite,
+  asOf,
+  remind,
 }: {
   finding: Finding
   note: number | null
   onCite: (c: string) => void
+  asOf: string
+  remind: boolean
 }) {
   const status = STATUS_INFO[finding.status]
   return (
     <motion.li className="card finding" variants={rise}>
       <div className="finding-head">
         <h4>{ruleTitle(finding.rule)}</h4>
-        <span className={`pill tone-${status.tone}`}>{status.label}</span>
+        <span className="finding-chips">
+          <span className={`pill tone-${status.tone}`}>{status.label}</span>
+          <Countdown closes={finding.closes} asOf={asOf} opens={finding.opens} />
+        </span>
       </div>
       <p>{formatDatesInText(finding.summary)}</p>
       {finding.assumptions.length > 0 && (
@@ -475,10 +503,13 @@ function FindingCard({
           </ul>
         </details>
       )}
-      <button type="button" className="cite mono" onClick={() => onCite(finding.citation)}>
-        {note !== null && <span className="cite-num">[{note}]</span>}
-        {shortCitation(finding.citation)}
-      </button>
+      <div className="finding-actions">
+        <button type="button" className="cite mono" onClick={() => onCite(finding.citation)}>
+          {note !== null && <span className="cite-num">[{note}]</span>}
+          {shortCitation(finding.citation)}
+        </button>
+        {remind && <RemindMe finding={finding} asOf={asOf} />}
+      </div>
     </motion.li>
   )
 }

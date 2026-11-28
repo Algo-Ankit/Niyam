@@ -167,6 +167,71 @@
   transform: translateY(1px);
 }
 
+/* The answer's actions: Download PDF, Add to calendar, Share with your DSO, one small row. */
+.answer-top {
+  flex-wrap: wrap;
+}
+
+.answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.act-short {
+  display: none;
+}
+
+/* Phones: the row drops under "You asked" as three equal 40px buttons with one word each. */
+@media (max-width: 480px) {
+  .answer-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .answer-actions > .cal,
+  .answer-actions > .share {
+    display: flex;
+    min-width: 0;
+  }
+
+  .answer-actions .btn {
+    width: 100%;
+    min-height: var(--btn-h);
+    padding: 0 10px;
+  }
+
+  .act-long {
+    display: none;
+  }
+
+  .act-short {
+    display: inline;
+  }
+}
+
+/* Status pill and countdown chip side by side, wrapping under the title on narrow cards. */
+.pass-chips,
+.finding-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.finding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
 .question {
   font-family: var(--font-display);
   font-weight: 650;
@@ -615,7 +680,8 @@ button.cite:hover {
   gap: var(--s3);
 }
 
-.finding-head .pill {
+.finding-head .pill,
+.finding-head .cd {
   font-size: 12px;
   padding: 2px 9px;
 }

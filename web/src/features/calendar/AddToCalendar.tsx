@@ -71,7 +71,10 @@ export function AddToCalendar({ reply, asOf }: { reply: Reply; asOf: string }) {
           <Icon name="check" className="icon cal-icon-done" />
         </span>
         <span className="cal-label">
-          <span className="cal-label-idle">Add to calendar</span>
+          <span className="cal-label-idle">
+            <span className="act-long">Add to calendar</span>
+            <span className="act-short">Calendar</span>
+          </span>
           <span className="cal-label-done" aria-hidden="true">
             Saved
           </span>
