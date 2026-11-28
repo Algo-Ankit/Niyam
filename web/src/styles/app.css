@@ -1,4 +1,4 @@
-/* Answer flow: brand lockup, pipeline tracker, results, timeline, sources, feedback, notices. */
+/* Answer flow: brand lockup, results, boarding pass, timeline, sources, feedback, notices. */
 
 /* Brand lockup, shared by the nav, the footer and the 404 view */
 
@@ -10,7 +10,7 @@
   color: inherit;
   text-decoration: none;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 750;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -20,29 +20,42 @@
   color: inherit;
 }
 
-/* Results column */
+/* Results column: the hero stage width, so the answer reads as the next step of the question. */
 
 .results-anchor {
-  --answer-radius: clamp(var(--radius-lg), 2vw, var(--radius-xl));
-  --answer-pad: clamp(var(--s5), 3.2vw, 40px);
+  --answer-radius: 20px;
+  --answer-pad: 24px;
   display: grid;
-  gap: var(--s5);
+  gap: var(--s4);
   width: 100%;
-  max-width: calc(clamp(880px, 62vw, 960px) + 2 * var(--s5));
+  max-width: calc(880px + 2 * var(--s6));
   margin: 0 auto;
-  padding-left: max(var(--s5), env(safe-area-inset-left, 0px));
-  padding-right: max(var(--s5), env(safe-area-inset-right, 0px));
-  scroll-margin-top: 96px;
+  padding-left: max(var(--s6), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--s6), env(safe-area-inset-right, 0px));
+  scroll-margin-top: 72px;
 }
 
 .results-anchor:not(:empty) {
-  padding-top: var(--s10);
-  padding-bottom: var(--s10);
+  padding-top: 56px;
+  padding-bottom: 80px;
 }
 
 .results-anchor .results-anchor {
   max-width: none;
   padding: 0;
+}
+
+@media (max-width: 600px) {
+  .results-anchor {
+    --answer-pad: 20px;
+    padding-left: max(var(--s4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--s4), env(safe-area-inset-right, 0px));
+  }
+
+  .results-anchor:not(:empty) {
+    padding-top: 40px;
+    padding-bottom: 56px;
+  }
 }
 
 /* Shared card header: a title with an optional mono note on the right. */
@@ -52,7 +65,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s1) var(--s4);
-  margin-bottom: var(--s5);
+  margin-bottom: var(--s4);
 }
 
 .card .card-head h3 {
@@ -60,46 +73,55 @@
 }
 
 .card-title {
-  font-size: 19px;
-  letter-spacing: -0.015em;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* Results */
 
 .results {
   display: grid;
-  gap: var(--s5);
+  gap: var(--s4);
 }
 
 .results .card {
-  border-radius: var(--answer-radius);
+  border-radius: 16px;
+  padding: var(--answer-pad);
 }
 
 .sample-banner {
   display: flex;
   align-items: flex-start;
-  gap: var(--s3);
-  font-size: 14px;
+  gap: var(--s2);
+  font-size: 13px;
   line-height: 1.5;
   color: var(--blue-deep);
   background: var(--blue-soft);
   border: 1px solid #d3defd;
-  border-radius: var(--radius-lg);
-  padding: var(--s3) var(--s5);
+  border-radius: 12px;
+  padding: 10px var(--s4);
 }
 
 .sample-banner .icon {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   flex: none;
   margin-top: 5px;
 }
 
-.answer {
+.results .answer {
   display: grid;
-  gap: var(--s4);
-  padding: var(--answer-pad);
+  gap: var(--s3);
+  border-radius: var(--answer-radius);
   box-shadow: var(--lift-strong);
+}
+
+.answer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
 }
 
 /* "You asked" opens with the deadline square, the brand's one cobalt mark. */
@@ -107,29 +129,47 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
+  font-size: 11px;
 }
 
 .answer .asked::before {
   content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
   background: var(--blue);
+}
+
+.answer-pdf {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+  gap: 6px;
+}
+
+.answer-pdf .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.answer-pdf:hover:not(:disabled) .icon {
+  transform: translateY(1px);
 }
 
 .question {
   font-family: var(--font-display);
   font-weight: 650;
-  font-size: clamp(26px, 3.2vw, 38px);
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  max-width: 28ch;
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  max-width: 34ch;
 }
 
 .answer .question + .explanation,
 .answer .question + .withheld {
-  margin-top: var(--s2);
-  padding-top: var(--s5);
+  margin-top: var(--s1);
+  padding-top: var(--s4);
   border-top: 1px solid var(--line);
 }
 
@@ -139,28 +179,61 @@
 }
 
 .explanation {
-  font-size: clamp(17px, 1.3vw, 18px);
-  line-height: 1.72;
+  font-size: 16px;
+  line-height: 1.65;
   color: var(--ink-2);
   max-width: 68ch;
+}
+
+/* Footnote markers: small, cobalt, superscript, so the sentence keeps its rhythm. */
+.fn {
+  font-size: 11px;
+  line-height: 0;
+  vertical-align: super;
+}
+
+.fn-btn {
+  display: inline-block;
+  margin-left: 1px;
+  padding: 1px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--blue);
+  font-size: 11px;
+  line-height: 1.2;
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.fn-btn:hover {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.fn-plain {
+  margin-left: 2px;
+  color: var(--muted);
 }
 
 .cite {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   vertical-align: baseline;
   margin: 0 2px;
-  padding: 1px 9px;
+  padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid #c8d5fb;
   background: var(--blue-soft);
   color: var(--blue-deep);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.6;
   white-space: nowrap;
   transition:
-    background-color 160ms var(--ease-out),
-    border-color 160ms var(--ease-out);
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
 }
 
 button.cite:hover {
@@ -168,8 +241,12 @@ button.cite:hover {
   border-color: var(--blue);
 }
 
+.cite-num {
+  color: var(--blue);
+}
+
 .withheld {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--warn);
   background: var(--warn-soft);
   border: 1px solid rgb(154 91 0 / 0.2);
@@ -177,13 +254,316 @@ button.cite:hover {
   padding: var(--s3) var(--s4);
 }
 
+/*
+ * Boarding pass for the headline deadline. The stub is cut off by a dashed perforation with two
+ * round notches; the notches are page colored circles clipped by the card, so no mask is needed.
+ */
+.results .pass {
+  --stub: 232px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--answer-radius);
+  background: linear-gradient(180deg, var(--paper) 0%, var(--sky-1) 100%);
+}
+
+.pass-main {
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+  min-width: 0;
+  padding: var(--answer-pad);
+}
+
+.pass-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.results .pass .pass-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.pass-rule {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pass-date {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(32px, 4.2vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dotted route from the as-of date to the deadline, with the plane on it. */
+.pass-route {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pass-route .mono {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.pass-route-line {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  background: radial-gradient(circle, var(--line-strong) 1.2px, transparent 1.7px) 0 50% / 8px 8px
+    repeat-x;
+}
+
+.pass-route-plane {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--blue);
+}
+
+.pass-route-plane .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.pass-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) 28px;
+  margin: 0;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+
+.pass-fields dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pass-fields dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pass-stub {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'label'
+    'gate'
+    'stamp'
+    'code';
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: start;
+  gap: var(--s2);
+  padding: var(--answer-pad) var(--s5);
+  border-left: 1.5px dashed var(--line-strong);
+  background: rgb(255 255 255 / 0.7);
+}
+
+.pass-stub::before,
+.pass-stub::after {
+  content: '';
+  position: absolute;
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pass-stub::before {
+  top: -11px;
+}
+
+.pass-stub::after {
+  bottom: -11px;
+}
+
+.pass-stub > .label {
+  grid-area: label;
+  font-size: 11px;
+}
+
+.pass-gate {
+  grid-area: gate;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid #c8d5fb;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+}
+
+.pass-gate:hover {
+  background: #dce6ff;
+  border-color: var(--blue);
+}
+
+/* The round DEADLINE stamp; motion presses it on (scale 1.15 to 1 in 160ms). */
+.stamp {
+  grid-area: stamp;
+  align-self: center;
+  justify-self: center;
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  width: 92px;
+  height: 92px;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  background: rgb(232 238 255 / 0.6);
+  color: var(--blue);
+  text-align: center;
+  transform: rotate(-9deg);
+}
+
+.stamp::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.stamp-word {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.stamp-date {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* A barcode made of days, ending on the deadline. */
+.pass-code {
+  grid-area: code;
+  display: flex;
+  gap: 3px;
+}
+
+.pass-code i {
+  width: 8px;
+  height: 8px;
+  border-radius: 1.5px;
+  background: var(--line-strong);
+}
+
+.pass-code i.is-deadline {
+  background: var(--blue);
+}
+
+@media (max-width: 640px) {
+  .results .pass {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pass-stub {
+    grid-template-areas:
+      'label stamp'
+      'gate stamp'
+      'code stamp';
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    column-gap: var(--s4);
+    padding: var(--s5) var(--answer-pad);
+    border-left: 0;
+    border-top: 1.5px dashed var(--line-strong);
+  }
+
+  .pass-stub::before,
+  .pass-stub::after {
+    top: -11px;
+    bottom: auto;
+  }
+
+  .pass-stub::before {
+    left: -11px;
+  }
+
+  .pass-stub::after {
+    left: auto;
+    right: -11px;
+  }
+
+  .pass-code {
+    align-self: end;
+  }
+
+  .stamp {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@media (max-width: 380px) {
+  .pass-route {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pass-route .mono {
+    display: none;
+  }
+}
+
+/* Rules */
+
 .section-title {
   display: flex;
   align-items: center;
   gap: var(--s2);
-  margin: var(--s3) 0 var(--s4);
-  font-size: 19px;
-  letter-spacing: -0.015em;
+  margin: var(--s2) 0 var(--s3);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .findings {
@@ -192,53 +572,25 @@ button.cite:hover {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s4);
-}
-
-/* A thin status rule along the top edge, so each card's tone reads before its pill. */
-.finding {
-  --tone: var(--line-strong);
-  position: relative;
-  overflow: hidden;
-  display: grid;
   gap: var(--s3);
+}
+
+/* The status pill carries the tone, so the card itself stays neutral. */
+.results .finding {
+  display: grid;
+  gap: 10px;
   align-content: start;
-  padding: var(--s6) var(--s5) var(--s5);
-}
-
-.finding::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--tone);
-}
-
-.finding.tone-ok {
-  --tone: var(--code);
-}
-
-.finding.tone-info {
-  --tone: var(--blue);
-}
-
-.finding.tone-warn {
-  --tone: var(--warn);
-}
-
-.finding.tone-bad {
-  --tone: var(--alert);
+  padding: var(--s5);
 }
 
 .finding h4 {
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .finding p {
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--ink-2);
 }
 
@@ -254,16 +606,22 @@ button.cite:hover {
   gap: var(--s3);
 }
 
+.finding-head .pill {
+  font-size: 12px;
+  padding: 2px 9px;
+}
+
 .assumptions {
   border-top: 1px dashed var(--line-strong);
-  padding-top: var(--s3);
+  padding-top: 10px;
 }
 
 .assumptions summary {
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--muted);
   border-radius: var(--radius-sm);
+  transition: color 140ms var(--ease-out);
 }
 
 .assumptions summary:hover {
@@ -273,7 +631,7 @@ button.cite:hover {
 .assumptions ul {
   margin: var(--s2) 0 0;
   padding-left: var(--s5);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--ink-2);
   display: grid;
   gap: var(--s1);
@@ -282,7 +640,7 @@ button.cite:hover {
 .split {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: var(--s4);
+  gap: var(--s3);
 }
 
 .facts {
@@ -295,7 +653,7 @@ button.cite:hover {
   justify-content: space-between;
   align-items: baseline;
   gap: var(--s4);
-  padding: var(--s3) 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -310,12 +668,13 @@ button.cite:hover {
 
 .facts dt {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .facts dd {
   margin: 0;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -325,21 +684,21 @@ button.cite:hover {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: var(--s3);
+  gap: 10px;
 }
 
 .missing li {
   display: flex;
   align-items: center;
-  gap: var(--s3);
-  font-size: 15px;
+  gap: 10px;
+  font-size: 14px;
 }
 
 /* An empty day square: a date Niyam still needs from you. */
 .missing li::before {
   content: '';
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 2px;
   border: 1.5px solid var(--blue);
   flex: none;
@@ -347,7 +706,7 @@ button.cite:hover {
 
 .disclaimer {
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--muted);
   max-width: 72ch;
   padding-inline: var(--s1);
@@ -363,12 +722,12 @@ button.cite:hover {
 
 .timeline {
   display: grid;
-  gap: var(--s5);
+  gap: var(--s4);
 }
 
 .tl-axis {
   position: relative;
-  height: 18px;
+  height: 16px;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--muted);
@@ -394,20 +753,20 @@ button.cite:hover {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--s5);
+  gap: var(--s4);
 }
 
 .tl-row {
   display: grid;
-  gap: var(--s2);
+  gap: 6px;
 }
 
 .tl-row-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--s1) var(--s3);
-  font-size: 14px;
+  gap: 2px var(--s3);
+  font-size: 13px;
 }
 
 .tl-label {
@@ -424,9 +783,9 @@ button.cite:hover {
 /* Each lane is a strip of faint days, so a bar reads as a run of real calendar days. */
 .tl-lane {
   position: relative;
-  height: 12px;
+  height: 10px;
   border-radius: 999px;
-  background: repeating-linear-gradient(90deg, var(--paper-2) 0 10px, var(--paper) 10px 12px);
+  background: repeating-linear-gradient(90deg, var(--paper-2) 0 8px, var(--paper) 8px 10px);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
@@ -442,9 +801,9 @@ button.cite:hover {
 .tl-dot {
   position: absolute;
   top: -1px;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
   border-radius: 3px;
   box-shadow: 0 0 0 2px var(--paper);
 }
@@ -492,38 +851,42 @@ button.cite:hover {
   transform: translate(-50%, -2px);
   background: var(--ink);
   color: var(--paper);
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: 999px;
   font-size: 10px;
   white-space: nowrap;
 }
 
-/* Sources */
+/* Sources: a numbered list that matches the footnote markers. */
 
 .sources-head {
   display: grid;
-  gap: var(--s1);
+  gap: 2px;
 }
 
 .sources-head h3 {
   margin: 0;
 }
 
-.sources ul {
+.sources-head .small {
+  font-size: 13px;
+}
+
+.sources ol {
   list-style: none;
-  margin: var(--s4) 0 0;
+  margin: var(--s3) 0 0;
   padding: 0;
   display: grid;
-  gap: var(--s1);
+  gap: 2px;
 }
 
 .sources li {
   border: 1px solid transparent;
   border-radius: var(--radius);
-  scroll-margin-top: 96px;
+  scroll-margin-top: 88px;
   transition:
-    background-color 160ms var(--ease-out),
-    border-color 160ms var(--ease-out);
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
 }
 
 .sources li:hover {
@@ -535,34 +898,57 @@ button.cite:hover {
   border-color: var(--line);
 }
 
-.sources li.open .source-head {
-  color: var(--blue-deep);
-}
-
 .source-head {
   width: 100%;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s3);
-  padding: var(--s3);
+  padding: 10px var(--s3);
   border: 0;
   border-radius: var(--radius);
   background: transparent;
   text-align: left;
 }
 
+.source-num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink);
+  font-size: 11px;
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.sources li.open .source-num {
+  background: var(--blue);
+  box-shadow: none;
+  color: var(--paper);
+}
+
+.source-text {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  min-width: 0;
+}
+
 .source-cite {
-  justify-self: start;
-  padding: 1px 9px;
-  border-radius: 999px;
-  background: var(--blue-soft);
+  flex: none;
+  font-size: 12px;
   color: var(--blue-deep);
   white-space: nowrap;
 }
 
 .source-heading {
-  font-size: 15px;
+  min-width: 0;
+  font-size: 14px;
   color: var(--ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -570,10 +956,10 @@ button.cite:hover {
 }
 
 .chev {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   color: var(--muted);
-  transition: transform 220ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
 }
 
 .sources li.open .chev {
@@ -582,7 +968,7 @@ button.cite:hover {
 
 .source-body {
   margin: 0;
-  padding: 0 var(--s3) var(--s3);
+  padding: 0 var(--s3) var(--s3) calc(var(--s3) + 24px + var(--s3));
 }
 
 .source-body p {
@@ -591,25 +977,30 @@ button.cite:hover {
   border-left: 2px solid var(--blue);
   background: var(--paper);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--ink-2);
 }
 
 @media (max-width: 560px) {
-  .source-head {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .source-text {
+    flex-direction: column;
+    gap: 2px;
   }
 
   .source-heading {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    max-width: 100%;
     white-space: normal;
+  }
+
+  .source-body {
+    padding-left: var(--s3);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chev {
+  .chev,
+  .answer-pdf .icon {
     transition: none;
   }
 }
@@ -619,10 +1010,10 @@ button.cite:hover {
 .results .feedback-bar {
   display: grid;
   gap: var(--s3);
-  padding: var(--s3) var(--s3) var(--s3) var(--s6);
+  padding: 10px 10px 10px var(--s5);
   background: var(--paper-2);
   box-shadow: none;
-  border-radius: var(--radius-xl);
+  border-radius: 24px;
 }
 
 .feedback-row {
@@ -634,6 +1025,7 @@ button.cite:hover {
 }
 
 .feedback-prompt {
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -643,8 +1035,15 @@ button.cite:hover {
   gap: var(--s2);
 }
 
+.feedback-actions .chip,
+.feedback-note .chip {
+  min-height: 30px;
+  font-size: 13px;
+}
+
 .feedback-status {
   padding-right: var(--s3);
+  font-size: 13px;
 }
 
 .feedback-note {
@@ -655,12 +1054,13 @@ button.cite:hover {
 .feedback-note input {
   flex: 1;
   min-width: 0;
-  min-height: 38px;
+  min-height: 34px;
   padding: 0 var(--s4);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--paper);
-  transition: border-color 160ms var(--ease-out);
+  font-size: 14px;
+  transition: border-color 140ms var(--ease-out);
 }
 
 .feedback-note input:focus-visible {
@@ -675,7 +1075,7 @@ button.cite:hover {
 @media (max-width: 480px) {
   .results .feedback-bar {
     padding: var(--s4);
-    border-radius: var(--radius-lg);
+    border-radius: 16px;
   }
 
   .feedback-note {
@@ -689,29 +1089,43 @@ button.cite:hover {
 .notice {
   display: grid;
   gap: var(--s2);
-  border-radius: var(--radius-lg);
-  padding: clamp(var(--s5), 3vw, var(--s8));
+  border-radius: 16px;
+  padding: var(--s6);
 }
 
 .notice h3 {
   gap: var(--s3);
-  margin-bottom: var(--s1);
+  margin-bottom: 2px;
+  font-size: 16px;
+}
+
+.notice p {
+  font-size: 15px;
 }
 
 .notice-icon {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--alert-soft);
   color: var(--alert);
   box-shadow: inset 0 0 0 1px rgb(194 58 46 / 0.2);
 }
 
+.notice-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
 .notice-body {
-  padding-left: calc(32px + var(--s3));
+  padding-left: calc(28px + var(--s3));
+}
+
+.notice-body .muted {
+  font-size: 14px;
 }
 
 .countdown strong {
@@ -726,11 +1140,15 @@ button.cite:hover {
 
 .notice .retry {
   justify-self: start;
-  margin-top: var(--s3);
-  margin-left: calc(32px + var(--s3));
+  margin-top: var(--s2);
+  margin-left: calc(28px + var(--s3));
 }
 
 @media (max-width: 480px) {
+  .notice {
+    padding: var(--s5);
+  }
+
   .notice-body {
     padding-left: 0;
   }
