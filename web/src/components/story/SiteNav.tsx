@@ -1,12 +1,17 @@
 /**
- * SiteNav: the 56px top bar. The brand lockup on the left, three in-page links centered on the
- * page with a quick indicator under the current section, and on the right a GitHub button (icon
- * only on phones) and the primary "Check my deadlines" pill, one click away at every scroll depth.
- * The bar is transparent over the hero and takes a white ground and hairline once scrolled. The
- * logo doubles as reading progress: its eight days turn cobalt one by one as chapters pass.
- * Story beat: none, shared chrome. Props: `onAsk` focuses whichever question box is live;
- * `onSample` plays the recorded answer (null once a conversation exists; offered in the phone
- * menu); `busy` disables it while an answer runs.
+ * SiteNav: the floating pill top bar ("the dock"). A rounded 56px bar that sits a few pixels below
+ * the top of the window with a gap from the page edges and a soft shadow that deepens once the page
+ * scrolls. Left: the brand lockup, the day grid mark in a round sky tile plus the wordmark; the
+ * mark doubles as reading progress, its eight days turning cobalt one by one as chapters pass.
+ * Center: four in-page links with a quick sliding indicator under the section in view. Right: a
+ * GitHub button and the primary "Check my deadlines" pill, one click away at every scroll depth.
+ * Below 1024px the links move into an animated drop down menu (focus moves in, Escape and the
+ * scrim close it, tabbing out closes it); on phones the GitHub button moves into that menu too.
+ * Story beat: none, shared chrome.
+ * Props: `onAsk` focuses whichever question box is live; `onSample` plays the recorded answer
+ * (null once a conversation exists; offered in the menu); `busy` disables it while an answer runs.
+ * Data: reads the page's `header.hero, section.beat` elements for chapter progress and the
+ * elements with ids how, proof, tools and faq for the current link.
  */
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type RefObject } from 'react'
@@ -15,21 +20,27 @@ import { Icon, Mark, Wordmark } from '../Icon'
 import { CHAPTER_COUNT } from './Chapter'
 
 const LINKS = [
-  { href: '#how', label: 'How it works', chapter: 4 },
-  { href: '#proof', label: 'See an answer', chapter: 6 },
-  { href: '#faq', label: 'Questions', chapter: 7 },
-]
+  { id: 'how', label: 'How it works' },
+  { id: 'proof', label: 'See an answer' },
+  { id: 'tools', label: 'Tools' },
+  { id: 'faq', label: 'Questions' },
+] as const
+
+const LINK_IDS: readonly string[] = LINKS.map((link) => link.id)
 
 const REPO_URL = 'https://github.com/Algo-Ankit/Niyam'
 
 // Matches the CSS breakpoint where the centered links give way to the menu button.
 const WIDE_NAV = '(min-width: 1024px)'
 
+// The reading line: a thin band 40% down the viewport. Whatever crosses it is "current".
+const READING_LINE = '-40% 0px -59% 0px'
+
 const INDICATOR = { type: 'tween', ease: [0.2, 0.8, 0.2, 1], duration: 0.2 } as const
 
 /**
- * The chapter crossing a line 40% down the viewport; the hero counts as chapter 1. An
- * IntersectionObserver on that line does the work, so nothing is measured while scrolling.
+ * The chapter crossing the reading line; the hero counts as chapter 1. An IntersectionObserver on
+ * that line does the work, so nothing is measured while scrolling.
  */
 function useCurrentChapter(): number {
   const [chapter, setChapter] = useState(1)
@@ -41,12 +52,55 @@ function useCurrentChapter(): number {
           if (entry.isIntersecting) setChapter(Math.min(CHAPTER_COUNT, marks.indexOf(entry.target as HTMLElement) + 1))
         }
       },
-      { rootMargin: '-40% 0px -59% 0px' },
+      { rootMargin: READING_LINE },
     )
     marks.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [])
   return chapter
+}
+
+/**
+ * The id of the linked section crossing the reading line, or null between linked sections. It
+ * watches the link targets themselves, so a section can sit anywhere in the page. `rescan` changes
+ * as the reader moves (the chapter number), which picks up any target that mounted late.
+ */
+function useCurrentSection(ids: readonly string[], rescan: number): string | null {
+  const [current, setCurrent] = useState<string | null>(null)
+  const watch = useRef<{ observer: IntersectionObserver; seen: Set<Element> } | null>(null)
+
+  useEffect(() => {
+    const inside = new Set<string>()
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) inside.add(entry.target.id)
+          else inside.delete(entry.target.id)
+        }
+        setCurrent(ids.find((id) => inside.has(id)) ?? null)
+      },
+      { rootMargin: READING_LINE },
+    )
+    watch.current = { observer, seen: new Set() }
+    return () => {
+      observer.disconnect()
+      watch.current = null
+    }
+  }, [ids])
+
+  useEffect(() => {
+    const active = watch.current
+    if (!active) return
+    for (const id of ids) {
+      const el = document.getElementById(id)
+      if (el && !active.seen.has(el)) {
+        active.seen.add(el)
+        active.observer.observe(el)
+      }
+    }
+  }, [ids, rescan])
+
+  return current
 }
 
 /**
@@ -73,6 +127,7 @@ interface Props {
 
 export function SiteNav({ onAsk, onSample, busy }: Props) {
   const chapter = useCurrentChapter()
+  const section = useCurrentSection(LINK_IDS, chapter)
   const sentinel = useRef<HTMLDivElement>(null)
   const scrolled = useScrolled(sentinel)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -121,7 +176,9 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
         <div className="site-nav-shell" onBlur={onShellBlur}>
           <nav className="site-nav-bar" aria-label="Main">
             <a href="#top" className="brand site-nav-brand" aria-label={`Niyam, back to top. Chapter ${chapter} of ${CHAPTER_COUNT}`}>
-              <Mark size={24} progress={chapter} />
+              <span className="brand-tile">
+                <Mark size={24} progress={chapter} />
+              </span>
               <span className="brand-word">
                 <Wordmark height={20} />
               </span>
@@ -129,10 +186,10 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
 
             <ul className="site-nav-links">
               {LINKS.map((link) => {
-                const current = chapter === link.chapter
+                const current = section === link.id
                 return (
-                  <li key={link.href}>
-                    <a href={link.href} className={current ? 'is-current' : undefined} aria-current={current ? 'location' : undefined}>
+                  <li key={link.id}>
+                    <a href={`#${link.id}`} className={current ? 'is-current' : undefined} aria-current={current ? 'location' : undefined}>
                       <AnimatePresence initial={false}>
                         {current && (
                           <motion.span
@@ -183,23 +240,27 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
 
           <div ref={menu} id="site-nav-menu" className="site-nav-menu" inert={!menuOpen}>
             <ul>
-              {LINKS.map((link, n) => (
-                <li key={link.href} style={{ '--n': n } as CSSProperties}>
-                  <a
-                    href={link.href}
-                    className={chapter === link.chapter ? 'is-current' : undefined}
-                    aria-current={chapter === link.chapter ? 'location' : undefined}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <span>{link.label}</span>
-                    <span className="mono site-nav-menu-count" aria-hidden="true">
-                      {String(link.chapter).padStart(2, '0')}
-                    </span>
-                  </a>
-                </li>
-              ))}
+              {LINKS.map((link, n) => {
+                const current = section === link.id
+                return (
+                  <li key={link.id} style={{ '--n': n } as CSSProperties}>
+                    <a
+                      href={`#${link.id}`}
+                      className={current ? 'is-current' : undefined}
+                      aria-current={current ? 'location' : undefined}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <span>{link.label}</span>
+                      <span className="site-nav-menu-go" aria-hidden="true">
+                        <Icon name="chevron" />
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
+              <li className="site-nav-menu-rule" aria-hidden="true" style={{ '--n': LINKS.length } as CSSProperties} />
               {onSample && (
-                <li style={{ '--n': LINKS.length } as CSSProperties}>
+                <li style={{ '--n': LINKS.length + 1 } as CSSProperties}>
                   <button type="button" disabled={busy} onClick={() => run(onSample)}>
                     <span>Watch a recorded answer</span>
                     <span className="site-nav-menu-icon" aria-hidden="true">
@@ -208,7 +269,7 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
                   </button>
                 </li>
               )}
-              <li style={{ '--n': LINKS.length + 1 } as CSSProperties}>
+              <li style={{ '--n': LINKS.length + 2 } as CSSProperties}>
                 <a href={REPO_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>
                   <span>Source code on GitHub</span>
                   <span className="site-nav-menu-icon is-plain" aria-hidden="true">
