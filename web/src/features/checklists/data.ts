@@ -118,7 +118,7 @@ export const CHECKLISTS: Checklist[] = [
       },
       {
         id: 'opt-window',
-        text: 'File in the window: 90 days before to 60 days after your program end date',
+        text: 'File in the window: 90 days before to 30 days after your program end date',
         source: SRC.i765,
       },
       {
@@ -278,7 +278,7 @@ export const CHECKLISTS: Checklist[] = [
       {
         id: 'cap-denied',
         text: 'If the petition is denied or withdrawn, talk to your DSO at once',
-        hint: 'The extension ends; USCIS describes a 60 day period to leave in most cases.',
+        hint: 'The extension ends. Plan on 30 days to leave and confirm with your DSO.',
         source: SRC.capgap,
       },
     ],
