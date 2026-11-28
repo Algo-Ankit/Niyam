@@ -11,12 +11,17 @@ interface Props {
   idFor: (citation: string) => string
 }
 
-/** The regulation paragraphs the answer was allowed to use, quoted in full. */
+/**
+ * The regulation paragraphs the answer was allowed to use, quoted in full. A paragraph opens with
+ * a fade and a short slide rather than a height animation, so expanding never relayouts per frame.
+ */
 export function Sources({ provisions, open, onToggle, idFor }: Props) {
   return (
     <div className="card sources">
-      <h3>Sources from 8 CFR 214.2(f)</h3>
-      <p className="muted small">The only text the explanation was allowed to use.</p>
+      <div className="sources-head">
+        <h3 className="card-title">Sources from 8 CFR 214.2(f)</h3>
+        <p className="muted small">The only text the explanation was allowed to use.</p>
+      </div>
       <ul>
         {provisions.map((p) => {
           const expanded = open === p.citation
@@ -35,9 +40,9 @@ export function Sources({ provisions, open, onToggle, idFor }: Props) {
                 {expanded && (
                   <motion.blockquote
                     className="source-body"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.12 } }}
                     transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
                   >
                     <p>{p.body}</p>

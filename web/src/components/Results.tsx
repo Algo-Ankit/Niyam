@@ -97,7 +97,10 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
 
       {dated.length > 0 && (
         <motion.div variants={rise} className="card">
-          <h3>Your timeline</h3>
+          <div className="card-head">
+            <h3 className="card-title">Your timeline</h3>
+            <span className="label">As of {formatDate(asOf)}</span>
+          </div>
           <Timeline findings={dated} asOf={asOf} />
         </motion.div>
       )}
@@ -119,7 +122,7 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
 
       <motion.div variants={rise} className="split">
         <div className="card">
-          <h3>What I understood</h3>
+          <h3 className="card-title">What I understood</h3>
           {facts.length === 0 ? (
             <p className="muted">No dates or facts were found in your message.</p>
           ) : (
@@ -135,7 +138,7 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
         </div>
         {reply.missing.length > 0 && (
           <div className="card">
-            <h3>Tell me these to compute more</h3>
+            <h3 className="card-title">Tell me these to compute more</h3>
             <ul className="missing">
               {reply.missing.map((name) => (
                 <li key={name}>{factLabel(name)}</li>
