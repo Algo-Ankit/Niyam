@@ -1,20 +1,24 @@
 /**
- * Hero: story beat 1 (Hook). A centered, calm stage under a soft sky glow with two light clouds
- * and a faint field of day squares: a status pill with the regulation date and an "Open source"
- * badge linking to the repository, a two tone headline whose words rise out of their own masks,
- * a strip of days ticking under it, and the question card (the primary CTA, passed in as
- * children) with trust notes beneath it. After the first question the card is scanned in place,
- * so the trust notes and the plane fallback step aside (CSS, keyed on the card's data-scan) and
- * the answer starts right under the card.
+ * Hero: story beat 1 (Hook). A centered, calm stage under a real sky: a soft photo of blue sky
+ * and white clouds (HERO_SKY), masked and veiled so it fades into the white to blue gradient and
+ * every line of text keeps AA contrast. On wide screens it drifts a little slower than the page
+ * (useParallax, transform only); on phones and under reduced motion it holds still. Over it sit
+ * a soft glow and a faint field of day squares, a status pill with the regulation date and an
+ * "Open source" badge linking to the repository, a two tone headline whose words rise out of
+ * their own masks, a strip of days ticking under it, and the question card (the primary CTA,
+ * passed in as children) with trust notes beneath it. After the first question the card is
+ * scanned in place, so the trust notes and the plane fallback step aside (CSS, keyed on the
+ * card's data-scan) and the answer starts right under the card.
  * On wide screens the paper plane is drawn by ScrollPlane beside the lower hero; on phones and
  * under reduced motion the self contained PlaneScene shows below the card instead.
  * Props: `children` is the question card; `snapshot` is the corpus date from GET /api/health, or
  * null.
  */
-import { Fragment, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { formatDate } from '../lib/format'
 import { Icon } from './Icon'
+import { HERO_SKY, useParallax } from './media'
 import { useOffscreenPause } from './passport/useOffscreenPause'
 import { ClockStrip } from './story/ClockStrip'
 import { PlaneScene } from './story/PlaneScene'
@@ -30,23 +34,30 @@ const LINES = [
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
-// One soft cloud outline on a 120 by 48 box, drawn twice at different sizes.
-const CLOUD = 'M18 44a14 14 0 0 1 0-28 20 20 0 0 1 37-6 16 16 0 0 1 28 4 13 13 0 0 1 21 11 12 12 0 0 1-2 19z'
-
 export function Hero({ children, snapshot }: { children: ReactNode; snapshot: string | null }) {
   const ref = useRef<HTMLElement>(null)
+  const skyRef = useRef<HTMLImageElement>(null)
+  const [skyReady, setSkyReady] = useState(false)
   useOffscreenPause(ref)
+  useParallax(skyRef)
   let order = 0
   return (
     <header ref={ref} className="hero" id="top">
+      {/* The sky fades in once decoded; until then the hero shows its plain gradient. */}
+      <div className="hero-sky" data-ready={skyReady ? 'true' : 'false'} aria-hidden="true">
+        <img
+          ref={skyRef}
+          className="hero-sky-img"
+          src={HERO_SKY.src}
+          width={HERO_SKY.width}
+          height={HERO_SKY.height}
+          alt=""
+          decoding="async"
+          onLoad={() => setSkyReady(true)}
+        />
+      </div>
       <div className="hero-glow" aria-hidden="true" />
       <div className="hero-days" aria-hidden="true" />
-      <svg className="hero-cloud hero-cloud-a" viewBox="0 0 120 48" aria-hidden="true" focusable="false">
-        <path d={CLOUD} />
-      </svg>
-      <svg className="hero-cloud hero-cloud-b" viewBox="0 0 120 48" aria-hidden="true" focusable="false">
-        <path d={CLOUD} />
-      </svg>
 
       <div className="wrap hero-stage">
         <div className="hero-pill hero-rise" style={delay(0)}>
@@ -56,6 +67,8 @@ export function Hero({ children, snapshot }: { children: ReactNode; snapshot: st
           <span className="hero-pill-cfr mono">
             8 CFR 214.2(f){snapshot ? `, as of ${formatDate(snapshot)}` : ''}
           </span>
+          {/* FRESHNESS STATUS SLOT: the freshness feature renders its status element here,
+              after the regulation date and before the Open source badge. */}
           <a className="hero-oss" href={REPO} target="_blank" rel="noopener noreferrer">
             <Icon name="github" />
             Open source
