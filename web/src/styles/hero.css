@@ -308,6 +308,11 @@
   display: none;
 }
 
+/* The rule watch banner floats under the nav while a recent rule is shown: give it room. */
+body:has(.rw-banner) .hero-stage {
+  padding-top: calc(56px + 72px + 28px);
+}
+
 .hero:has(.pp-card:not([data-scan='idle'])) .hero-stage {
   padding-bottom: 32px;
 }
@@ -509,6 +514,10 @@
   .hero-stage {
     gap: 14px;
     padding-block: calc(56px + 40px) 56px;
+  }
+
+  body:has(.rw-banner) .hero-stage {
+    padding-top: calc(56px + 40px + 40px);
   }
 
   .hero-sky {

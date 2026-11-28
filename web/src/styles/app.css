@@ -214,6 +214,16 @@
   }
 }
 
+/* Narrow passes: the chips drop under "Next deadline" as one row instead of stacking. */
+.pass-top {
+  flex-wrap: wrap;
+  row-gap: var(--s2);
+}
+
+.results .pass .pass-kicker {
+  white-space: nowrap;
+}
+
 /* Status pill and countdown chip side by side, wrapping under the title on narrow cards. */
 .pass-chips,
 .finding-chips {
@@ -675,9 +685,10 @@ button.cite:hover {
 
 .finding-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--s3);
+  gap: var(--s2) var(--s3);
 }
 
 .finding-head .pill,

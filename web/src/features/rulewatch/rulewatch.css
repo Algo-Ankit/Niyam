@@ -47,7 +47,9 @@
 
 .rw-banner {
   position: absolute;
-  top: calc(var(--nav-h) + var(--s2));
+  /* Under the floating nav, which sits 12px from the top (10px on phones, 16px from 1440px). */
+  --rw-nav-top: 12px;
+  top: calc(var(--rw-nav-top) + var(--nav-h) + var(--s2));
   left: 0;
   right: 0;
   z-index: 29;
@@ -203,6 +205,18 @@
 }
 
 /* Phones keep one 40px line: the title takes the room the kicker and date leave. */
+@media (max-width: 640px) {
+  .rw-banner {
+    --rw-nav-top: 10px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .rw-banner {
+    --rw-nav-top: 16px;
+  }
+}
+
 @media (max-width: 640px) {
   .rw-banner-inner {
     gap: 8px;
