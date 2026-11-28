@@ -13,7 +13,7 @@
  * Props: `busy` and `blockedSeconds` disable asking; `onAsk` receives the message (3 to 2000
  * characters); `onSample` plays the recorded answer titled `sampleMessage`; `followUp`,
  * `turnCount` and `onReset` switch to the follow-up variant (and, in the hero, `turnCount` and
- * `onReset` drive the conversation line once the card is checked). Optional `initialFields`
+ * `onReset` drive the conversation line once any question is answered). Optional `initialFields`
  * prefills the guided card (topic, dates, yes boxes as "yes", fiscal year) while the student has
  * not edited it yet; `onFieldsChange` receives the same flat record after each edit (never the
  * note or free text), for a saved profile. Optional `guidedExtra` is drawn as the last full width
@@ -505,7 +505,7 @@ function RecordForm({
             : ''}
       </p>
 
-      {scan.state === 'checked' && onReset ? (
+      {turnCount > 0 && onReset ? (
         <div className="session-bar">
           <span className="session-text">
             Conversation in progress: {turnCount} {turnCount === 1 ? 'question' : 'questions'}. Kept in

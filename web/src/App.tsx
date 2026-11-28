@@ -186,8 +186,12 @@ export function App() {
     lastMessage.current !== null
 
   const firstTurn = turns[0] ?? null
+  // The card is checked only when it asked the conversation's first question; after a toolkit or
+  // shared-link question it stays editable, since its own fields were never sent.
   const heroState: ScanState = hasConversation
-    ? 'checked'
+    ? heroScan
+      ? 'checked'
+      : 'idle'
     : !heroScan
       ? 'idle'
       : running && phase.kind === 'running' && !phase.sample
@@ -217,14 +221,16 @@ export function App() {
     return () => window.clearTimeout(timer)
   }, [heroState])
 
+  // With a conversation already started elsewhere, the editable card asks a follow-up and stays open.
   function askFromHero(message: string) {
-    setHeroScan(true)
+    if (!hasConversation) setHeroScan(true)
     void run(message, false)
   }
 
-  // A question composed by a toolkit tool. Before the first answer it is asked below the hero
-  // (the hero card keeps the student's own fields), so the page moves to where the answer appears.
-  function askFromTool(message: string) {
+  // A question composed by a toolkit tool or opened from a share link. Before the first answer it
+  // is asked below the hero (the hero card keeps the student's own fields), so the page moves to
+  // where the answer appears.
+  function askBelow(message: string) {
     if (!hasConversation) {
       setHeroScan(false)
       requestAnimationFrame(() => {
@@ -267,7 +273,7 @@ export function App() {
         <ScrollPlane />
         <Hero snapshot={snapshot}>
           {/* Opened from a "Share with your DSO" link: the shared question waits for a click. */}
-          <SharedQuestion onAsk={askFromHero} busy={running} />
+          <SharedQuestion onAsk={askBelow} busy={running} />
           {/* One card for the whole first question: editable, then scanned in place, then checked
               with the conversation line under it. */}
           <HeroScanContext value={heroScanValue}>
@@ -388,7 +394,7 @@ export function App() {
         <HowItWorks />
         <LiveProof snapshot={snapshot} />
         <ProofWindow onAsk={focusAsk} onSample={storySample} busy={running} />
-        <Toolkit onAsk={askFromTool} busy={running} />
+        <Toolkit onAsk={askBelow} busy={running} />
         <Objections />
         <Close onAsk={focusAsk} onSample={storySample} busy={running} />
       </main>
