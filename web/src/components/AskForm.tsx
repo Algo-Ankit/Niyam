@@ -1,8 +1,8 @@
-import { motion } from 'motion/react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 
 import { formatCountdown } from '../lib/format'
 import { MAX_HISTORY_TURNS } from '../lib/types'
+import { Icon } from './Icon'
 
 const EXAMPLES = [
   {
@@ -59,16 +59,17 @@ export function AskForm({
   }
 
   const inputId = followUp ? 'followup-message' : 'message'
+  const hintId = `${inputId}-hint`
 
   return (
-    <form className={followUp ? 'ask ask-followup' : 'ask'} onSubmit={submit}>
+    <form className={followUp ? 'ask ask-followup card' : 'ask'} onSubmit={submit}>
       {followUp && (
         <div className="followup-head">
           <div className="followup-meta">
-            <span className="followup-badge">Follow-up</span>
+            <span className="followup-badge label">Follow-up</span>
             <span className="muted small">
-              Remembers up to {MAX_HISTORY_TURNS} turns on this page ({turnCount} asked · cleared on
-              reload or exit)
+              Remembers up to {MAX_HISTORY_TURNS} questions on this page. {turnCount} asked so far,
+              cleared when you reload or leave.
             </span>
           </div>
           {onReset && (
@@ -89,42 +90,46 @@ export function AskForm({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={onKeyDown}
+          aria-describedby={hintId}
           placeholder={
             followUp
-              ? "Ask a follow-up — add a missing date, ask 'what if…', or ask about another rule (e.g. And my DSO recommended OPT on 2027-03-01)…"
-              : 'e.g. I graduated 2026-05-15 and my DSO recommended OPT on 2026-05-20. When must I file?'
+              ? 'Add a missing date, ask what if, or ask about another rule. For example: And my DSO recommended OPT on 2027-03-01.'
+              : 'For example: I graduated 2026-05-15 and my DSO recommended OPT on 2026-05-20. When must I file?'
           }
           rows={followUp ? 3 : 4}
           maxLength={MAX}
           disabled={busy}
         />
         <div className="ask-bar">
-          <span className="hint">
-            Use exact dates. Don't include your SEVIS ID, passport or A-number.
+          <span className="hint" id={hintId}>
+            Use exact dates. Leave out your SEVIS ID, passport and A-number.
           </span>
-          <motion.button
-            type="submit"
-            className="primary"
-            disabled={!canAsk}
-            whileHover={canAsk ? { y: -1 } : {}}
-            whileTap={canAsk ? { scale: 0.97 } : {}}
-          >
-            {busy
-              ? 'Working…'
-              : blocked
-                ? `Ask again in ${formatCountdown(blockedSeconds)}`
-                : followUp
-                  ? 'Ask follow-up'
-                  : 'Ask Niyam'}
+          <button type="submit" className="btn btn-primary" disabled={!canAsk}>
+            {busy ? (
+              <>
+                <span className="loader" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                Working
+              </>
+            ) : blocked ? (
+              `Ask again in ${formatCountdown(blockedSeconds)}`
+            ) : followUp ? (
+              'Ask follow-up'
+            ) : (
+              'Check my deadlines'
+            )}
             <span aria-hidden="true" className="kbd">
-              Ctrl ↵
+              Ctrl Enter
             </span>
-          </motion.button>
+          </button>
         </div>
       </div>
       {!followUp && (
         <div className="examples">
-          <span className="examples-label">Try:</span>
+          <span className="examples-label label">Try an example</span>
           {EXAMPLES.map((example) => (
             <button
               key={example.label}
@@ -138,12 +143,13 @@ export function AskForm({
           ))}
           <button
             type="button"
-            className="chip ghost"
+            className="chip chip-quiet"
             disabled={busy}
             onClick={onSample}
             title={sampleMessage}
           >
-            ▶ Watch a recorded answer
+            <Icon name="play" />
+            Watch a recorded answer
           </button>
         </div>
       )}

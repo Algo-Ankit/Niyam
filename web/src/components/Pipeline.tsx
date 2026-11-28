@@ -1,8 +1,9 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 
 import { STAGE_INFO, formatMs } from '../lib/format'
 import { STAGES, type StageTimes } from '../lib/types'
+import { Icon } from './Icon'
 
 const SLOW_AFTER_MS = 15_000 // D74
 const DEADLINE_S = 50 // the server's ask deadline, ASK_DEADLINE_SECONDS (D71)
@@ -14,7 +15,11 @@ interface Props {
   failed: boolean
 }
 
-/** The six real pipeline stages, lighting up as the server reports each one finished. */
+/**
+ * The six real pipeline stages, lighting up as the server reports each one finished.
+ * AI stages are drawn outlined and code stages filled, the same visual rule as the How it works
+ * beat, so the live tracker and the story teach one idea.
+ */
 export function Pipeline({ times, running, startedAt, failed }: Props) {
   const elapsed = useElapsed(running ? startedAt : null)
   const doneCount = STAGES.filter((s) => times[s] !== undefined).length
@@ -25,8 +30,21 @@ export function Pipeline({ times, running, startedAt, failed }: Props) {
     <section className="pipeline card" aria-labelledby="pipeline-title">
       <div className="pipeline-head">
         <h2 id="pipeline-title">How this answer is being made</h2>
-        <span className={`elapsed${running ? ' live' : ''}`} aria-live="off">
-          {running ? `${(elapsed / 1000).toFixed(1)} s` : failed ? 'Stopped' : 'Done'}
+        <span className={`elapsed mono${running ? ' live' : ''}${failed ? ' failed' : ''}`} aria-live="off">
+          {running ? (
+            <>
+              <span className="loader" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              {`${(elapsed / 1000).toFixed(1)} s`}
+            </>
+          ) : failed ? (
+            'Stopped'
+          ) : (
+            'Done'
+          )}
         </span>
       </div>
       {slow && (
@@ -39,7 +57,7 @@ export function Pipeline({ times, running, startedAt, failed }: Props) {
           className={`track-fill${failed ? ' failed' : ''}`}
           initial={{ scaleX: 0 }}
           animate={{ scaleX: doneCount / STAGES.length }}
-          transition={{ type: 'spring', stiffness: 90, damping: 20 }}
+          transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
         />
       </div>
       <ol className="stages">
@@ -48,46 +66,18 @@ export function Pipeline({ times, running, startedAt, failed }: Props) {
           const ms = times[stage]
           const state = ms !== undefined ? 'done' : stage === current ? 'active' : 'idle'
           return (
-            <motion.li
-              key={stage}
-              className={`stage ${state} who-${info.who.toLowerCase()}`}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-            >
-              <div className="node">
-                {state === 'active' && <span className="pulse" />}
-                <AnimatePresence mode="wait" initial={false}>
-                  {state === 'done' ? (
-                    <motion.svg
-                      key="check"
-                      viewBox="0 0 24 24"
-                      className="check"
-                      initial={{ scale: 0.4, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                    >
-                      <motion.path
-                        d="M5 12.5l4.5 4.5L19 7.5"
-                        initial={{ pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 0.35 }}
-                      />
-                    </motion.svg>
-                  ) : (
-                    <motion.span key="n" exit={{ opacity: 0 }}>
-                      {i + 1}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
+            <li key={stage} className={`stage ${state} who-${info.who.toLowerCase()}`}>
+              <div className="node" aria-hidden="true">
+                {state === 'done' ? <Icon name="check" /> : <span className="mono">{i + 1}</span>}
               </div>
               <div className="stage-text">
                 <div className="stage-label">
-                  {info.label} <span className="who">{info.who}</span>
+                  {info.label} <span className="who label">{info.who}</span>
                 </div>
                 <div className="stage-note">{info.note}</div>
-                <div className="stage-ms">{ms !== undefined ? formatMs(ms) : ' '}</div>
+                <div className="stage-ms mono">{ms !== undefined ? formatMs(ms) : ' '}</div>
               </div>
-            </motion.li>
+            </li>
           )
         })}
       </ol>

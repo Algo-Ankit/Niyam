@@ -34,7 +34,7 @@ export function Timeline({ findings, asOf }: { findings: Finding[]; asOf: string
         transition={{ duration: 0.6, delay: 0.2 }}
         aria-hidden="true"
       >
-        <span>Today</span>
+        <span className="label">Today</span>
       </motion.div>
       <ul className="tl-rows">
         {findings.map((finding, i) => {
@@ -55,15 +55,15 @@ export function Timeline({ findings, asOf }: { findings: Finding[]; asOf: string
                     style={{ left: `${from}%`, width: `${Math.max(to - from, 0.8)}%` }}
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 0.25 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.7, delay: 0.25 + i * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
                   />
                 ) : (
                   <motion.div
                     className={`tl-dot tone-${tone}`}
                     style={{ left: `${(to ?? from) ?? 0}%` }}
-                    initial={{ scale: 0, rotate: 45 }}
-                    animate={{ scale: 1, rotate: 45 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.3 + i * 0.1 }}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.35, delay: 0.3 + i * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
                   />
                 )}
               </div>
@@ -78,7 +78,7 @@ export function Timeline({ findings, asOf }: { findings: Finding[]; asOf: string
 
 function describe(finding: Finding): string {
   if (finding.opens && finding.closes)
-    return `${formatDate(finding.opens)} → ${formatDate(finding.closes)}`
+    return `${formatDate(finding.opens)} to ${formatDate(finding.closes)}`
   if (finding.closes) return `by ${formatDate(finding.closes)}`
   return `from ${formatDate(finding.opens ?? '')}`
 }

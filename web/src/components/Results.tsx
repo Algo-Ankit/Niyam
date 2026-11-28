@@ -12,12 +12,13 @@ import {
   splitCitations,
 } from '../lib/format'
 import type { Finding, Reply } from '../lib/types'
+import { Icon } from './Icon'
 import { Sources } from './Sources'
 import { Timeline } from './Timeline'
 
 const rise: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] } },
 }
 const list: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } }
 
@@ -62,18 +63,19 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
     <motion.section className="results" variants={list} initial="hidden" animate="show">
       {sample && (
         <motion.p variants={rise} className="sample-banner">
+          <Icon name="play" />
           Recorded answer from the live pipeline, replayed. Dates are as of {formatDate(asOf)}.
         </motion.p>
       )}
 
       <motion.div variants={rise} className="card answer">
-        <p className="asked">You asked</p>
+        <p className="asked label">You asked</p>
         <h2 className="question">{reply.question}</h2>
         {reply.explanation !== null ? (
           <p className="explanation">
             {splitCitations(reply.explanation).map((part, i) =>
               part.citation ? (
-                <button key={i} className="cite" onClick={() => showSource(part.text)}>
+                <button key={i} className="cite mono" onClick={() => showSource(part.text)}>
                   {shortCitation(part.text)}
                 </button>
               ) : (
@@ -220,7 +222,7 @@ function FeedbackBar({ traceId }: { traceId: string }) {
         </div>
       </div>
       {choice === 'helpful' && (
-        <p className="muted small feedback-status">Thanks — recorded for quality review.</p>
+        <p className="muted small feedback-status">Thanks, recorded for quality review.</p>
       )}
       {choice === 'not_helpful' && !noteSent && (
         <form className="feedback-note" onSubmit={(e) => void submitNote(e)}>
@@ -238,7 +240,7 @@ function FeedbackBar({ traceId }: { traceId: string }) {
         </form>
       )}
       {choice === 'not_helpful' && noteSent && (
-        <p className="muted small feedback-status">Thanks — note recorded for quality review.</p>
+        <p className="muted small feedback-status">Thanks, your note is recorded for quality review.</p>
       )}
     </motion.div>
   )
@@ -266,7 +268,7 @@ function FindingCard({ finding, onCite }: { finding: Finding; onCite: (c: string
           </ul>
         </details>
       )}
-      <button className="cite" onClick={() => onCite(finding.citation)}>
+      <button className="cite mono" onClick={() => onCite(finding.citation)}>
         {shortCitation(finding.citation)}
       </button>
     </motion.li>

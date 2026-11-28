@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 
 import { formatCountdown } from '../lib/format'
 import type { AskError } from '../lib/types'
+import { Icon } from './Icon'
 
 const TITLES: Record<AskError['kind'], string> = {
   busy: 'The model is overloaded right now',
@@ -23,25 +24,28 @@ export function ErrorNotice({ error, secondsLeft, onRetry }: Props) {
     <motion.div
       className="card notice bad"
       role="alert"
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <h3>{TITLES[error.kind]}</h3>
+      <h3>
+        <Icon name="alert" />
+        {TITLES[error.kind]}
+      </h3>
       <p>{error.message}</p>
       {waiting && (
         <p className="countdown" aria-live="off">
-          You can ask again in <strong>{formatCountdown(secondsLeft)}</strong>
+          You can ask again in <strong className="mono">{formatCountdown(secondsLeft)}</strong>
         </p>
       )}
       {error.kind === 'limited' && !waiting && <p className="muted">You can ask again now.</p>}
       {error.kind === 'busy' && (
         <p className="muted">
           This demo runs on a free model quota, which is sometimes overloaded. Trying again in a
-          minute usually works; "Watch a recorded answer" always works.
+          minute usually works, and "Watch a recorded answer" always works.
         </p>
       )}
       {onRetry && (
-        <button type="button" className="primary retry" onClick={onRetry}>
+        <button type="button" className="btn btn-primary btn-small retry" onClick={onRetry}>
           Try again
         </button>
       )}

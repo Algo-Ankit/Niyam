@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 
 import { shortCitation } from '../lib/format'
 import type { Provision } from '../lib/types'
+import { Icon } from './Icon'
 
 interface Props {
   provisions: Provision[]
@@ -26,11 +27,9 @@ export function Sources({ provisions, open, onToggle, idFor }: Props) {
                 aria-expanded={expanded}
                 onClick={() => onToggle(p.citation)}
               >
-                <span className="source-cite">{shortCitation(p.citation)}</span>
+                <span className="source-cite mono">{shortCitation(p.citation)}</span>
                 <span className="source-heading">{p.headings.at(-1) ?? ''}</span>
-                <motion.span className="chev" animate={{ rotate: expanded ? 90 : 0 }}>
-                  ›
-                </motion.span>
+                <Icon name="chevron" className="icon chev" />
               </button>
               <AnimatePresence initial={false}>
                 {expanded && (
@@ -39,7 +38,7 @@ export function Sources({ provisions, open, onToggle, idFor }: Props) {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
+                    transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
                   >
                     <p>{p.body}</p>
                   </motion.blockquote>

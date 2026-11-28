@@ -2,7 +2,6 @@ import { MotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { AskForm } from './components/AskForm'
-import { Backdrop } from './components/Backdrop'
 import { ErrorNotice } from './components/ErrorNotice'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
@@ -145,14 +144,14 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Backdrop />
       <main>
         <Hero>
           {hasConversation ? (
             <div className="card session-bar">
               <span className="muted small">
-                Active conversation · {turns.length} {turns.length === 1 ? 'question' : 'questions'}{' '}
-                · Stored in this tab only — lost when you reload or leave
+                Conversation in progress: {turns.length}{' '}
+                {turns.length === 1 ? 'question' : 'questions'}. Kept in this tab only and cleared
+                when you reload or leave.
               </span>
               <button type="button" className="chip" disabled={running} onClick={resetConversation}>
                 New conversation

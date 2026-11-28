@@ -1,4 +1,5 @@
 import { formatDate } from '../lib/format'
+import { Icon, Mark } from './Icon'
 
 const OFFICIAL_LINKS = [
   {
@@ -18,28 +19,36 @@ const OFFICIAL_LINKS = [
 export function Footer({ snapshot }: { snapshot: string | null }) {
   return (
     <footer className="footer">
-      <div className="footer-main">
-        <p>
-          <strong>Not legal advice.</strong> Niyam explains 8 CFR 214.2(f) and computes dates from
-          what you tell it. Confirm every deadline with your DSO.
-        </p>
-        <p className="muted">
-          {snapshot ? `Regulation text as of ${formatDate(snapshot)} (eCFR). ` : ''}
-          Follow-up questions stay in this page only and clear on reload. No accounts.
-        </p>
+      <div className="wrap footer-grid">
+        <div className="footer-main">
+          <a href="#top" className="brand footer-brand" aria-label="Niyam, back to top">
+            <Mark size={22} />
+            <span>Niyam</span>
+          </a>
+          <p>
+            <strong>Not legal advice.</strong> Niyam explains 8 CFR 214.2(f) and computes dates from
+            what you tell it. Confirm every deadline with your DSO.
+          </p>
+          <p className="footer-meta">
+            {snapshot ? `Regulation text as of ${formatDate(snapshot)} (eCFR). ` : ''}
+            Follow-up questions stay in this page only and clear on reload. No accounts.
+          </p>
+        </div>
+        <nav className="footer-links" aria-label="Official F-1 resources">
+          <span className="label">Official references</span>
+          <ul>
+            {OFFICIAL_LINKS.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                  <Icon name="external" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      <nav className="footer-links" aria-label="Official F-1 resources">
-        <span className="footer-links-label muted">Official references</span>
-        <ul className="footer-links-list">
-          {OFFICIAL_LINKS.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} target="_blank" rel="noopener noreferrer">
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </footer>
   )
 }

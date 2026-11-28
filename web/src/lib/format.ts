@@ -124,6 +124,7 @@ export function splitCitations(text: string): { text: string; citation: boolean 
   return parts
 }
 
+/** Drops the "8 CFR " prefix for compact chips, e.g. "214.2(f)(11)(i)". */
 export function shortCitation(citation: string): string {
-  return citation.replace(/^8 CFR 214\.2/, '§ 214.2')
+  return citation.replace(/^8 CFR /, '')
 }
