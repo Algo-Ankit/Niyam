@@ -53,32 +53,50 @@ export function Icon({ name, title, className = 'icon' }: { name: IconName; titl
 }
 
 /*
- * The Niyam mark (docs/revamp/BRAND.md), on a 24 unit grid: two mirrored columns of four 5 unit
- * days (1 unit gaps) joined by one cobalt diagonal, the deadline, so the figure is an N that is
- * point symmetric about its centre. Days are listed in the order the N is written: up the left
- * column, then up the right column; the diagonal between them is the deadline.
+ * The Niyam mark (docs/revamp/BRAND.md): nine 4 unit days in three columns that spell an N. The
+ * middle column is sheared by exactly 1/4, the amount at which its corners meet the outer columns,
+ * so it reads as the diagonal. Days are listed in the order the N is written (up the left, down
+ * the diagonal, up the right), so the stroke ends on the deadline, the cobalt day at the top right.
  */
 const DAYS = [
-  [1, 18.5],
-  [1, 12.5],
-  [1, 6.5],
-  [1, 0.5],
-  [18, 18.5],
-  [18, 12.5],
-  [18, 6.5],
-  [18, 0.5],
+  [0, 12],
+  [0, 6],
+  [0, 0],
+  [6, 0],
+  [6, 6],
+  [6, 12],
+  [12, 12],
+  [12, 6],
+  [12, 0],
 ] as const
-const DEADLINE = 'M7.733 1.692A1 1 0 0 1 8.715 0.5L11.177 0.5A1 1 0 0 1 12.158 1.308L16.267 22.308A1 1 0 0 1 15.285 23.5L12.823 23.5A1 1 0 0 1 11.842 22.692Z'
+const DIAGONAL = new Set([3, 4, 5])
+const SHEAR = 'matrix(1 0 0.25 1 -2 0)'
 
 /**
- * `progress` (0 to 8) turns that many days cobalt in writing order; the nav passes the current
- * chapter, so chapter 8 fills both columns and the whole N reads as the deadline. Only fills
- * change, never geometry, so the silhouette stays the logo's at every step.
+ * `progress` (0 to 8) turns that many of the eight other days cobalt, following the stroke of the
+ * N; the nav passes the current chapter, so chapter 8 completes the letter on the deadline. Only
+ * fills change, never geometry, so the silhouette stays the logo's at every step.
  */
 export function Mark({ size = 24, title, progress = 0 }: { size?: number; title?: string; progress?: number }) {
+  const days = DAYS.map(([x, y], i) => {
+    const deadline = i === DAYS.length - 1
+    const passed = !deadline && i < progress
+    return (
+      <rect
+        key={i}
+        className={deadline ? 'mark-day mark-deadline' : passed ? 'mark-day is-passed' : 'mark-day'}
+        x={x}
+        y={y}
+        width="4"
+        height="4"
+        rx="0.6"
+        fill={deadline || passed ? 'var(--blue)' : 'currentColor'}
+      />
+    )
+  })
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 0 16 16"
       width={size}
       height={size}
       role={title ? 'img' : undefined}
@@ -86,47 +104,29 @@ export function Mark({ size = 24, title, progress = 0 }: { size?: number; title?
       aria-label={title}
       focusable="false"
     >
-      {DAYS.map(([x, y], i) => {
-        const passed = i < progress
-        return (
-          <rect
-            key={i}
-            className={passed ? 'mark-day is-passed' : 'mark-day'}
-            x={x}
-            y={y}
-            width="5"
-            height="5"
-            rx="1.25"
-            fill={passed ? 'var(--blue)' : 'currentColor'}
-          />
-        )
-      })}
-      <path className="mark-day mark-deadline" d={DEADLINE} fill="var(--blue)" />
+      {days.filter((_, i) => !DIAGONAL.has(i))}
+      <g transform={SHEAR}>{days.filter((_, i) => DIAGONAL.has(i))}</g>
     </svg>
   )
 }
 
 /*
- * "niyam" in Hanken Grotesk 700 at -0.015em, outlined to one path so it renders identically before
- * the web font loads and matches brand/logo.svg. Units: font size 100. The box is sized so the
- * x-height is 0.52 of the box height and centred in it, so a Wordmark given the same height as the
- * Mark beside it forms the brand lockup with plain vertical centring.
+ * "Niyam" in Funnel Display 700 at -0.02em, outlined to one path so it renders identically before
+ * the web font loads and matches brand/logo.svg. Units: font size 100; the box runs from the dot
+ * of the i to the descender of the y, with the baseline at 70.1 and the cap top at 2.6.
  */
-const WORDMARK_W = 255
-const WORDMARK_H = 94.808
 const WORDMARK =
-  'M12.5 72.05L0 72.05L0 22.75L12.5 22.75L12.5 29.35Q13.3 28.05 14.3 26.95Q16.8 24.25 20.1 23Q23.4 21.75 26.9 21.75Q35.3 21.75 40.05 26.5Q44.8 31.25 44.8 39.85L44.8 72.05L32.3 72.05L32.3 44.45Q32.3 38.25 30.1 35.4Q27.9 32.55 23.2 32.55Q19.6 32.55 17.25 34.2Q14.9 35.85 13.7 39.35Q12.5 42.85 12.5 48.45L12.5 72.05ZM67.2 72.05L54.8 72.05L54.8 22.75L67.2 22.75L67.2 72.05ZM67.7 15.15L54.4 15.15L54.4 2.35L67.7 2.35L67.7 15.15ZM95.4 92.45L81.9 92.45L91.9 68.25L73.3 22.75L86.9 22.75L98.5 55.85L110.3 22.75L123.7 22.75L95.4 92.45ZM172.3 72.05L160.9 72.05L160 65.75Q159.7 66.25 159.3 66.75Q156.6 70.05 153.2 71.55Q149.8 73.05 146 73.05Q140.6 73.05 136.35 71.05Q132.1 69.05 129.65 65.35Q127.2 61.65 127.2 56.85Q127.2 52.55 128.95 49.5Q130.7 46.45 133.6 44.85Q136.1 43.35 139.15 42.75Q142.2 42.15 145.7 42.15L159.9 42.15L159.9 40.95Q159.9 36.55 157.15 34.4Q154.4 32.25 149.7 32.25Q145.8 32.25 141.75 33.8Q137.7 35.35 134.6 38.15L128.3 29.65Q133.5 25.45 138.95 23.6Q144.4 21.75 150.7 21.75Q160.9 21.75 166.6 26.85Q172.3 31.95 172.3 40.95L172.3 72.05ZM159.9 51.75L159.9 51.35L147.5 51.35Q145.9 51.35 144.35 51.6Q142.8 51.85 141.7 52.75Q140.7 53.45 140.2 54.5Q139.7 55.55 139.7 56.85Q139.7 59.65 141.9 61.35Q144.1 63.05 147.8 63.05Q151.1 63.05 153.85 61.6Q156.6 60.15 158.25 57.6Q159.9 55.05 159.9 51.75ZM194.9 72.05L182.4 72.05L182.4 22.75L194.9 22.75L194.9 29.35Q196.5 26.55 198.7 24.95Q201 23.25 203.55 22.5Q206.1 21.75 208.6 21.75Q212.5 21.75 216 23.2Q219.5 24.65 222.1 28.15Q222.5 28.65 222.8 29.15Q225.6 25.25 229.3 23.45Q233 21.75 237.2 21.75Q243.5 21.75 247.4 24.55Q251.3 27.35 253.15 31.7Q255 36.05 255 40.95L255 72.05L242.6 72.05L242.6 43.95Q242.6 40.25 241.65 37.7Q240.7 35.15 238.9 33.85Q237.1 32.55 234.2 32.55Q231.2 32.55 229.1 34.15Q227 35.75 225.95 38.95Q224.9 42.15 224.9 47.15L224.9 72.05L212.5 72.05L212.5 43.75Q212.5 38.15 210.45 35.35Q208.4 32.55 204.5 32.55Q201.4 32.55 199.25 34.15Q197.1 35.75 196 38.95Q194.9 42.15 194.9 47.15L194.9 72.05Z'
+  'M64 2.6L64 70.1L48.9 70.1L13.8 23.3L13.5 23.3L13.5 70.1L0 70.1L0 2.6L14.6 2.6L50.2 50.4L50.5 50.4L50.5 2.6L64 2.6ZM88.7 70.1L74.8 70.1L74.8 20.1L88.7 20.1L88.7 70.1ZM81.8 15.2Q78.6 15.2 76.4 13Q74.2 10.8 74.2 7.6Q74.2 4.4 76.4 2.2Q78.6 0 81.8 0Q84.9 0 87.1 2.2Q89.3 4.4 89.3 7.6Q89.3 10.8 87.1 13Q84.9 15.2 81.8 15.2ZM111 90.1L99.6 90.1L99.6 79L110.6 79L114.5 69.7L92.9 20.1L107.6 20.1L121.6 53.8L121.9 53.8L135.6 20.1L149.8 20.1L128.3 70.1L124.3 79.8Q122.2 84.7 119.4 87.4Q116.7 90.1 111 90.1ZM168.3 71Q159.4 71 154.4 66.7Q149.4 62.4 149.4 55.4Q149.4 48 154.6 44Q159.8 40 169.4 40L183.8 40L183.8 38.1Q183.8 30 174.1 30Q165.7 30 163.9 35.8L150.2 35.8Q151.8 27.6 157.9 23.3Q164 19.1 174.1 19.1Q185.3 19.1 191.1 24.1Q197 29.1 197 38.7L197 56.4L203.5 56.4L203.5 70.1L189.5 70.1L189.5 61.9L186 61.9Q183.4 66.3 179.1 68.6Q174.8 71 168.3 71ZM170.3 60.5Q174.3 60.5 177.3 59.1Q180.3 57.7 182 55.3Q183.8 52.9 183.8 49.9L183.8 49.2L170.1 49.2Q162.6 49.2 162.6 54.8Q162.6 57.5 164.7 59Q166.8 60.5 170.3 60.5ZM225 70.1L211.2 70.1L211.2 33.8L204.3 33.8L204.3 20.1L218.3 20.1L218.3 28.3L222 28.3Q224.7 23.9 228.9 21.5Q233.2 19.2 239.4 19.2Q245.4 19.2 249.7 21.3Q254 23.4 256.6 27.6L256.9 27.6Q262.7 19.2 274 19.2Q283.7 19.2 289.3 24.8Q295 30.4 295 40L295 70.1L281.2 70.1L281.2 42.7Q281.2 31.5 270.6 31.5Q260 31.5 260 42.7L260 70.1L246.2 70.1L246.2 42.7Q246.2 31.5 235.4 31.5Q230.3 31.5 227.6 34.3Q225 37 225 42.7L225 70.1Z'
 
 /**
  * Wordmark: the outlined logotype in currentColor, the companion to Mark in brand lockups.
- * `height` is the rendered height in px (use the Mark's size for the standard lockup) and the width
- * follows; decorative unless `title` is given.
+ * `height` is the rendered height in px and the width follows; decorative unless `title` is given.
  */
 export function Wordmark({ height = 20, title }: { height?: number; title?: string }) {
   return (
     <svg
-      viewBox={`0 0 ${WORDMARK_W} ${WORDMARK_H}`}
-      width={Math.round(((height * WORDMARK_W) / WORDMARK_H) * 10) / 10}
+      viewBox="0 0 295 90.1"
+      width={Math.round(((height * 295) / 90.1) * 10) / 10}
       height={height}
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}

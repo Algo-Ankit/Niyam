@@ -123,7 +123,7 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
             <a href="#top" className="brand site-nav-brand" aria-label={`Niyam, back to top. Chapter ${chapter} of ${CHAPTER_COUNT}`}>
               <Mark size={24} progress={chapter} />
               <span className="brand-word">
-                <Wordmark height={24} />
+                <Wordmark height={20} />
               </span>
             </a>
 

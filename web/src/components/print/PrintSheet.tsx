@@ -66,7 +66,7 @@ export function PrintSheet({ reply, asOf, sample, isDefault = false, ref }: Prop
               <header className="ps-head">
                 <span className="ps-brand">
                   <Mark size={22} />
-                  <Wordmark height={18} />
+                  <Wordmark height={16} />
                 </span>
                 <span className="ps-generated">Generated {formatDate(localToday())}</span>
               </header>
