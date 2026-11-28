@@ -5,7 +5,8 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  /* Lockup spacing is 0.32 of the mark: 8px beside a 24px mark. */
+  gap: 8px;
   color: inherit;
   text-decoration: none;
   font-family: var(--font-display);

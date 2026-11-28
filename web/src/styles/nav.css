@@ -98,14 +98,17 @@
   display: block;
 }
 
+/* The wordmark is outlined Funnel Display (Wordmark in Icon.tsx), so it never waits on the web font. */
 .brand-word {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  display: inline-flex;
+  align-items: center;
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.brand-word svg {
+  display: block;
 }
 
 /* The logo's days turn cobalt as chapters pass; the change is eased so it reads as progress. */
@@ -503,8 +506,9 @@
     padding: 0 var(--s6) 0 26px;
   }
 
-  .brand-word {
-    font-size: 24px;
+  .brand-word svg {
+    width: auto;
+    height: 22px;
   }
 }
 

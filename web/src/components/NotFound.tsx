@@ -6,7 +6,7 @@
  */
 import { useEffect } from 'react'
 
-import { Icon, Mark } from './Icon'
+import { Icon, Mark, Wordmark } from './Icon'
 import { PlaneScene } from './story/PlaneScene'
 
 export function NotFound() {
@@ -24,7 +24,7 @@ export function NotFound() {
           <div className="not-found-copy">
             <a href="/" className="brand" aria-label="Niyam home">
               <Mark size={24} />
-              <span>Niyam</span>
+              <Wordmark height={20} />
             </a>
             <p className="label not-found-tag">Error 404</p>
             <h1 className="display not-found-title">This page flew off.</h1>

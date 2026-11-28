@@ -6,7 +6,7 @@
  * Props: `snapshot` is the eCFR snapshot date from /api/health (YYYY-MM-DD), or null when unknown.
  */
 import { formatDate } from '../lib/format'
-import { Icon, Mark } from './Icon'
+import { Icon, Mark, Wordmark } from './Icon'
 
 const EXPLORE_LINKS = [
   { label: 'How it works', href: '#how' },
@@ -54,7 +54,7 @@ export function Footer({ snapshot }: { snapshot: string | null }) {
             <div className="footer-intro">
               <a href="#top" className="brand footer-brand" aria-label="Niyam, back to top">
                 <Mark size={26} />
-                <span>Niyam</span>
+                <Wordmark height={24} />
               </a>
               <p className="footer-tagline">
                 OPT, STEM OPT and cap-gap dates worked out from your own message, each one tied to

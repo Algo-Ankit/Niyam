@@ -29,7 +29,7 @@ import {
   type StageTimes,
 } from './lib/types'
 import { useSecondsLeft } from './lib/useSecondsLeft'
-import { useSmoothScroll } from './lib/useSmoothScroll'
+import { scrollToElement, useSmoothScroll } from './lib/useSmoothScroll'
 
 type Phase =
   | { kind: 'idle' }
@@ -92,9 +92,9 @@ export function App() {
     setTimes({})
     setPhase({ kind: 'running', startedAt: performance.now(), sample })
     const scrollTarget = turns.length > 0 && !sample ? activeRef.current : resultsRef.current
-    requestAnimationFrame(() =>
-      scrollTarget?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-    )
+    requestAnimationFrame(() => {
+      if (scrollTarget) scrollToElement(scrollTarget, 'start')
+    })
     try {
       if (sample) {
         const reply = await replay(onStage, abort.signal)
@@ -160,8 +160,7 @@ export function App() {
   function focusAsk() {
     const box = document.getElementById(hasConversation ? 'followup-message' : 'message')
     if (!box) return
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    box.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' })
+    scrollToElement(box, 'center')
     box.focus({ preventScroll: true })
   }
 

@@ -10,7 +10,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type RefObject } from 'react'
 
-import { Icon, Mark } from '../Icon'
+import { Icon, Mark, Wordmark } from '../Icon'
 import { CHAPTER_COUNT } from './Chapter'
 
 const LINKS = [
@@ -121,7 +121,9 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
               <span className="brand-tile">
                 <Mark size={24} progress={chapter} />
               </span>
-              <span className="brand-word">Niyam</span>
+              <span className="brand-word">
+                <Wordmark height={20} />
+              </span>
             </a>
 
             <ul className="site-nav-links">
