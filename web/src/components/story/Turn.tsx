@@ -2,9 +2,11 @@
  * Turn: story beat 3. The loose squares from beat 2 settle into the recorded answer's real
  * timeline as the section scrolls into view: chaos turning into order is the whole product.
  * One square is one week. Data: dated findings and as_of of the recorded reply (lib/storyData).
+ * Props: none.
  *
  * The squares settle in one eased transition the first time the timeline scrolls into view,
- * staggered left to right; only the twenty or so dated squares move, on the compositor.
+ * staggered left to right and row by row; only the dated squares move, on the compositor. The
+ * "asked" line draws in after them, so the eye lands on today last.
  */
 import { useInView, useReducedMotion } from 'motion/react'
 import { useRef } from 'react'
@@ -12,7 +14,7 @@ import { useRef } from 'react'
 import { DEMO_AS_OF } from '../../lib/demo'
 import { formatDate, ruleTitle, STATUS_INFO, toDate } from '../../lib/format'
 import { RECORDED } from '../../lib/storyData'
-import { Chapter } from './Chapter'
+import { BeatHead } from './Chapter'
 
 const WEEK = 7 * 86_400_000
 const dated = RECORDED.findings.filter((f) => f.opens || f.closes)
@@ -40,39 +42,47 @@ const rows = dated.map((finding) => {
       : finding.closes
         ? `by ${formatDate(finding.closes)}`
         : `from ${formatDate(finding.opens ?? '')}`
-  return { finding, lo, hi, label, tone: STATUS_INFO[finding.status].tone }
+  const status = STATUS_INFO[finding.status]
+  return { finding, lo, hi, label, tone: status.tone, statusLabel: status.label }
 })
 
 export function Turn() {
   const reduce = useReducedMotion()
-  const sectionRef = useRef<HTMLElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const settled = useInView(gridRef, { once: true, amount: 0.45 })
 
   return (
-    <section ref={sectionRef} className="beat beat-turn" aria-labelledby="turn-title">
+    <section className="beat beat-turn" aria-labelledby="turn-title">
       <div className="wrap">
-        <div className="beat-head">
-          <Chapter n={3}>The turn</Chapter>
-          <h2 id="turn-title" className="display beat-title">
-            Niyam puts every date on one line.
-          </h2>
-          <p className="beat-lede">
-            The same recorded answer, drawn to scale. One square is one week; the dashed line is the
-            day the question was asked.
-          </p>
-        </div>
+        <BeatHead
+          n={3}
+          chapter="The turn"
+          id="turn-title"
+          title="Niyam puts every date on one line."
+          lede="The same recorded answer, drawn to scale. One square is one week; the dashed line is the day the question was asked."
+        />
 
         <div
           ref={gridRef}
           className={`weeks${settled || reduce ? ' is-settled' : ''}`}
           style={{ ['--weeks' as string]: weeks }}
         >
-          {rows.map(({ finding, lo, hi, label, tone }, r) => (
-            <div key={finding.rule} className="weeks-row">
+          <div className="weeks-legend" aria-hidden="true">
+            <span className="weeks-key">
+              <i className="wk on tone-info" /> One week
+            </span>
+            <span className="weeks-key">
+              <i className="weeks-key-line" /> Asked {formatDate(DEMO_AS_OF)}
+            </span>
+          </div>
+          {rows.map(({ finding, lo, hi, label, tone, statusLabel }, r) => (
+            <div key={finding.rule} className="weeks-row" style={{ ['--row' as string]: r }}>
               <div className="weeks-head">
                 <span className="weeks-title">{ruleTitle(finding.rule)}</span>
-                <span className="weeks-date mono">{label}</span>
+                <span className="weeks-meta">
+                  <span className="weeks-date mono">{label}</span>
+                  <span className={`pill tone-${tone}`}>{statusLabel}</span>
+                </span>
               </div>
               <div className="weeks-lane" role="img" aria-label={`${ruleTitle(finding.rule)}: ${label}`}>
                 {Array.from({ length: weeks }, (_, c) => {
@@ -83,7 +93,12 @@ export function Turn() {
                     <i
                       key={c}
                       className={`wk on tone-${tone}`}
-                      style={{ ['--dx' as string]: `${s.dx}px`, ['--dy' as string]: `${s.dy}px`, ['--r' as string]: `${s.r}deg`, ['--d' as string]: `${c * 14}ms` }}
+                      style={{
+                        ['--dx' as string]: `${s.dx}px`,
+                        ['--dy' as string]: `${s.dy}px`,
+                        ['--r' as string]: `${s.r}deg`,
+                        ['--d' as string]: `${(c - lo) * 18 + r * 90}ms`,
+                      }}
                     />
                   )
                 })}
@@ -93,7 +108,6 @@ export function Turn() {
           ))}
           <div className="weeks-axis mono" aria-hidden="true">
             <span>{formatDate(new Date(first).toISOString().slice(0, 10))}</span>
-            <span>Asked {formatDate(DEMO_AS_OF)}</span>
             <span>{formatDate(new Date(last).toISOString().slice(0, 10))}</span>
           </div>
         </div>
