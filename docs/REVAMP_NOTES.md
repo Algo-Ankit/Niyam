@@ -215,8 +215,9 @@ separate decision (see Needs Backend).
 | 4 How it works | Explain AI vs code | "Two jobs for AI. Everything else is code." | Six stages in a row: AI stages outlined, code stages filled, the Check stage striking out an invented date | Pinned scroll, each stage lights as you scroll |
 | 5 Live proof | Momentum and evidence, honest | "Measured, not promised." | Regulation snapshot date (live from `/api/health`), R14 and R12 numbers with caveat, a looping stage ticker | Count ups, a blinking live dot only on the live snapshot |
 | 6 Proof | Show the real product | "This is the answer screen." | The real `Results` view inside a browser frame, replaying the recorded answer | Typewriter explanation, timeline bars build |
-| 7 Objections | Kill the 3 objections | "Before you ask." | FAQ plus a comparison against DSO email, reading 8 CFR, chatbots | Accordion opens smoothly |
-| 8 Close | One CTA with a fresh reason | "One message. No account. Your dates." | Day squares lock into the Niyam mark | Final snap, CTA focuses the question box |
+| 7 Toolkit (pass 3) | Keep students coming back between questions | "Your student toolkit." | Six tools behind one tab row, each a work record card | Tabs cross fade, thumb slides |
+| 8 Objections | Kill the 3 objections | "Before you ask." | FAQ plus a comparison against DSO email, reading 8 CFR, chatbots | Accordion opens smoothly |
+| 9 Close | One CTA with a fresh reason | "One message. No account. Your dates." | Day squares lock into the Niyam mark | Final snap, CTA focuses the question box |
 
 ## Needs Backend (Not Done)
 
@@ -224,5 +225,29 @@ separate decision (see Needs Backend).
 |---|---|
 | Real usage stats in the live section (questions answered today, visitors now) | No stats endpoint exists; it would need a new route and counters |
 | Saved conversations or accounts | Conversations are memory only by design (D78); saving needs storage and auth |
-| Deadline reminders by email or calendar | Needs user contact storage and a scheduler |
+| Deadline reminders by email | Needs user contact storage and a scheduler (calendar files and links are done in the browser, pass 3) |
 | Product analytics for the success metrics | Needs an analytics service or endpoint; not added to keep the contract unchanged |
+
+## Pass 3 features
+
+All in `web/src/features/` unless noted. No new dependency, no backend change, no student data
+sent anywhere new: the calls below carry fixed queries only.
+
+| Feature | What it does | Data source | Limitations |
+|---|---|---|---|
+| Add to calendar | One .ics of every dated finding (opens and closes), reminders 7 days and 1 day before | The answer itself; file built in the browser | Not tested by importing into Google, Apple or Outlook calendars; past dates are included |
+| Share with your DSO | Copies a link whose hash holds the facts and question; the link opens a Shared question banner that asks only on click | The answer itself | Clipboard can fail (a copy-by-hand field appears); the shared as of date is shown, but the check runs as of today |
+| Countdown chip | "Closes in 12 days" on the boarding pass and rule cards, tone by urgency | `closes`, `opens` and the answer's `as_of` | none |
+| Remind me | Per rule card: Google Calendar link, Outlook link, or a .ics | The finding | Only for live findings with a closing date on or after `as_of` |
+| What to prepare | Checklists under an answer, picked from its rules; ticks saved in this browser | uscis.gov, studyinthestates.dhs.gov, ice.gov, e-verify.gov pages checked 2026-11-29 | No fee amounts; lists need a manual recheck when the sources change |
+| Regulation freshness | "Text current as of" or "Amended after Niyam's copy" in the hero pill and footer | eCFR versioner API (CORS open), cached 12 hours per tab | Renders nothing while loading or when eCFR is unreachable, so the hero pill then shows no date |
+| Remember my dates | Saves the guided card's topic, dates and yes boxes in localStorage while the switch is on; never the note | localStorage `niyam.profile.v1` | Off in private windows or blocked storage (the switch says so) |
+| Rule watch | Banner for a rule or proposed rule from the last 120 days, plus a toolkit panel of the latest five | Federal Register API (CORS open), DHS, 8 CFR part 214, "practical training", cached 6 hours | Hidden on API failure; the panel offers Try again and a direct search link |
+| Unemployment days | Counts days without a qualifying job against 90 (OPT) or 150 (STEM OPT) | Logic ported from `src/niyam/rules/opt.py`; inputs in localStorage | An estimate; the Ask button gets the cited answer |
+| STEM degree check | Searches a major or CIP code against the DHS STEM list | DHS STEM list (July 22, 2024) and NCES CIP 2020, bundled as a 115 KB JSON loaded on first use | The build script was not committed; 11 retired CIP codes are flagged for the DSO |
+| H-1B employer check | Opens the USCIS H-1B Employer Data Hub with the name copied | Link only, no data bundled | The hub has no search parameter, so the name is pasted by the student |
+| E-Verify employer check | Opens the E-Verify employer search with the name copied; says which form needs which employer detail | Link only | The search is an embedded dashboard with no query parameter |
+| Case status | Checks a receipt number's shape, copies it, opens USCIS case status | Link only | egov.uscis.gov blocks scripted checks, so the URL was confirmed from the official link only |
+| Story photos (`components/media`) | Hero sky, plus calendar, departures, campus and wing photos in the story | Wikimedia Commons, CC0 (see `docs/revamp/CREDITS.md`) | none |
+| Floating nav (`SiteNav`) | Back to the floating pill dock with the logo tile; Tools link to the toolkit | n/a | none |
+| Visa style card (`AskForm`, `PassportCard`) | Header band over the sky photo, Guided / Free text toggle, shorter labels | n/a | none |

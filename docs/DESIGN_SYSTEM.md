@@ -11,10 +11,11 @@ passport language, the twin column logo and the printable answer). Styles are sp
 | `app.css` | The answer: results, boarding pass headline, timeline, footnotes, sources, feedback |
 | `ask.css` | The hero passport card, topic tabs, free text box, follow-up box, conversation row |
 | `pipeline.css` | The compact scan strip for follow-ups and the recorded answer |
-| `nav.css` | Full width 56px nav bar, logo progress, GitHub pill, mobile menu |
-| `hero.css` | Hero stage, headline reveal, day clock strip, hero clouds, fallback plane |
+| `nav.css` | Floating 56px pill nav (max 1100px, 12px top offset; 10px on phones, 16px from 1440px), brand tile with logo progress, section indicator, GitHub pill, mobile menu |
+| `hero.css` | Hero stage, headline reveal, day clock strip, hero sky photo (masked, parallax), fallback plane, room for the rule watch banner |
 | `plane.css` | Scroll plane layer, its clouds, and the PlaneScene work record fold |
-| `beats.css` | Story beats 2 to 7 (Tension, Turn, How it works, Measured, Proof, Objections) |
+| `beats.css` | Story beats 2 to 8 (Tension, Turn, How it works, Measured, Proof, Objections) and the photo placements `.beat-photo`, `.beat-photo-duo`, `.beat-photo-lead` |
+| `toolkit.css` | The Student toolkit beat: segmented tab row, panel frame, employer card stack |
 | `close.css` | Close finale, runway, and the 404 view |
 | `footer.css` | Inset navy footer panel |
 | `print.css` | The printable answer document (imported by `PrintSheet`) |
@@ -115,10 +116,13 @@ Stamps press on from scale 1.15 to 1 in 160ms. Easing tokens: `--ease-out`, `--e
 | Chip | `.chip` | 30px pill, strong border | Ink border | Cobalt ring | `.is-selected` or `aria-checked` turns cobalt | 55% opacity | n/a | n/a |
 | Badge | `.badge` | 24px mono pill, optional icon | n/a | n/a | n/a | n/a | n/a | n/a |
 | Field | `.field`, `.field-label`, `.input` | 40px input, mono digits, native date picker | Strong border | Cobalt border and ring | n/a | Muted | n/a | Red hint after blur |
-| Passport card | `.pp-card` | Guilloche, band, photo slot (mark), topic tabs, date fields, strip | Tab tint | Cobalt ring | Selected topic tab | Submit disabled until required dates | Scan sweep, values print, stamps land | Red "Stopped" stamp, ErrorNotice below |
+| Passport card | `.pp-card` | Navy header band over the sky photo, Guided / Free text segmented toggle, photo slot with the mark and a ghost, two column field grid, Remember my dates switch, strip | Tab tint | Cobalt ring | Selected topic tab | Submit always enabled; an attempt marks the missing fields | Scan sweep, values print, stamps land | Red "Stopped" stamp, ErrorNotice below |
 | Stage stamp | `.pp-stamp` | Round cobalt stamp | n/a | n/a | Lands on a server stage event | Unlanded: hidden | Lands in order | Red |
-| Scan strip | `.pipeline` | Stamps on a dotted route, elapsed pill | n/a | n/a | Current stage note | n/a | Slow model note after 15s | "Stopped" |
-| Boarding pass | `.pass` | Next open deadline, route, as of, opens, days left, citation as gate | n/a | n/a | n/a | n/a | n/a | n/a |
+| Scan strip | `.pipeline` | Navy sky band, stamps on a dotted route over guilloche, elapsed pill | n/a | n/a | Current stage note | n/a | Slow model note after 15s | "Stopped" |
+| Boarding pass | `.pass` | Next open deadline with countdown chip and status pill, route, as of, opens, citation as gate | n/a | n/a | n/a | n/a | n/a | n/a |
+| Answer actions | `.answer-actions` | Download PDF, Add to calendar, Share with your DSO as 34px secondary buttons; on phones three equal 40px buttons with one word each | Ink border | Cobalt ring | "Saved" or "Link copied" for about 2s | Calendar hidden when no dates | n/a | Share falls back to a copy-by-hand field |
+| Countdown chip | `.cd` | Pill sized like `.pill`: "Closes in 12 days"; ok over 30 days, warn 8 to 30, bad 7 or fewer, mute once closed, info before it opens | n/a | n/a | n/a | n/a | n/a | n/a |
+| Photo | `.photo` (`components/media`) | 20px frame, hairline, `--lift`, optional mono caption tag | n/a | n/a | n/a | n/a | Reserved space, fades in once loaded | Quiet sky fill |
 | Footnote | `.fn`, `.fn-btn` | Superscript [n], numbered by first mention | Deeper tint | Cobalt ring | Opens and scrolls to source | n/a | n/a | n/a |
 | Source row | `.source-head`, `.source-num` | [n] + citation + heading + chevron | n/a | Cobalt ring | Chevron turns, body opens | n/a | n/a | n/a |
 | Card | `.card` | White, line border, 16px corners, lift | n/a | n/a | n/a | n/a | n/a | `.notice.bad` |
@@ -136,6 +140,54 @@ source" badge.
 Empty states: "No dates or facts were found in your message" (Results facts), the follow-up
 hint when a conversation exists, and the 404 view (`NotFound.tsx`, plus `public/404.html`).
 
+## Pass 3 features (`web/src/features/`)
+
+Each feature is one folder with an `index.ts`, its components and its own stylesheet (class
+prefix in brackets), built on the same tokens and base classes. None adds a dependency or a
+backend route.
+
+| Feature | Prefix | What it is |
+|---|---|---|
+| `calendar` | `.cal` | Add to calendar: one .ics of every dated finding, reminders 7 and 1 day before |
+| `share` | `.share`, `.shared` | Share with your DSO (link with dates and question in the hash) and the Shared question banner |
+| `countdown` | `.cd` | Countdown chip counted from the answer's as of date |
+| `reminders` | `.remind` | Remind me menu on a rule card: Google Calendar, Outlook, .ics |
+| `checklists` | `.ckl` | What to prepare under an answer, and the four lists in the toolkit |
+| `freshness` | `.freshness` | Regulation freshness line (pill and footer variants) |
+| `profile` | `.prof` | Remember my dates on this device switch |
+| `rulewatch` | `.rw` | Rule watch banner under the nav and the toolkit panel |
+| `tracker` | `.tr` | Unemployment day tracker, styled as a work record |
+| `stem` | `.stem` | STEM degree check over the DHS list and CIP 2020 |
+| `h1b` | `.h1b` | H-1B employer check, links to the USCIS Data Hub |
+| `everify` | `.ev` | E-Verify employer check for STEM OPT |
+| `casestatus` | `.cs` | Receipt number check, then the USCIS case status page |
+
+## Student toolkit
+
+`components/story/Toolkit.tsx`, beat 7 (`section.beat#tools`, chapter "Toolkit"), between Proof
+and Questions; the chapter count is 9 (the logo's eight days are all cobalt by the Close beat).
+A headline, one lede line, then a segmented tab row styled like the hero card's mode toggle:
+Unemployment days, Checklists, STEM degree check, Employer checks (H-1B card, then E-Verify
+card), Case status, Rule watch. WAI-ARIA tabs: one tab stop, Left, Right, Home and End move and
+select, the panel is focusable and labelled by its tab. Only the open panel mounts and each
+panel's code loads on first use (hover or focus warms it); panels cross fade with opacity and a
+6px rise in 220ms. The frame is 960px wide so the tracker gets its two column layout; on phones
+the tab row scrolls inside itself. Ask buttons in the tracker and the STEM check send their
+composed question through the app's ask flow and scroll to where the answer appears.
+
+## Placement
+
+- Top of page: the rule watch banner floats 8px under the nav while a rule or proposed rule
+  from the last 120 days is shown; the hero adds 28px (40px on phones) of top room for it.
+- Hero: the Shared question banner above the card when the page opens from a share link; the
+  regulation freshness line inside the status pill after "8 CFR 214.2(f)"; the Remember my
+  dates switch as the last row of the guided card (not in Free text, not once scanned).
+- Answer: actions row in the question card; countdown chip on the boarding pass and each rule
+  card; Remind me beside each rule card's citation; What to prepare after the rule cards. The
+  recorded answer offers only Download PDF (its dates are not the visitor's).
+- Story: photos in Tension (calendar and departures), Questions (campus) and above Close (wing).
+- Footer: the freshness line on its own line in the legal block.
+
 ## Breakpoints
 
 - 1320px: ScrollPlane (fixed plane layer and its clouds) runs from here up without reduced
@@ -143,7 +195,12 @@ hint when a conversation exists, and the 404 view (`NotFound.tsx`, plus `public/
   (`max-width: 1319px`), and the hero draws its own two clouds.
 - 1024px: the centered nav links give way to the menu button.
 - 760px: hero clouds hide; Objections switches to option cards.
-- 640px: section padding drops to 56px, cards to 20px padding, the GitHub pill to icon only.
+- 640px: section padding drops to 56px, cards to 20px padding, the GitHub button moves into
+  the menu, the nav sits 10px from the top.
+- 1200px: the nav GitHub button drops its label.
+- 480px: the answer actions become three equal one word buttons.
+- Container queries inside features: the tracker goes two column from 720px of card width, the
+  H-1B card from 720px, the E-Verify fields stack below 620px.
 
 ## Print (the PDF answer)
 
@@ -183,8 +240,10 @@ Unicode glyphs as icons.
 needed), `logo-mark*.svg` (24x24), `favicon.svg` (switches colors with the browser theme),
 `favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` (the
 mark on a navy tile), `og-image.png` (2400x1260: lockup, headline, an example work record card
-folding into a paper plane), `site.webmanifest`, `404.html`. Story photo:
-`images/story/sky-clouds.jpg` (CC0, credited in `docs/revamp/CREDITS.md`).
+folding into a paper plane), `site.webmanifest`, `404.html`. Photos (all CC0, credited in
+`docs/revamp/CREDITS.md`): `images/hero/sky.jpg` (hero), `images/story/sky-clouds.jpg` (card
+band, pipeline band, checklists, E-Verify), `departures.jpg`, `calendar.jpg`, `campus.jpg`,
+`wing.jpg` (story beats). `components/media/photos.ts` is the single list with sizes and alt.
 
 ## New files in pass 2
 
