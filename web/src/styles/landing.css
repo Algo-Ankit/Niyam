@@ -1,1 +1,223 @@
 /* Landing story: navigation, hero, the paper plane and the eight story beats. */
+
+/* Navigation */
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(255 255 255 / 0.94);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s6);
+  min-height: 64px;
+}
+
+.site-nav-links {
+  list-style: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  display: flex;
+  gap: var(--s6);
+}
+
+.site-nav-links a {
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.site-nav-links a:hover {
+  color: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .site-nav-links {
+    display: none;
+  }
+
+  .site-nav-inner {
+    justify-content: space-between;
+  }
+}
+
+/* Hero */
+
+.hero {
+  background: var(--sky);
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: var(--s12);
+  align-items: center;
+  padding-block: var(--s16) var(--s16);
+}
+
+.hero-copy {
+  display: grid;
+  gap: var(--s5);
+  min-width: 0;
+}
+
+.hero-eyebrow {
+  color: var(--ink-2);
+}
+
+.hero-title {
+  font-size: clamp(42px, 6.2vw, 76px);
+  max-width: 12ch;
+}
+
+.hero-lede {
+  font-size: clamp(17px, 1.6vw, 19px);
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 52ch;
+}
+
+.hero-ask {
+  margin-top: var(--s2);
+  scroll-margin-top: 96px;
+}
+
+.trust-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.trust-row li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.trust-row li::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--blue);
+}
+
+.hero-art {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+    padding-block: var(--s10) var(--s12);
+  }
+
+  .hero-art {
+    max-width: 560px;
+    width: 100%;
+    justify-self: center;
+  }
+}
+
+/* Paper plane */
+
+.plane-scene {
+  position: relative;
+}
+
+.plane-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.plane-scene .paper {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.plane-scene .ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plane-scene .ink.thin {
+  stroke-width: 1.5;
+}
+
+.plane-scene .crease {
+  fill: none;
+  stroke: #7fa0e6;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.plane-scene .trail {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+
+.plane-scene .sheet-day {
+  fill: var(--ink);
+}
+
+.plane-scene .sheet-deadline {
+  fill: var(--blue);
+}
+
+.plane-note {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink-2);
+}
+
+.plane-scene .day {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.plane-scene .day-deadline {
+  fill: var(--blue);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 260ms var(--ease-out);
+}
+
+.plane-scene .day-deadline.landed {
+  transform: scale(1.18);
+}
+
+.plane-replay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: rgb(255 255 255 / 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane-replay {
+    display: none;
+  }
+}

@@ -8,6 +8,7 @@ import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
 import { Pipeline } from './components/Pipeline'
 import { Results } from './components/Results'
+import { SiteNav } from './components/story/SiteNav'
 import { ask, fetchHealth } from './lib/api'
 import { DEMO_AS_OF, DEMO_MESSAGE, replay } from './lib/demo'
 import { localToday } from './lib/format'
@@ -142,8 +143,22 @@ export function App() {
     ['busy', 'internal', 'network'].includes(phase.error.kind) &&
     lastMessage.current !== null
 
+  // Every "Check my deadlines" CTA lands in the live question box: the hero box before the first
+  // answer, the follow-up box once a conversation exists.
+  function focusAsk() {
+    const box = document.getElementById(hasConversation ? 'followup-message' : 'message')
+    if (!box) return
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    box.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' })
+    box.focus({ preventScroll: true })
+  }
+
   return (
     <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#ask">
+        Skip to the question box
+      </a>
+      <SiteNav onAsk={focusAsk} />
       <main>
         <Hero>
           {hasConversation ? (

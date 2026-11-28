@@ -1,56 +1,38 @@
-import { motion } from 'motion/react'
+/**
+ * Hero: story beat 1 (Hook). Names the stakes in one line, puts the question box (the primary
+ * CTA, passed in as children) above the fold, and keeps three trust notes right beside it.
+ * The paper plane carries the visual story; under reduced motion it rests as a parked plane.
+ */
 import type { ReactNode } from 'react'
 
-const HEADLINE = ['Your', 'F-1', 'work', 'deadlines,']
+import { PlaneScene } from './story/PlaneScene'
+
+const TRUST = ['No account, nothing to install', 'Every date computed by code', 'Not legal advice: confirm with your DSO']
 
 export function Hero({ children }: { children: ReactNode }) {
   return (
-    <header className="hero">
-      <motion.p
-        className="eyebrow"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-      >
-        <span className="mark">§</span> Niyam · OPT · STEM OPT · cap-gap
-      </motion.p>
-      <h1>
-        {HEADLINE.map((word, i) => (
-          <motion.span
-            key={word}
-            className="word"
-            initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.7, delay: 0.1 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {word}
-          </motion.span>
-        ))}
-        <motion.em
-          className="word accent"
-          initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          computed and cited.
-        </motion.em>
-      </h1>
-      <motion.p
-        className="lede"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.75 }}
-      >
-        Describe your situation in plain words. Code works out every date from 8 CFR 214.2(f), each
-        rule is quoted, and the answer is checked before you see it.
-      </motion.p>
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.9 }}
-      >
-        {children}
-      </motion.div>
+    <header className="hero" id="top">
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <p className="label hero-eyebrow">OPT, STEM OPT and cap-gap, from 8 CFR 214.2(f)</p>
+          <h1 className="display hero-title">Your OPT clock is already running.</h1>
+          <p className="hero-lede">
+            Tell Niyam your dates. Code works out every F-1 work deadline, and each one comes with
+            the paragraph of the regulation it rests on.
+          </p>
+          <div className="hero-ask" id="ask">
+            {children}
+          </div>
+          <ul className="trust-row">
+            {TRUST.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="hero-art">
+          <PlaneScene variant="fold" />
+        </div>
+      </div>
     </header>
   )
 }
