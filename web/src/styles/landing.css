@@ -1244,3 +1244,36 @@
     transform: none;
   }
 }
+
+/* 404 */
+
+.not-found {
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  background: var(--sky);
+}
+
+.not-found-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s12);
+  align-items: center;
+  padding-block: var(--s16);
+}
+
+.not-found-copy {
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
+}
+
+.not-found-copy .brand {
+  margin-bottom: var(--s8);
+}
+
+@media (max-width: 860px) {
+  .not-found-grid {
+    grid-template-columns: 1fr;
+  }
+}
