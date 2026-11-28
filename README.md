@@ -38,10 +38,10 @@ that is easy to get wrong. A chatbot that sounds right can be confidently wrong 
 
 ```mermaid
 flowchart LR
-  S([Student's message]) --> X[Read<br/>AI extracts dates]
+  S([Student's message]) --> X[Read<br/>Niyam Intelligence extracts dates]
   X --> R[Compute<br/>code applies the rules]
   R --> Q[Search and rank<br/>8 CFR 214.2 f paragraphs]
-  Q --> E[Explain<br/>AI writes from those paragraphs only]
+  Q --> E[Explain<br/>Niyam Intelligence writes from those paragraphs only]
   E --> C{Check<br/>code}
   C -->|passes| A([Dates, rules, citations, explanation])
   C -->|invented date or citation| H([Dates and rules only,<br/>explanation withheld])
