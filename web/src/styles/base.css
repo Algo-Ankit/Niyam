@@ -178,7 +178,7 @@ button:disabled {
   gap: var(--s2);
   min-height: 46px;
   padding: 0 var(--s5);
-  border-radius: var(--radius);
+  border-radius: 999px;
   border: 1px solid transparent;
   font-size: 16px;
   font-weight: 600;

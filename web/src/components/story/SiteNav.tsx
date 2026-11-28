@@ -1,14 +1,13 @@
 /**
- * SiteNav: the floating top bar. Logo, three in-page links with the current section marked, the
- * regulation snapshot date as a trust chip, and the primary CTA, so "Check my deadlines" is one
- * click away at every scroll depth. Eight day squares under the bar fill as the reader moves
- * through the eight story chapters.
- * Props: `onAsk` focuses whichever question box is live; `snapshot` is the corpus date from
- * GET /api/health (null until it answers, then the chip shows it).
+ * SiteNav: the floating top bar. Logo, three in-page links with the current section marked, a
+ * quiet "Watch a demo" action and the primary CTA, so "Check my deadlines" is one click away at
+ * every scroll depth. The logo doubles as the reading progress: its eight days turn cobalt one
+ * by one as the reader passes each story chapter, so the shape never changes.
+ * Story beat: none, shared chrome. Props: `onAsk` focuses whichever question box is live;
+ * `onSample` plays the recorded answer (null once a conversation exists); `busy` disables it.
  */
 import { useEffect, useRef, useState } from 'react'
 
-import { formatDate } from '../../lib/format'
 import { Icon, Mark } from '../Icon'
 import { CHAPTER_COUNT } from './Chapter'
 
@@ -60,7 +59,13 @@ function useScrolled(offset = 12): boolean {
   return scrolled
 }
 
-export function SiteNav({ onAsk, snapshot }: { onAsk: () => void; snapshot: string | null }) {
+interface Props {
+  onAsk: () => void
+  onSample: (() => void) | null
+  busy: boolean
+}
+
+export function SiteNav({ onAsk, onSample, busy }: Props) {
   const chapter = useCurrentChapter()
   const scrolled = useScrolled()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -78,17 +83,17 @@ export function SiteNav({ onAsk, snapshot }: { onAsk: () => void; snapshot: stri
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  function ask() {
+  function run(action: () => void) {
     setMenuOpen(false)
-    onAsk()
+    action()
   }
 
   return (
     <div className={`site-nav${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-open' : ''}`}>
       <div className="site-nav-shell">
         <nav className="site-nav-bar" aria-label="Main">
-          <a href="#top" className="brand" aria-label="Niyam, back to top">
-            <Mark size={22} />
+          <a href="#top" className="brand" aria-label={`Niyam, back to top. Chapter ${chapter} of ${CHAPTER_COUNT}`}>
+            <Mark size={24} progress={chapter} />
             <span>Niyam</span>
           </a>
 
@@ -107,14 +112,13 @@ export function SiteNav({ onAsk, snapshot }: { onAsk: () => void; snapshot: stri
           </ul>
 
           <div className="site-nav-end">
-            {snapshot && (
-              <span className="nav-chip" title="Date of the regulation text Niyam reads, from the live API">
-                <span className="live-dot" aria-hidden="true" />
-                <span className="mono">8 CFR 214.2(f)</span>
-                <span className="nav-chip-date">{formatDate(snapshot)}</span>
-              </span>
+            {onSample && (
+              <button type="button" className="nav-quiet" disabled={busy} onClick={() => run(onSample)}>
+                <Icon name="play" />
+                Watch a demo
+              </button>
             )}
-            <button type="button" className="btn btn-primary btn-small nav-cta" onClick={ask}>
+            <button type="button" className="btn btn-primary nav-cta" onClick={() => run(onAsk)}>
               Check my deadlines
               <Icon name="forward" />
             </button>
@@ -135,12 +139,6 @@ export function SiteNav({ onAsk, snapshot }: { onAsk: () => void; snapshot: stri
           </div>
         </nav>
 
-        <div className="chapter-track" aria-hidden="true">
-          {Array.from({ length: CHAPTER_COUNT }, (_, i) => (
-            <i key={i} className={i < chapter ? 'is-passed' : undefined} />
-          ))}
-        </div>
-
         <div id="site-nav-menu" className="site-nav-menu" hidden={!menuOpen}>
           <ul>
             {LINKS.map((link) => (
@@ -150,12 +148,14 @@ export function SiteNav({ onAsk, snapshot }: { onAsk: () => void; snapshot: stri
                 </a>
               </li>
             ))}
+            {onSample && (
+              <li>
+                <button type="button" disabled={busy} onClick={() => run(onSample)}>
+                  Watch a recorded answer
+                </button>
+              </li>
+            )}
           </ul>
-          {snapshot && (
-            <p className="small muted">
-              <span className="live-dot" aria-hidden="true" /> Regulation text as of {formatDate(snapshot)}
-            </p>
-          )}
         </div>
       </div>
     </div>

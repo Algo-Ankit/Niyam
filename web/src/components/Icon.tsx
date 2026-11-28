@@ -38,21 +38,28 @@ export function Icon({ name, title, className = 'icon' }: { name: IconName; titl
   )
 }
 
-/** The Niyam mark: nine days in order, the cobalt one is the date that matters (logo direction B). */
-export function Mark({ size = 24, title }: { size?: number; title?: string }) {
+/**
+ * The Niyam mark: nine days in order, the cobalt one is the date that matters (logo direction B).
+ * `progress` (0 to 8) turns that many of the other eight days cobalt in reading order; the nav uses
+ * it to show how many story chapters the reader has passed without changing the logo's shape.
+ */
+export function Mark({ size = 24, title, progress = 0 }: { size?: number; title?: string; progress?: number }) {
   const cells = []
+  let order = 0
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 3; col++) {
       const deadline = row === 1 && col === 2
+      const passed = !deadline && order++ < progress
       cells.push(
         <rect
           key={`${row}-${col}`}
+          className={deadline ? 'mark-day mark-deadline' : passed ? 'mark-day is-passed' : 'mark-day'}
           x={col * 6}
           y={row * 6}
           width="4"
           height="4"
           rx="0.5"
-          fill={deadline ? 'var(--blue)' : 'currentColor'}
+          fill={deadline || passed ? 'var(--blue)' : 'currentColor'}
         />,
       )
     }

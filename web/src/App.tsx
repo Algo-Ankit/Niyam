@@ -12,6 +12,7 @@ import { Close } from './components/story/Close'
 import { LiveProof } from './components/story/LiveProof'
 import { Objections } from './components/story/Objections'
 import { ProofWindow } from './components/story/ProofWindow'
+import { ScrollPlane } from './components/story/ScrollPlane'
 import { SiteNav } from './components/story/SiteNav'
 import { Tension } from './components/story/Tension'
 import { Turn } from './components/story/Turn'
@@ -167,9 +168,10 @@ export function App() {
       <a className="skip-link" href="#ask">
         Skip to the question box
       </a>
-      <SiteNav onAsk={focusAsk} snapshot={snapshot} />
-      <main>
-        <Hero>
+      <SiteNav onAsk={focusAsk} onSample={storySample} busy={running} />
+      <main className="page">
+        <ScrollPlane />
+        <Hero snapshot={snapshot}>
           {hasConversation ? (
             <div className="card session-bar">
               <span className="muted small">

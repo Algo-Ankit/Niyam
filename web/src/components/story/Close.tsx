@@ -1,6 +1,7 @@
 /**
  * Close: story beat 8. One CTA with a fresh reason to act, and the paper plane landing on the
- * deadline square of the mark. Props: `onAsk` focuses the live question box, `onSample` plays
+ * deadline square of the mark (ScrollPlane on wide screens, PlaneScene elsewhere).
+ * Props: `onAsk` focuses the live question box, `onSample` plays
  * the recorded answer (null once a conversation exists), `busy` disables it while one runs.
  */
 import { Icon } from '../Icon'
@@ -41,7 +42,21 @@ export function Close({
           </div>
         </div>
         <div className="close-art">
-          <PlaneScene variant="land" />
+          {/* Wide screens: ScrollPlane lands on this square. Phones and reduced motion: PlaneScene. */}
+          <div className="close-target" aria-hidden="true">
+            <span className="close-runway">
+              {Array.from({ length: 9 }, (_, i) => (
+                <i key={i} className={i === 8 ? 'is-deadline' : undefined} />
+              ))}
+            </span>
+            <span className="close-target-note mono">
+              <span>Day 1</span>
+              <span>Deadline</span>
+            </span>
+          </div>
+          <div className="close-art-fallback">
+            <PlaneScene variant="land" />
+          </div>
         </div>
       </div>
     </section>

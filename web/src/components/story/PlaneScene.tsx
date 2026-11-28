@@ -11,10 +11,10 @@
 import { useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
-type Point = [number, number]
+export type Point = [number, number]
 
 // Every shape has six points so each fold is a straight point by point blend.
-const SHAPES: Point[][] = [
+export const SHAPES: Point[][] = [
   [[-60, -80], [0, -80], [60, -80], [60, 80], [0, 80], [-60, 80]],
   [[-60, -20], [0, -80], [60, -20], [60, 80], [0, 80], [-60, 80]],
   [[-26, -4], [0, -80], [26, -4], [18, 80], [0, 80], [-18, 80]],
@@ -32,7 +32,7 @@ const FOLD_PATH: Curve = [[190, 180], [330, 44], [470, 300], [720, 40]]
 const LAND_PATH: Curve = [[-80, 70], [150, 10], [280, 230], [415, 166]]
 const FOLD_REST_T = 0.42
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 function bezier(c: Curve, t: number, k: 0 | 1): number {
@@ -45,14 +45,14 @@ function tangent(c: Curve, t: number, k: 0 | 1): number {
   return 3 * u * u * (c[1][k] - c[0][k]) + 6 * u * t * (c[2][k] - c[1][k]) + 3 * t * t * (c[3][k] - c[2][k])
 }
 
-function blend(from: Point[], to: Point[], t: number): string {
+export function blend(from: Point[], to: Point[], t: number): string {
   return from.map((p, i) => {
     const q = to[i] as Point
     return `${lerp(p[0], q[0], t).toFixed(1)},${lerp(p[1], q[1], t).toFixed(1)}`
   }).join(' ')
 }
 
-const asPoints = (shape: Point[]) => shape.map((p) => p.join(',')).join(' ')
+export const asPoints = (shape: Point[]) => shape.map((p) => p.join(',')).join(' ')
 
 interface Frame {
   body: string
