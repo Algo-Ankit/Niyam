@@ -1,8 +1,9 @@
 /**
  * Pipeline: the six real pipeline stages for follow-up questions and the recorded answer, drawn
- * as a compact scan strip in the passport language: a paper band with the NIYAM code and the
- * elapsed readout, then the stage stamps landing on a dotted route as the server reports each
- * stage finished. The first question is scanned on the hero card instead (see AskForm).
+ * as a compact scan strip that matches the hero work record card: a navy header band over a sky
+ * photo with the NIYAM code, the title and the elapsed readout, then a guilloche paper body where
+ * the stage stamps land on a dotted route as the server reports each stage finished. The first
+ * question is scanned on the hero card instead (see AskForm).
  * Story beat: the answer flow under the hero.
  * Props: `times` (server stage timings, ms), `running`, `startedAt` (performance.now() at start,
  * while running), `failed`.
@@ -34,8 +35,7 @@ export function Pipeline({ times, running, startedAt, failed }: Props) {
 
   return (
     <section ref={ref} className="pipeline" aria-labelledby="pipeline-title">
-      <Guilloche />
-      <div className="pipeline-head">
+      <div className="pipeline-band">
         <span className="pipeline-code" aria-hidden="true">
           NIYAM
         </span>
@@ -57,14 +57,17 @@ export function Pipeline({ times, running, startedAt, failed }: Props) {
           )}
         </span>
       </div>
-      <StageStamps times={times} running={running} failed={failed} />
-      {slow ? (
-        <p className="slow-note" role="status">
-          The model is slow right now. Still working; it stops at {DEADLINE_S} s.
-        </p>
-      ) : (
-        note && <p className="pipeline-note">{note}</p>
-      )}
+      <div className="pipeline-body">
+        <Guilloche />
+        <StageStamps times={times} running={running} failed={failed} />
+        {slow ? (
+          <p className="slow-note" role="status">
+            The model is slow right now. Still working; it stops at {DEADLINE_S} s.
+          </p>
+        ) : (
+          note && <p className="pipeline-note">{note}</p>
+        )}
+      </div>
     </section>
   )
 }
