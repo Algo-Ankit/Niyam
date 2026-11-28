@@ -164,7 +164,7 @@ export function App() {
       <a className="skip-link" href="#ask">
         Skip to the question box
       </a>
-      <SiteNav onAsk={focusAsk} />
+      <SiteNav onAsk={focusAsk} snapshot={snapshot} />
       <main>
         <Hero>
           {hasConversation ? (
