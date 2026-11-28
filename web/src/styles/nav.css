@@ -1,92 +1,161 @@
 /* Top navigation bar. Owner: nav and hero. */
 
-/* Navigation: a floating pill bar over the hero; its shadow deepens once the page scrolls. */
+/*
+ * A floating pill bar over the hero. Corners are concentric: the bar's radius minus its inner
+ * inset gives the radius of the brand tile and the CTA, so nothing looks pasted on. Every state
+ * change (scrolled, menu open, current link) animates only opacity or transform.
+ */
+
+/* Marks the top of the document; once it scrolls out of view the bar takes its scrolled look. */
+.site-nav-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  pointer-events: none;
+}
 
 .site-nav {
-  --nav-h: 68px;
+  --nav-h: 64px;
+  --nav-pad: var(--s4);
+  --nav-max: 1200px;
   position: sticky;
   top: 0;
   z-index: 30;
-  height: calc(var(--nav-h) + var(--s4));
-  margin-bottom: calc(-1 * (var(--nav-h) + var(--s4)));
-  padding: var(--s4) max(var(--s4), env(safe-area-inset-right, 0px)) 0 max(var(--s4), env(safe-area-inset-left, 0px));
+  height: calc(var(--nav-h) + var(--nav-pad));
+  margin-bottom: calc(-1 * (var(--nav-h) + var(--nav-pad)));
+  padding: var(--nav-pad) max(var(--s4), env(safe-area-inset-right, 0px)) 0 max(var(--s4), env(safe-area-inset-left, 0px));
   pointer-events: none;
 }
 
 .site-nav-shell {
   position: relative;
-  max-width: 1180px;
+  max-width: var(--nav-max);
   margin: 0 auto;
   pointer-events: auto;
-  background: rgb(255 255 255 / 0.97);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  box-shadow: 0 1px 0 rgb(10 22 48 / 0.03), 0 14px 34px -24px rgb(10 22 48 / 0.35);
-  transition:
-    box-shadow 220ms var(--ease-out),
-    border-color 220ms var(--ease-out);
-}
-
-.site-nav.is-scrolled .site-nav-shell {
-  border-color: var(--line-strong);
-  box-shadow: 0 1px 0 rgb(10 22 48 / 0.04), 0 20px 44px -24px rgb(10 22 48 / 0.45);
-}
-
-.site-nav.is-open .site-nav-shell {
-  border-radius: 24px;
 }
 
 .site-nav-bar {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--s6);
+  gap: var(--s4);
   height: var(--nav-h);
-  padding: 0 var(--s2) 0 var(--s6);
+  padding: 0 7px 0 11px;
+  background: rgb(255 255 255 / 0.97);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow:
+    0 1px 0 rgb(10 22 48 / 0.03),
+    0 10px 30px -22px rgb(10 22 48 / 0.32);
 }
 
-.site-nav-bar .brand {
+/* The deeper scrolled shadow is drawn once and fades in, so no shadow is repainted per frame. */
+.site-nav-bar::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 22px 48px -26px rgb(10 22 48 / 0.45);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out);
+  pointer-events: none;
+}
+
+.site-nav.is-scrolled .site-nav-bar::before {
+  opacity: 1;
+}
+
+/* Brand lockup: the day grid sits in a round tile, concentric with the bar's end cap. */
+
+.site-nav-brand {
   justify-self: start;
-  font-size: 25px;
+  gap: var(--s3);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.brand-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: radial-gradient(circle at 32% 24%, var(--paper) 0%, var(--sky-1) 72%, var(--sky-2) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 -6px 10px -8px rgb(31 69 229 / 0.35);
+}
+
+/* 24px keeps the 16 unit grid on whole pixels, so the squares stay sharp on 1x screens. */
+.brand-tile svg {
+  display: block;
+}
+
+.brand-word {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 /* The logo's days turn cobalt as chapters pass; the change is eased so it reads as progress. */
 .mark-day {
-  transition: fill 320ms var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 320ms var(--ease-out),
+    transform 260ms var(--ease-out);
 }
+
+.site-nav-brand:hover .mark-deadline {
+  transform: scale(1.25);
+}
+
+/* Centered links with a gliding current-section indicator. */
 
 .site-nav-links {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
-  gap: var(--s8);
+  gap: 2px;
 }
 
 .site-nav-links a {
   position: relative;
+  z-index: 0;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
+  padding: 0 var(--s4);
+  border-radius: 999px;
   color: var(--ink-2);
   text-decoration: none;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
-  transition: color 160ms var(--ease-out);
+  white-space: nowrap;
+  transition: color 200ms var(--ease-out);
 }
 
-.site-nav-links a::after {
+.site-nav-links a::before {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 2px;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  border-radius: 1px;
-  background: var(--blue);
-  transform: scale(0);
-  transition: transform 200ms var(--ease-out);
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--paper-2);
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
 }
 
 .site-nav-links a:hover,
@@ -94,39 +163,58 @@
   color: var(--ink);
 }
 
-.site-nav-links a:hover::after,
-.site-nav-links a.is-current::after {
-  transform: scale(1);
+.site-nav-links a:hover::before {
+  opacity: 0.8;
+}
+
+.site-nav-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .site-nav-end {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--s1);
 }
 
 .nav-quiet {
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  min-height: 48px;
-  padding: 0 var(--s4);
+  min-height: 44px;
+  padding: 0 var(--s4) 0 var(--s2);
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--ink-2);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
+  white-space: nowrap;
   transition:
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
 }
 
-.nav-quiet .icon {
-  width: 11px;
-  height: 11px;
+.nav-quiet-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--blue-soft);
   color: var(--blue);
+  transition: transform 220ms var(--ease-out);
+}
+
+.nav-quiet-icon .icon {
+  width: 12px;
+  height: 12px;
+  margin-left: 1px;
 }
 
 .nav-quiet:hover:not(:disabled) {
@@ -134,25 +222,31 @@
   color: var(--ink);
 }
 
+.nav-quiet:hover:not(:disabled) .nav-quiet-icon {
+  transform: scale(1.08);
+}
+
 .nav-quiet:disabled {
   opacity: 0.5;
 }
 
 .nav-cta {
-  min-height: 52px;
-  padding: 0 var(--s6);
-  font-size: 16px;
+  min-height: 48px;
+  padding: 0 var(--s5) 0 22px;
+  font-size: 15px;
 }
 
 .nav-cta .icon {
   width: 15px;
   height: 15px;
-  transition: transform 160ms var(--ease-out);
+  transition: transform 200ms var(--ease-out);
 }
 
 .nav-cta:hover .icon {
   transform: translateX(3px);
 }
+
+/* Menu button: two bars that turn into a cross, transform only. */
 
 .nav-menu-button {
   display: none;
@@ -162,6 +256,11 @@
   border-radius: 999px;
   background: var(--paper);
   place-items: center;
+  transition: background-color 180ms var(--ease-out);
+}
+
+.nav-menu-button:hover {
+  background: var(--paper-2);
 }
 
 .nav-menu-icon {
@@ -174,37 +273,71 @@
   position: absolute;
   left: 0;
   right: 0;
+  top: 4px;
   height: 2px;
   border-radius: 1px;
   background: var(--ink);
-  transition: transform 200ms var(--ease-out), top 200ms var(--ease-out);
+  transition: transform 280ms var(--ease-soft);
 }
 
 .nav-menu-icon i:first-child {
-  top: 0;
+  transform: translateY(-4px);
 }
 
 .nav-menu-icon i:last-child {
-  top: 8px;
+  transform: translateY(4px);
 }
 
 .site-nav.is-open .nav-menu-icon i:first-child {
-  top: 4px;
   transform: rotate(45deg);
 }
 
 .site-nav.is-open .nav-menu-icon i:last-child {
-  top: 4px;
   transform: rotate(-45deg);
 }
 
-.site-nav-menu {
-  padding: 0 var(--s6) var(--s4);
-  border-top: 1px solid var(--line);
+/* Mobile menu: a card that drops from the bar; closed, it is invisible and inert. */
+
+.site-nav-scrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(10 22 48 / 0.18);
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
 }
 
-.site-nav-menu[hidden] {
-  display: none;
+.site-nav-menu {
+  position: absolute;
+  top: calc(100% + var(--s2));
+  left: 0;
+  right: 0;
+  padding: var(--s2);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 1px 0 rgb(10 22 48 / 0.04),
+    0 28px 60px -30px rgb(10 22 48 / 0.5);
+  transform-origin: top center;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  visibility: hidden;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+
+.site-nav.is-open .site-nav-menu {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 360ms var(--ease-soft),
+    visibility 0s;
 }
 
 .site-nav-menu ul {
@@ -212,38 +345,97 @@
   margin: 0;
   padding: 0;
   display: grid;
+  gap: 2px;
+}
+
+.site-nav-menu li {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.site-nav.is-open .site-nav-menu li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms var(--ease-out) calc(60ms + var(--n, 0) * 40ms),
+    transform 420ms var(--ease-soft) calc(60ms + var(--n, 0) * 40ms);
 }
 
 .site-nav-menu a,
 .site-nav-menu button {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
   width: 100%;
-  padding: var(--s4) 0;
+  min-height: 56px;
+  padding: 0 var(--s4) 0 var(--s5);
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--radius-xl) - var(--s2));
   background: transparent;
   color: var(--ink);
   text-align: left;
   text-decoration: none;
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: 18px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  transition: background-color 160ms var(--ease-out);
 }
 
-.site-nav-menu li:last-child a,
-.site-nav-menu li:last-child button {
-  border-bottom: 0;
+.site-nav-menu a:hover,
+.site-nav-menu button:hover:not(:disabled),
+.site-nav-menu a.is-current {
+  background: var(--paper-2);
+  color: var(--ink);
 }
 
-@media (max-width: 1080px) {
+.site-nav-menu button:disabled {
+  opacity: 0.5;
+}
+
+.site-nav-menu-count {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.site-nav-menu-play {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.site-nav-menu-play .icon {
+  width: 12px;
+  height: 12px;
+  margin-left: 1px;
+}
+
+/* Breakpoints. The three columns stay symmetric so the links sit on the page's center line. */
+
+@media (max-width: 1199px) {
   .nav-quiet {
     display: none;
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
+  .site-nav {
+    --nav-h: 60px;
+    --nav-pad: var(--s3);
+  }
+
   .site-nav-bar {
     grid-template-columns: minmax(0, 1fr) auto;
-    padding-left: var(--s5);
+    padding: 0 7px 0 9px;
+    gap: var(--s2);
   }
 
   .site-nav-links {
@@ -252,6 +444,19 @@
 
   .nav-menu-button {
     display: grid;
+  }
+
+  .site-nav-scrim {
+    display: block;
+  }
+
+  .site-nav.is-open .site-nav-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .site-nav-end {
+    gap: 6px;
   }
 
   .nav-cta {
@@ -265,9 +470,61 @@
   }
 }
 
-/* On small phones the mark alone carries the brand, so the CTA has room to breathe. */
-@media (max-width: 420px) {
-  .site-nav-bar .brand span {
+/* On small phones the tile alone carries the brand, so the CTA keeps its full label. */
+@media (max-width: 430px) {
+  .brand-word {
     display: none;
+  }
+
+  .nav-cta {
+    font-size: 14px;
+    padding: 0 14px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .site-nav {
+    --nav-h: 72px;
+    --nav-max: 1320px;
+  }
+
+  .site-nav-bar {
+    padding: 0 8px 0 15px;
+  }
+
+  .site-nav-links a,
+  .nav-quiet,
+  .nav-cta {
+    font-size: 16px;
+  }
+
+  .nav-cta {
+    min-height: 54px;
+    padding: 0 var(--s6) 0 26px;
+  }
+
+  .brand-word {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-menu,
+  .site-nav.is-open .site-nav-menu,
+  .site-nav-menu li,
+  .site-nav.is-open .site-nav-menu li,
+  .site-nav-scrim,
+  .nav-menu-icon i,
+  .mark-day {
+    transition: none;
+  }
+
+  .site-nav-menu,
+  .site-nav-menu li {
+    transform: none;
+  }
+
+  .site-nav-brand:hover .mark-deadline {
+    transform: none;
   }
 }
