@@ -26,24 +26,29 @@ export function ErrorNotice({ error, secondsLeft, onRetry }: Props) {
       role="alert"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
     >
       <h3>
-        <Icon name="alert" />
+        <span className="notice-icon">
+          <Icon name="alert" />
+        </span>
         {TITLES[error.kind]}
       </h3>
-      <p>{error.message}</p>
-      {waiting && (
-        <p className="countdown" aria-live="off">
-          You can ask again in <strong className="mono">{formatCountdown(secondsLeft)}</strong>
-        </p>
-      )}
-      {error.kind === 'limited' && !waiting && <p className="muted">You can ask again now.</p>}
-      {error.kind === 'busy' && (
-        <p className="muted">
-          This demo runs on a free model quota, which is sometimes overloaded. Trying again in a
-          minute usually works, and "Watch a recorded answer" always works.
-        </p>
-      )}
+      <div className="notice-body">
+        <p>{error.message}</p>
+        {waiting && (
+          <p className="countdown" aria-live="off">
+            You can ask again in <strong className="mono">{formatCountdown(secondsLeft)}</strong>
+          </p>
+        )}
+        {error.kind === 'limited' && !waiting && <p className="muted">You can ask again now.</p>}
+        {error.kind === 'busy' && (
+          <p className="muted">
+            This demo runs on a free model quota, which is sometimes overloaded. Trying again in a
+            minute usually works, and "Watch a recorded answer" always works.
+          </p>
+        )}
+      </div>
       {onRetry && (
         <button type="button" className="btn btn-primary btn-small retry" onClick={onRetry}>
           Try again

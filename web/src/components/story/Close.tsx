@@ -1,12 +1,21 @@
 /**
- * Close: story beat 8. One CTA with a fresh reason to act, and the paper plane landing on the
- * deadline square of the mark (ScrollPlane on wide screens, PlaneScene elsewhere).
- * Props: `onAsk` focuses the live question box, `onSample` plays
- * the recorded answer (null once a conversation exists), `busy` disables it while one runs.
+ * Close: story beat 8, the finale. One message, two ways in, and the paper plane landing on the
+ * deadline square of a runway of days (ScrollPlane on wide screens, PlaneScene elsewhere).
+ * Props: `onAsk` focuses the live question box, `onSample` plays the recorded answer (null once a
+ * conversation exists), `busy` disables it while one runs.
+ *
+ * Landing contract with ScrollPlane: `.close-target` holds the day squares, the last one carries
+ * `is-deadline`, and ScrollPlane toggles `landed` on `.close-target` at touchdown. The plane
+ * approaches from the upper left, so the deadline must stay the right most square of one row.
+ * The panel behind the beat is drawn on the section itself, below the fixed plane layer, so the
+ * plane always flies over it.
  */
 import { Icon } from '../Icon'
 import { Chapter } from './Chapter'
 import { PlaneScene } from './PlaneScene'
+
+const RUNWAY_DAYS = 9
+const PROMISES = ['No sign up', 'Kept in this tab only', 'Every rule cited to 8 CFR 214.2(f)']
 
 export function Close({
   onAsk,
@@ -20,18 +29,19 @@ export function Close({
   return (
     <section className="beat beat-close" aria-labelledby="close-title">
       <div className="wrap close-grid">
-        <div className="beat-head">
+        <div className="beat-head close-copy">
           <Chapter n={8}>Your turn</Chapter>
           <h2 id="close-title" className="display beat-title close-title">
             One message. No account. Your dates.
           </h2>
-          <p className="beat-lede">
+          <p className="beat-lede close-lede">
             Type your program end date and any OPT dates you have. Take the answer, and the
             paragraph behind it, to your DSO.
           </p>
-          <div className="beat-actions">
-            <button type="button" className="btn btn-primary" onClick={onAsk}>
+          <div className="beat-actions close-actions">
+            <button type="button" className="btn btn-primary close-cta" onClick={onAsk}>
               Check my deadlines
+              <Icon name="forward" />
             </button>
             {onSample && (
               <button type="button" className="btn btn-secondary" disabled={busy} onClick={onSample}>
@@ -40,18 +50,27 @@ export function Close({
               </button>
             )}
           </div>
+          <ul className="close-promises" aria-label="What to expect">
+            {PROMISES.map((promise) => (
+              <li key={promise}>{promise}</li>
+            ))}
+          </ul>
         </div>
         <div className="close-art">
           {/* Wide screens: ScrollPlane lands on this square. Phones and reduced motion: PlaneScene. */}
           <div className="close-target" aria-hidden="true">
+            <span className="close-target-head mono">
+              <span>Your window</span>
+              <span className="close-target-dot" />
+            </span>
             <span className="close-runway">
-              {Array.from({ length: 9 }, (_, i) => (
-                <i key={i} className={i === 8 ? 'is-deadline' : undefined} />
+              {Array.from({ length: RUNWAY_DAYS }, (_, i) => (
+                <i key={i} className={i === RUNWAY_DAYS - 1 ? 'is-deadline' : undefined} />
               ))}
             </span>
             <span className="close-target-note mono">
               <span>Day 1</span>
-              <span>Deadline</span>
+              <span className="close-target-deadline">Deadline</span>
             </span>
           </div>
           <div className="close-art-fallback">

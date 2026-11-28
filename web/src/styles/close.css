@@ -1,21 +1,101 @@
 /* Story beat 8 (Close), its landing runway, and the 404 view. */
 
-/* Beat 8: Close */
+/* Beat 8: Close. The finale sits on a large rounded sky panel inset from the page edges. */
 
 .beat-close {
-  background: var(--sky-up);
+  --close-inset: clamp(8px, 1.4vw, 24px);
+  --close-radius: clamp(var(--radius-xl), 2.6vw, 44px);
+  position: relative;
+  background: var(--paper);
   border-bottom: 0;
+  padding-block: clamp(var(--s16), 9vw, 160px);
+}
+
+/*
+ * The panel is a pseudo element of the section with no z-index of its own, so it paints below the
+ * fixed ScrollPlane layer (z-index 1) while the content wrap (z-index 2) stays above the plane.
+ * An opaque box inside the wrap would hide the plane at touchdown.
+ */
+.beat-close::before {
+  content: '';
+  position: absolute;
+  inset: var(--s2) var(--close-inset) 0;
+  border-radius: var(--close-radius);
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(31 69 229 / 0.16) 1.5px, transparent 1.6px) 0 0 / 24px 24px,
+    linear-gradient(180deg, var(--sky-2) 0%, var(--sky-1) 48%, var(--paper) 100%);
+  box-shadow: inset 0 0 0 1px rgb(31 69 229 / 0.08);
+  pointer-events: none;
 }
 
 .close-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: var(--s12);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(var(--s10), 5vw, 96px);
   align-items: center;
 }
 
+.close-copy {
+  gap: var(--s5);
+  max-width: 640px;
+}
+
 .close-title {
-  max-width: 14ch;
+  max-width: 12ch;
+  font-size: clamp(40px, 5.6vw, 76px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.close-lede {
+  font-size: clamp(17px, 1.3vw, 19px);
+}
+
+.close-actions {
+  margin-top: var(--s2);
+}
+
+.close-cta {
+  min-height: 52px;
+  padding-inline: var(--s6);
+  font-size: 17px;
+}
+
+.close-cta .icon {
+  transition: transform 200ms var(--ease-out);
+}
+
+.close-cta:hover .icon {
+  transform: translateX(3px);
+}
+
+.close-promises {
+  list-style: none;
+  margin: var(--s2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.close-promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* Each promise is ticked off with a day square, the same unit as the logo. */
+.close-promises li::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--ink);
+  flex: none;
 }
 
 .close-art {
@@ -28,41 +108,120 @@
   }
 
   .close-art {
-    max-width: 480px;
+    width: 100%;
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 560px) {
+  .close-actions .btn {
+    flex: 1 1 100%;
   }
 }
 
 /* Close landing target: a runway of days; ScrollPlane touches down on the deadline square. */
 
 .close-target {
+  --day: clamp(30px, 2.6vw, 38px);
+  --day-gap: clamp(8px, 0.8vw, 11px);
   display: grid;
-  gap: var(--s3);
+  gap: var(--s4);
   justify-content: center;
   padding-block: var(--s16) var(--s8);
 }
 
-.close-runway {
+.close-target-head {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.close-target-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+
+/* The dashed line under the days reads as the runway the plane rolls along. */
+.close-runway {
+  position: relative;
+  display: flex;
+  gap: var(--day-gap);
+  padding-bottom: var(--s4);
+  background: linear-gradient(90deg, var(--line-strong) 50%, transparent 0) 0 100% / 10px 1.5px repeat-x;
 }
 
 .close-runway i {
-  width: 30px;
-  height: 30px;
-  border-radius: 5px;
+  position: relative;
+  width: var(--day);
+  height: var(--day);
+  border-radius: calc(var(--day) * 0.2);
   background: var(--paper);
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line-strong),
+    0 6px 14px -12px rgb(10 22 48 / 0.5);
+}
+
+/* Days light up toward the deadline when the plane lands: an opacity overlay, staggered. */
+.close-runway i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--blue-soft);
+  box-shadow: inset 0 0 0 1.5px #b9c8fb;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+
+.close-runway i:nth-child(2)::before { transition-delay: 30ms; }
+.close-runway i:nth-child(3)::before { transition-delay: 60ms; }
+.close-runway i:nth-child(4)::before { transition-delay: 90ms; }
+.close-runway i:nth-child(5)::before { transition-delay: 120ms; }
+.close-runway i:nth-child(6)::before { transition-delay: 150ms; }
+.close-runway i:nth-child(7)::before { transition-delay: 180ms; }
+.close-runway i:nth-child(8)::before { transition-delay: 210ms; }
+
+.close-target.landed .close-runway i::before {
+  opacity: 1;
 }
 
 .close-runway i.is-deadline {
   background: var(--blue);
-  box-shadow: none;
-  transition: transform 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+  box-shadow: 0 10px 22px -10px rgb(31 69 229 / 0.75);
+  transition: transform 420ms var(--ease-soft);
+}
+
+.close-runway i.is-deadline::before {
+  display: none;
+}
+
+/* The touchdown ring scales out from the deadline square; transform and opacity only. */
+.close-runway i.is-deadline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 8px var(--blue-soft);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 420ms var(--ease-out),
+    transform 420ms var(--ease-soft);
 }
 
 .close-target.landed .close-runway i.is-deadline {
-  transform: scale(1.15);
-  box-shadow: 0 0 0 8px var(--blue-soft);
+  transform: scale(1.12);
+}
+
+.close-target.landed .close-runway i.is-deadline::after {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .close-target-note {
@@ -70,6 +229,10 @@
   justify-content: space-between;
   font-size: 12px;
   color: var(--ink-2);
+}
+
+.close-target-deadline {
+  color: var(--blue-deep);
 }
 
 .close-art-fallback {
@@ -86,21 +249,54 @@
   }
 }
 
-/* 404 */
+/* 404: the same inset sky panel as the finale, with a faded 404 set behind the plane. */
 
 .not-found {
+  --nf-inset: clamp(8px, 1.4vw, 24px);
   min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  padding: var(--nf-inset);
+  background: var(--paper);
+}
+
+.not-found-panel {
+  position: relative;
   display: grid;
   align-items: center;
-  background: var(--sky);
+  overflow: hidden;
+  border-radius: clamp(var(--radius-xl), 2.6vw, 44px);
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(31 69 229 / 0.14) 1.5px, transparent 1.6px) 0 0 / 24px 24px,
+    var(--sky);
+  box-shadow: inset 0 0 0 1px rgb(31 69 229 / 0.08);
+}
+
+.not-found-code {
+  position: absolute;
+  right: -0.04em;
+  bottom: -0.2em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: clamp(160px, 30vw, 520px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: transparent;
+  background: linear-gradient(180deg, rgb(31 69 229 / 0.16), rgb(31 69 229 / 0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+  pointer-events: none;
 }
 
 .not-found-grid {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--s12);
+  gap: clamp(var(--s8), 5vw, 96px);
   align-items: center;
-  padding-block: var(--s16);
+  padding-block: clamp(var(--s12), 8vw, 128px);
 }
 
 .not-found-copy {
@@ -110,11 +306,59 @@
 }
 
 .not-found-copy .brand {
-  margin-bottom: var(--s8);
+  margin-bottom: clamp(var(--s6), 4vw, var(--s12));
+}
+
+.not-found-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 5px var(--s3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.8);
+  color: var(--ink-2);
+}
+
+.not-found-tag::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  border: 1.5px solid var(--blue);
+}
+
+.not-found-title {
+  font-size: clamp(40px, 5.6vw, 76px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  max-width: 11ch;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s2);
+}
+
+.not-found-art {
+  min-width: 0;
 }
 
 @media (max-width: 860px) {
   .not-found-grid {
     grid-template-columns: 1fr;
+  }
+
+  .not-found-art {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 560px) {
+  .not-found-actions .btn {
+    flex: 1 1 100%;
   }
 }
