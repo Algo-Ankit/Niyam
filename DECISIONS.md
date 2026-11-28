@@ -815,3 +815,17 @@ Owner-approved on 2026-11-28. The backend has no stats endpoint and none is adde
 *Why:* invented visitor or question counts on an immigration deadline tool would mislead, even with
 a label. *Tradeoff:* no live social proof until a real stats endpoint exists (listed under "Needs
 Backend" in `docs/REVAMP_NOTES.md`).
+
+**D81. Passport style interface, path N logo, and "Niyam Intelligence" as the name of the model backed stages.**
+Owner-requested on 2026-11-28 and 2026-11-29 (revamp passes 2 and 3). Supersedes the visual parts of D79.
+- The question box is a visa styled "Niyam work record" card (Guided topics with one to three date fields, or Free text), composed into the same `message` the API already takes. After submit the same card is scanned in place; the six real stage events stamp it.
+- Path N mark with a Funnel Display wordmark; a floating pill nav; a 15px base scale; a paper plane that folds from the work record and lands on the deadline square.
+- The UI calls the extraction, rerank and explanation stages "Niyam Intelligence". The privacy answer still states that it runs on Google's Gemini model.
+*Why:* the owner wanted a calm, standardized startup feel with a passport and visa story, and a product name for the model stages. *Tradeoff:* more moving parts on the landing page; every animation has a still state under reduced motion, and the card is marked "Not an official document" with no government marks.
+
+**D82. Student toolkit features that need no backend change and no AI API.**
+Owner-requested on 2026-11-29.
+- Answer actions: Download PDF (a print layout, not a library), Add to calendar (.ics), Share with your DSO (question in the URL hash only), countdown chips, per deadline reminders (Google, Outlook, .ics), and "What to prepare" checklists linked to official pages.
+- A Student toolkit section: unemployment day tracker (mirrors `rules/opt.py` counting), STEM degree check (DHS STEM list 2024 and NCES CIP 2020, built by `web/scripts/build-stem-data.py`), H-1B and E-Verify employer cards, case status (format check, opens the official USCIS page), and rule watch (Federal Register API).
+- Regulation freshness from the eCFR versioner API; a saved profile kept only in this browser.
+*Why:* real student jobs around deadlines, using official public data. *Tradeoff:* the public APIs are called from the browser with caches and quiet fallbacks; email reminders, a live USCIS case status lookup and usage stats would need a backend and are not built.
