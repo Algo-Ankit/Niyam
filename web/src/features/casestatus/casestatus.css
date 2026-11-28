@@ -1,0 +1,436 @@
+/*
+ * Case status card (Student toolkit, "Case status" tab): a visa style page of the Niyam work
+ * record. Guilloche paper, a mono band, a sky "photo" window, one receipt field, one cobalt
+ * action, a machine readable style strip, and three short notes below the card.
+ * Motion uses transform and opacity only; the --dur-* tokens become 0 under reduced motion.
+ */
+
+.cs {
+  --cs-pad: var(--card-pad);
+  display: grid;
+  gap: var(--s4);
+  width: 100%;
+  max-width: var(--ask-max);
+  margin-inline: auto;
+}
+
+/* The visa page */
+
+.cs-visa {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  background: var(--guilloche), linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 1px 0 rgb(10 22 48 / 0.04),
+    0 2px 6px -2px rgb(10 22 48 / 0.06),
+    0 28px 56px -32px rgb(10 22 48 / 0.34);
+}
+
+.cs-band {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--cs-pad);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.cs-code {
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.cs-band-title {
+  flex: 1;
+  min-width: 0;
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-band-tag {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  letter-spacing: var(--tracking-label);
+  white-space: nowrap;
+}
+
+.cs-body {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--s6);
+  padding: var(--s6) var(--cs-pad) var(--s5);
+}
+
+/* Sky photo window */
+
+.cs-photo {
+  position: relative;
+  width: 96px;
+  height: 120px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.6);
+}
+
+.cs-sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-route {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1;
+  stroke-dasharray: 1.5 3;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.cs-cloud path {
+  fill: #ffffff;
+  stroke: var(--line-strong);
+  stroke-width: 0.6;
+}
+
+.cs-cloud-a {
+  animation: cs-drift 9s var(--ease-in-out) infinite alternate;
+}
+
+.cs-cloud-b {
+  animation: cs-drift 11s var(--ease-in-out) -4s infinite alternate-reverse;
+}
+
+.cs-plane {
+  fill: var(--ink);
+}
+
+.cs-emblem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 6px 16px -10px rgb(10 22 48 / 0.45);
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes cs-drift {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-cloud-a,
+  .cs-cloud-b {
+    animation: none;
+  }
+}
+
+/* Main column */
+
+.cs-main {
+  display: grid;
+  align-content: start;
+  gap: var(--s4);
+  min-width: 0;
+}
+
+.cs-head {
+  display: grid;
+  gap: var(--s1);
+}
+
+.cs-head h3 {
+  margin: 0;
+}
+
+.cs-lede {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.cs-form {
+  display: grid;
+  gap: var(--s3);
+}
+
+.cs-input-wrap {
+  position: relative;
+}
+
+.cs-input {
+  padding-right: var(--s10);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cs-input::placeholder {
+  letter-spacing: 0.08em;
+  color: #8a94ad;
+}
+
+.cs-input[aria-invalid='true'] {
+  border-color: var(--alert);
+}
+
+.cs-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  transform: translateY(-50%);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.cs-clear:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.cs-clear:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.cs-clear .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.cs-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.cs-hint.is-partial span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.cs-hint.is-invalid {
+  color: var(--alert);
+}
+
+.cs-hint.is-valid {
+  color: var(--code);
+}
+
+.cs-hint .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  animation: cs-pop var(--dur-fast) var(--ease-out) both;
+}
+
+.cs-go {
+  justify-self: start;
+}
+
+.cs-result:empty {
+  display: none;
+}
+
+.cs-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: 10px var(--s3);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  animation: cs-rise var(--dur-base) var(--ease-soft) both;
+}
+
+.cs-msg .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.cs-msg .mono {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.cs-msg.is-ok {
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.cs-msg.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.cs-msg a {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* The COPIED stamp lands over the photo window corner. */
+.cs-stamp {
+  z-index: 2;
+  top: calc(var(--s12) + 76px);
+  left: calc(var(--cs-pad) + 40px);
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+}
+
+.cs-stamp .pp-stamp-word {
+  font-size: 10px;
+}
+
+/* Machine readable style strip and fine print */
+
+.cs-mrz {
+  display: grid;
+  gap: 2px;
+  margin: 0 var(--cs-pad);
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: min(13px, calc((100cqi - 2 * var(--cs-pad)) / 26));
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cs-mrz span {
+  overflow: hidden;
+}
+
+.cs-fine {
+  padding: 6px var(--cs-pad) 14px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Notes under the card */
+
+.cs-notes {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0 var(--s1);
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.cs-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+.cs-notes .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+@keyframes cs-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Phones: the photo window shrinks beside the title, and the action spans the card. */
+@media (max-width: 480px) {
+  .cs-body {
+    grid-template-columns: 1fr;
+    gap: var(--s4);
+    padding-top: var(--s5);
+  }
+
+  .cs-photo {
+    width: 100%;
+    height: 72px;
+  }
+
+  .cs-emblem {
+    width: 40px;
+    height: 40px;
+  }
+
+  .cs-go {
+    justify-self: stretch;
+  }
+
+  .cs-stamp {
+    top: var(--s10);
+    left: auto;
+    right: calc(var(--cs-pad) + 8px);
+  }
+}
+
+@media (max-width: 380px) {
+  .cs-band-tag {
+    display: none;
+  }
+}
