@@ -139,8 +139,15 @@ source, not from watching it run. nuehealth.in was observed at 1280 and 375 px.
   they mean a calendar day (day cells, the logo, the loader, the live dot).
 - One light theme, white to pure blue. The sky gradient is used on the hero and closing bands only,
   never behind body text. No purple.
-- Fonts: Schibsted Grotesk (headings), Public Sans (body, made for the US government's design
-  system), JetBrains Mono (dates, citations, labels). Inter and Fraunces are removed.
+- Fonts (chosen from four live pairings): Libre Caslon Display for headings, Hanken Grotesk for
+  body, Fragment Mono for dates, citations and labels. Caslon is a classic of early American
+  printing, so headings read like a formal document. All OFL, self hosted via @fontsource.
+  Inter and Fraunces are removed.
+- Hero scene (chosen): a hand drawn sheet of dates with the Niyam day squares folds into a paper
+  plane in three steps (read, computed by code, cited and checked) and flies along the timeline.
+  Lines "boil" via a displacement filter whose seed changes every 110ms. Plays once, then parks on
+  the path; returns in the closing band to land on the deadline square. Reduced motion shows the
+  parked plane. The sheet is generic, never a replica of a real visa or I-20.
 - Tokens: white #FFFFFF, mist #F3F7FF, sky #D7E5FF, line #D9E2F0, ink #0B1B3A, muted #4A5A78,
   blue #1747E6 (actions only), code #0F7A5C, alert #C2362B. 1px borders, 6px panel corners.
 
