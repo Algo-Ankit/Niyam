@@ -64,6 +64,21 @@ anyone sees it.
 | Answers withheld when unsafe | If the explanation invents a date or a source, only the computed dates are shown |
 | Follow-up questions | Up to 6 turns, kept in the tab only and cleared on reload |
 | Recorded answer | A real reply replayed, so the demo works even when the free quota is used up |
+| Guided or free text | A visa style work record card: pick a topic and fill one to three dates, or write it in your own words |
+| Answer actions | Download a professional PDF, add every deadline to your calendar (.ics), share the question with your DSO by link |
+| Countdowns and reminders | "Closes in 12 days" on each deadline, plus one tap Google, Outlook or .ics reminders |
+| What to prepare | Checklists for OPT, STEM OPT, reporting and cap-gap, each item linked to its official page |
+
+### Student toolkit
+
+| Tool | What it does | Data |
+|---|---|---|
+| Unemployment days | Counts used and remaining days with the same rules as `rules/opt.py` | Your inputs, kept in this browser |
+| STEM degree check | Searches majors and CIP codes against the DHS STEM list | DHS STEM list (2024) and NCES CIP 2020 |
+| Employer checks | How to read the H-1B Employer Data Hub, and the E-Verify employer search for STEM OPT | Official USCIS and E-Verify pages |
+| Case status | Checks a receipt number's format and opens the official USCIS case status page | Nothing stored or sent |
+| Rule watch | Recent DHS rules and proposed rules on practical training | Federal Register API |
+| Regulation freshness | Whether 8 CFR 214.2 changed after Niyam's copy | eCFR versioner API |
 
 <p align="center">
   <img src="docs/revamp/screenshots/landing-mobile.png" alt="Niyam on a phone" width="280" />
