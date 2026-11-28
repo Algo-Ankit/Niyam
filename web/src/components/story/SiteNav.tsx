@@ -17,33 +17,24 @@ const LINKS = [
   { href: '#faq', label: 'Questions', chapter: 7 },
 ]
 
-/** The chapter whose top has passed 40% of the viewport; the hero counts as chapter 1. */
+/**
+ * The chapter crossing a line 40% down the viewport; the hero counts as chapter 1. An
+ * IntersectionObserver on that line does the work, so nothing is measured while scrolling.
+ */
 function useCurrentChapter(): number {
   const [chapter, setChapter] = useState(1)
   useEffect(() => {
-    let frame = 0
-    const measure = () => {
-      frame = 0
-      const marks = document.querySelectorAll<HTMLElement>('header.hero, section.beat')
-      const line = window.innerHeight * 0.4
-      let current = 1
-      marks.forEach((el, i) => {
-        if (el.getBoundingClientRect().top <= line) current = i + 1
-      })
-      setChapter(Math.min(CHAPTER_COUNT, current))
-    }
-    // One measurement per frame at most, however fast the scroll events arrive.
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(measure)
-    }
-    measure()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
+    const marks = [...document.querySelectorAll<HTMLElement>('header.hero, section.beat')]
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setChapter(Math.min(CHAPTER_COUNT, marks.indexOf(entry.target as HTMLElement) + 1))
+        }
+      },
+      { rootMargin: '-40% 0px -59% 0px' },
+    )
+    marks.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
   }, [])
   return chapter
 }

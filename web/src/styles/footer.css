@@ -1,0 +1,80 @@
+/* Site footer. */
+
+/* Footer: the one dark band, so the page ends on a firm, quiet note. */
+
+.footer {
+  background: var(--ink);
+  color: #c9d2e8;
+  padding-block: var(--s16) var(--s12);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--s10);
+}
+
+.footer-main {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+  max-width: 60ch;
+}
+
+.footer strong {
+  color: var(--paper);
+}
+
+.footer-brand {
+  color: var(--paper);
+}
+
+.footer-brand svg rect[fill='currentColor'] {
+  fill: var(--paper);
+}
+
+.footer-meta {
+  font-size: 14px;
+  color: #9fabc8;
+}
+
+.footer .label {
+  color: #9fabc8;
+}
+
+.footer-links ul {
+  list-style: none;
+  margin: var(--s3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: #b9cbff;
+  text-decoration: underline;
+}
+
+.footer-links .icon {
+  width: 12px;
+  height: 12px;
+  opacity: 0.7;
+}
+
+.footer :focus-visible {
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px #9db6ff;
+}
+
+@media (max-width: 720px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}

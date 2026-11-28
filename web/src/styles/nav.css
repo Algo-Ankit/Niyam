@@ -1,0 +1,273 @@
+/* Top navigation bar. Owner: nav and hero. */
+
+/* Navigation: a floating pill bar over the hero; its shadow deepens once the page scrolls. */
+
+.site-nav {
+  --nav-h: 68px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: calc(var(--nav-h) + var(--s4));
+  margin-bottom: calc(-1 * (var(--nav-h) + var(--s4)));
+  padding: var(--s4) max(var(--s4), env(safe-area-inset-right, 0px)) 0 max(var(--s4), env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.site-nav-shell {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  pointer-events: auto;
+  background: rgb(255 255 255 / 0.97);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 1px 0 rgb(10 22 48 / 0.03), 0 14px 34px -24px rgb(10 22 48 / 0.35);
+  transition:
+    box-shadow 220ms var(--ease-out),
+    border-color 220ms var(--ease-out);
+}
+
+.site-nav.is-scrolled .site-nav-shell {
+  border-color: var(--line-strong);
+  box-shadow: 0 1px 0 rgb(10 22 48 / 0.04), 0 20px 44px -24px rgb(10 22 48 / 0.45);
+}
+
+.site-nav.is-open .site-nav-shell {
+  border-radius: 24px;
+}
+
+.site-nav-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s6);
+  height: var(--nav-h);
+  padding: 0 var(--s2) 0 var(--s6);
+}
+
+.site-nav-bar .brand {
+  justify-self: start;
+  font-size: 25px;
+}
+
+/* The logo's days turn cobalt as chapters pass; the change is eased so it reads as progress. */
+.mark-day {
+  transition: fill 320ms var(--ease-out);
+}
+
+.site-nav-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--s8);
+}
+
+.site-nav-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 500;
+  transition: color 160ms var(--ease-out);
+}
+
+.site-nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 1px;
+  background: var(--blue);
+  transform: scale(0);
+  transition: transform 200ms var(--ease-out);
+}
+
+.site-nav-links a:hover,
+.site-nav-links a.is-current {
+  color: var(--ink);
+}
+
+.site-nav-links a:hover::after,
+.site-nav-links a.is-current::after {
+  transform: scale(1);
+}
+
+.site-nav-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.nav-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.nav-quiet .icon {
+  width: 11px;
+  height: 11px;
+  color: var(--blue);
+}
+
+.nav-quiet:hover:not(:disabled) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.nav-quiet:disabled {
+  opacity: 0.5;
+}
+
+.nav-cta {
+  min-height: 52px;
+  padding: 0 var(--s6);
+  font-size: 16px;
+}
+
+.nav-cta .icon {
+  width: 15px;
+  height: 15px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.nav-cta:hover .icon {
+  transform: translateX(3px);
+}
+
+.nav-menu-button {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  place-items: center;
+}
+
+.nav-menu-icon {
+  position: relative;
+  width: 16px;
+  height: 10px;
+}
+
+.nav-menu-icon i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  transition: transform 200ms var(--ease-out), top 200ms var(--ease-out);
+}
+
+.nav-menu-icon i:first-child {
+  top: 0;
+}
+
+.nav-menu-icon i:last-child {
+  top: 8px;
+}
+
+.site-nav.is-open .nav-menu-icon i:first-child {
+  top: 4px;
+  transform: rotate(45deg);
+}
+
+.site-nav.is-open .nav-menu-icon i:last-child {
+  top: 4px;
+  transform: rotate(-45deg);
+}
+
+.site-nav-menu {
+  padding: 0 var(--s6) var(--s4);
+  border-top: 1px solid var(--line);
+}
+
+.site-nav-menu[hidden] {
+  display: none;
+}
+
+.site-nav-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.site-nav-menu a,
+.site-nav-menu button {
+  display: block;
+  width: 100%;
+  padding: var(--s4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.site-nav-menu li:last-child a,
+.site-nav-menu li:last-child button {
+  border-bottom: 0;
+}
+
+@media (max-width: 1080px) {
+  .nav-quiet {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .site-nav-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-left: var(--s5);
+  }
+
+  .site-nav-links {
+    display: none;
+  }
+
+  .nav-menu-button {
+    display: grid;
+  }
+
+  .nav-cta {
+    min-height: 44px;
+    padding: 0 var(--s4);
+    font-size: 15px;
+  }
+
+  .nav-cta .icon {
+    display: none;
+  }
+}
+
+/* On small phones the mark alone carries the brand, so the CTA has room to breathe. */
+@media (max-width: 420px) {
+  .site-nav-bar .brand span {
+    display: none;
+  }
+}

@@ -1,0 +1,151 @@
+/* Paper plane: the scroll driven flight layer and the self contained PlaneScene. */
+
+/* Scroll plane: one layer behind every beat's content, as tall as the page. */
+
+/* Fixed and viewport sized: the plane is redrawn in a small layer, never a page tall one. */
+.scroll-plane {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scroll-plane svg {
+  display: block;
+  overflow: visible;
+}
+
+.scroll-plane-trail {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.scroll-plane .paper {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.scroll-plane .ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scroll-plane .ink.thin {
+  stroke-width: 1.5;
+}
+
+.scroll-plane .crease {
+  fill: none;
+  stroke: #7fa0e6;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.scroll-plane .sheet-day {
+  fill: var(--ink);
+}
+
+.scroll-plane .sheet-deadline {
+  fill: var(--blue);
+}
+
+/* Paper plane */
+
+.plane-scene {
+  position: relative;
+}
+
+.plane-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.plane-scene .paper {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.plane-scene .ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plane-scene .ink.thin {
+  stroke-width: 1.5;
+}
+
+.plane-scene .crease {
+  fill: none;
+  stroke: #7fa0e6;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.plane-scene .trail {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+
+.plane-scene .sheet-day {
+  fill: var(--ink);
+}
+
+.plane-scene .sheet-deadline {
+  fill: var(--blue);
+}
+
+.plane-note {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink-2);
+}
+
+.plane-scene .day {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.plane-scene .day-deadline {
+  fill: var(--blue);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 260ms var(--ease-out);
+}
+
+.plane-scene .day-deadline.landed {
+  transform: scale(1.18);
+}
+
+.plane-replay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: rgb(255 255 255 / 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane-replay {
+    display: none;
+  }
+}

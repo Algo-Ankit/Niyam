@@ -29,7 +29,7 @@
   --sky: linear-gradient(180deg, var(--paper) 0%, var(--sky-1) 46%, var(--sky-2) 100%);
   --sky-up: linear-gradient(0deg, var(--paper) 0%, var(--sky-1) 46%, var(--sky-2) 100%);
 
-  --font-display: 'Libre Caslon Display', 'Iowan Old Style', Georgia, serif;
+  --font-display: 'Funnel Display Variable', 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-body: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Fragment Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -46,15 +46,18 @@
   --s16: 64px;
   --s24: 96px;
 
-  --radius-sm: 4px;
-  --radius: 8px;
-  --radius-lg: 12px;
+  /* Soft, generous corners; nested shapes step down so inner corners stay concentric. */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 
   --lift: 0 1px 0 rgb(10 22 48 / 0.04), 0 12px 32px -18px rgb(10 22 48 / 0.22);
   --lift-strong: 0 1px 0 rgb(10 22 48 / 0.05), 0 22px 48px -24px rgb(10 22 48 / 0.32);
   --focus: 0 0 0 3px var(--paper), 0 0 0 5px var(--blue);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --page: 1120px;
   --gutter: max(var(--s4), env(safe-area-inset-left, 0px));
 }

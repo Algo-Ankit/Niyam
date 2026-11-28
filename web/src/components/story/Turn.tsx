@@ -3,10 +3,10 @@
  * timeline as the section scrolls into view: chaos turning into order is the whole product.
  * One square is one week. Data: dated findings and as_of of the recorded reply (lib/storyData).
  *
- * Scroll progress is written once per frame to a CSS variable (--p) on the grid; every square
- * derives its offset from it in CSS, so hundreds of squares cost one style write per frame.
+ * The squares settle in one eased transition the first time the timeline scrolls into view,
+ * staggered left to right; only the twenty or so dated squares move, on the compositor.
  */
-import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
+import { useInView, useReducedMotion } from 'motion/react'
 import { useRef } from 'react'
 
 import { DEMO_AS_OF } from '../../lib/demo'
@@ -47,12 +47,7 @@ export function Turn() {
   const reduce = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'center center'] })
-
-  useMotionValueEvent(scrollYProgress, 'change', (value) => {
-    if (reduce) return
-    gridRef.current?.style.setProperty('--p', Math.min(1, Math.max(0, value)).toFixed(3))
-  })
+  const settled = useInView(gridRef, { once: true, amount: 0.45 })
 
   return (
     <section ref={sectionRef} className="beat beat-turn" aria-labelledby="turn-title">
@@ -70,8 +65,8 @@ export function Turn() {
 
         <div
           ref={gridRef}
-          className="weeks"
-          style={{ ['--weeks' as string]: weeks, ['--p' as string]: reduce ? 1 : 0 }}
+          className={`weeks${settled || reduce ? ' is-settled' : ''}`}
+          style={{ ['--weeks' as string]: weeks }}
         >
           {rows.map(({ finding, lo, hi, label, tone }, r) => (
             <div key={finding.rule} className="weeks-row">
@@ -88,7 +83,7 @@ export function Turn() {
                     <i
                       key={c}
                       className={`wk on tone-${tone}`}
-                      style={{ ['--dx' as string]: s.dx, ['--dy' as string]: s.dy, ['--r' as string]: s.r }}
+                      style={{ ['--dx' as string]: `${s.dx}px`, ['--dy' as string]: `${s.dy}px`, ['--r' as string]: `${s.r}deg`, ['--d' as string]: `${c * 14}ms` }}
                     />
                   )
                 })}

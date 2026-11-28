@@ -19,6 +19,7 @@ html {
 
 body {
   margin: 0;
+  text-rendering: geometricPrecision;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
@@ -38,12 +39,12 @@ h4 {
   text-wrap: balance;
 }
 
-/* Caslon Display carries the headline voice; it is only used at 28px and up where it stays crisp. */
+/* Funnel Display carries the headline voice: heavy, tightly tracked, used at 28px and up. */
 .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.012em;
-  line-height: 1.04;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
 
 h3,

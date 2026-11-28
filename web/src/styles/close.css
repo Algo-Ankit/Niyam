@@ -1,0 +1,120 @@
+/* Story beat 8 (Close), its landing runway, and the 404 view. */
+
+/* Beat 8: Close */
+
+.beat-close {
+  background: var(--sky-up);
+  border-bottom: 0;
+}
+
+.close-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: var(--s12);
+  align-items: center;
+}
+
+.close-title {
+  max-width: 14ch;
+}
+
+.close-art {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .close-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .close-art {
+    max-width: 480px;
+  }
+}
+
+/* Close landing target: a runway of days; ScrollPlane touches down on the deadline square. */
+
+.close-target {
+  display: grid;
+  gap: var(--s3);
+  justify-content: center;
+  padding-block: var(--s16) var(--s8);
+}
+
+.close-runway {
+  display: flex;
+  gap: 10px;
+}
+
+.close-runway i {
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+.close-runway i.is-deadline {
+  background: var(--blue);
+  box-shadow: none;
+  transition: transform 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+}
+
+.close-target.landed .close-runway i.is-deadline {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 8px var(--blue-soft);
+}
+
+.close-target-note {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.close-art-fallback {
+  display: none;
+}
+
+@media (max-width: 1199px), (prefers-reduced-motion: reduce) {
+  .close-target {
+    display: none;
+  }
+
+  .close-art-fallback {
+    display: block;
+  }
+}
+
+/* 404 */
+
+.not-found {
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  background: var(--sky);
+}
+
+.not-found-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s12);
+  align-items: center;
+  padding-block: var(--s16);
+}
+
+.not-found-copy {
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
+}
+
+.not-found-copy .brand {
+  margin-bottom: var(--s8);
+}
+
+@media (max-width: 860px) {
+  .not-found-grid {
+    grid-template-columns: 1fr;
+  }
+}

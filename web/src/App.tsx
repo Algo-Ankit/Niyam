@@ -29,6 +29,7 @@ import {
   type StageTimes,
 } from './lib/types'
 import { useSecondsLeft } from './lib/useSecondsLeft'
+import { useSmoothScroll } from './lib/useSmoothScroll'
 
 type Phase =
   | { kind: 'idle' }
@@ -49,6 +50,7 @@ export function App() {
   const [snapshot, setSnapshot] = useState<string | null>(null)
   const [blockedUntil, setBlockedUntil] = useState<number | null>(null)
   const secondsLeft = useSecondsLeft(blockedUntil)
+  useSmoothScroll()
   const lastMessage = useRef<string | null>(null)
   const nextTurnId = useRef(1)
   const controller = useRef<AbortController | null>(null)
