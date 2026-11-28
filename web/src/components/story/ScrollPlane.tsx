@@ -1,8 +1,10 @@
 /**
  * ScrollPlane: the paper plane that carries the story down the page. Story beats 1 to 8.
- * The sheet of dates sits beside the hero and folds as the reader starts scrolling (read,
- * computed, cited and checked), then glides down the side margins, crossing the page only in the
- * quiet band between beats, and touches down on the deadline square of the Close beat.
+ * A miniature Niyam student work record (the same card language as the question box) rests beside
+ * the hero among a few drifting clouds. Over the first 240px of scrolling it folds: two corner
+ * folds with creases, the dart, the plane. The plane then glides down the side margins, crossing
+ * the page only in the quiet band between beats, and touches down on the deadline square of the
+ * Close beat: your work record folds into a plane and carries your deadline.
  *
  * Performance:
  * - The flight is planned once (and again only when the page changes size) into a lookup table of
@@ -14,8 +16,12 @@
  * - While Lenis animates the page the plane is drawn inside Lenis's own frame (onSmoothScroll),
  *   so plane and page always move in the same frame and never shimmer against each other.
  *
- * Wide screens only, and never under reduced motion: there the hero and Close show the self
- * contained PlaneScene instead, so no content depends on this layer.
+ * - The clouds (Clouds.tsx) live in the same fixed layer and follow the hero up the page by one
+ *   transform per frame; once the hero has scrolled away they are hidden and their drift pauses.
+ *
+ * Wide screens only (1320px and up, so the margins always hold the plane clear of the text), and
+ * never under reduced motion: there the hero and Close show the self contained PlaneScene instead,
+ * so no content depends on this layer.
  * DOM it reads (owned elsewhere): 'header.hero', 'section.beat', 'section.beat-close',
  * '.close-target' (runway) and '.close-target .is-deadline'; it toggles 'landed' on
  * '.close-target'. No props.
@@ -24,9 +30,12 @@ import { useReducedMotion } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { isSmoothScrolling, onSmoothScroll } from '../../lib/useSmoothScroll'
+import { Clouds } from './Clouds'
 import { PLANE_POSE, PaperCraft, SHEET_POSE, applyPose, ease, foldPose, useCraftRefs } from './PlaneScene'
 
-const FOLD_PX = 280
+const FOLD_PX = 240
+// Each fold moves over the first 85% of its third of the fold scroll and holds for the rest.
+const FOLD_MOVE = 0.85
 const VIEW_LINE = 0.55
 // Matches .wrap: the page max width plus its side padding, and the padding inside it.
 const CONTENT_MAX = 1168
@@ -34,7 +43,11 @@ const WRAP_PAD = 20
 // Furthest the flight lane sits from the text edge on very wide screens.
 const LANE_INSET = 130
 const PLANE_LEN = 144
-const SHEET_W = 120
+// The card is 156 units wide; it rests beside the hero stage, a centred column 880px wide.
+const CARD_W = 156
+const HERO_HALF = 440
+// The clouds follow the hero up the page a little slower than the page itself, for depth.
+const CLOUD_PARALLAX = 0.85
 const CROSS_PAD = 80
 const SWAY_EVERY = 420
 const CROSS_MIN_DX = 120
@@ -43,7 +56,7 @@ const STEP = 6
 const START_RAMP = 30
 const APPROACH = 48
 const HALF_BOX = 120
-const SMOOTH_TIME = 0.075
+const SMOOTH_TIME = 0.06
 const LAND_SMOOTH_TIME = 0.22
 
 type Point = [number, number]
@@ -66,8 +79,8 @@ function useMediaQuery(query: string): boolean {
 
 export function ScrollPlane() {
   const reduce = useReducedMotion()
-  // Below 1200px the side margins are too narrow to fly in without covering content.
-  const wide = useMediaQuery('(min-width: 1200px)')
+  // Below 1320px the side margins are too narrow to fly in without brushing content.
+  const wide = useMediaQuery('(min-width: 1320px)')
   if (reduce || !wide) return null
   return <ScrollPlaneLayer />
 }
@@ -78,7 +91,7 @@ interface Flight {
   ys: Float32Array
   dives: Float32Array
   heads: Float32Array
-  /** Sheet position on screen at scroll 0, and its size before it folds. */
+  /** Card position on screen at scroll 0, and its size before it folds. */
   x0: number
   y0: number
   sheetScale: number
@@ -178,11 +191,10 @@ function planFlight(main: HTMLElement): Flight | null {
   const sides = [lane, width - lane] as const
   const sway = clamp(free / 2 - span / 2 - 6, 0, 56)
 
-  // The sheet rests to the right of the centred hero copy, in whatever room is left there.
-  const heroHalf = clamp(width * 0.34, 380, 470)
-  const room = Math.max(0, width / 2 - heroHalf)
-  const sheetScale = clamp((room - 28) / SHEET_W, 0.7, 1.1)
-  const x0 = width / 2 + heroHalf + Math.min(room / 2, 190)
+  // The card rests to the right of the centred hero stage, in whatever room is left there.
+  const room = Math.max(0, width / 2 - HERO_HALF)
+  const sheetScale = clamp((room - 40) / CARD_W, 0.72, 1.05)
+  const x0 = width / 2 + HERO_HALF + Math.min(room / 2, 190)
   const line = view * VIEW_LINE
 
   const points: Point[] = [[x0, FOLD_PX + line]]
@@ -298,6 +310,7 @@ function ScrollPlaneLayer() {
   const shadowRef = useRef<HTMLDivElement>(null)
   const shadowScaleRef = useRef<SVGGElement>(null)
   const shadowBodyRef = useRef<SVGPathElement>(null)
+  const cloudsRef = useRef<HTMLDivElement>(null)
   const refs = useCraftRefs()
   const fadeId = `plane-fade-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
 
@@ -321,6 +334,8 @@ function ScrollPlaneLayer() {
     let scaleKey = ''
     let craftKey = ''
     let trailKey = ''
+    let cloudKey = ''
+    let cloudsOff = false
 
     const setLanded = (next: boolean) => {
       if (next === landed) return
@@ -328,7 +343,27 @@ function ScrollPlaneLayer() {
       target?.classList.toggle('landed', next)
     }
 
+    // The clouds belong to the hero: they rise with it, then hide and stop drifting once it has
+    // scrolled out of view.
+    const renderClouds = (actual: number) => {
+      const clouds = cloudsRef.current
+      if (!clouds) return
+      const shift = actual * CLOUD_PARALLAX
+      const off = shift > window.innerHeight
+      if (off !== cloudsOff) {
+        cloudsOff = off
+        clouds.classList.toggle('is-off', off)
+      }
+      if (off) return
+      const transform = `translate3d(0, ${px(-shift)}, 0)`
+      if (transform !== cloudKey) {
+        cloudKey = transform
+        clouds.style.transform = transform
+      }
+    }
+
     const render = (actual: number) => {
+      renderClouds(actual)
       const f = flight
       const craft = craftRef.current
       const shadow = shadowRef.current
@@ -345,11 +380,11 @@ function ScrollPlaneLayer() {
       let trailPoints = ''
 
       if (fold < 1) {
-        // Each fold takes the first 80% of its third of the scroll and holds for the rest, so
+        // Each fold takes the first part of its third of the scroll and holds for the rest, so
         // every step can be read before the next one starts.
         const p = fold * 3
         const step = Math.min(2, Math.floor(p))
-        const local = clamp((p - step) / 0.8, 0, 1)
+        const local = clamp((p - step) / FOLD_MOVE, 0, 1)
         const key = `${step}:${local.toFixed(3)}`
         if (key !== poseKey) {
           poseKey = key
@@ -359,7 +394,7 @@ function ScrollPlaneLayer() {
         }
         const e = ease(fold)
         x = f.x0
-        // The sheet lifts off the page: it drifts from rest toward the tracking line, and any lag
+        // The card lifts off the page: it drifts from rest toward the tracking line, and any lag
         // of the spring carries over so the hand over to the flight below is continuous.
         y = lerp(f.y0, f.line, e) + (s - actual)
         dive = lerp(-6, 0, e)
@@ -518,6 +553,7 @@ function ScrollPlaneLayer() {
   const box = `${-HALF_BOX} ${-HALF_BOX} ${2 * HALF_BOX} ${2 * HALF_BOX}`
   return (
     <div ref={rootRef} className="scroll-plane" aria-hidden="true">
+      <Clouds ref={cloudsRef} />
       <svg className="scroll-plane-trail" width="100%" height="100%">
         <defs>
           {/* Fixed to the viewport: the trail fades out as it scrolls toward the top edge. */}
