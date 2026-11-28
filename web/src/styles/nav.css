@@ -1,9 +1,10 @@
 /* Top navigation bar. Owner: nav and hero. */
 
 /*
- * A floating pill bar over the hero. Corners are concentric: the bar's radius minus its inner
- * inset gives the radius of the brand tile and the CTA, so nothing looks pasted on. Every state
- * change (scrolled, menu open, current link) animates only opacity or transform.
+ * A 56px full width bar that overlays the top of the hero (it takes no layout height). Content
+ * sits on the page's 1120px column with three symmetric columns, so the links sit on the center
+ * line. Every state change (scrolled ground, menu open, current link) animates only opacity or
+ * transform, in 120 to 200ms.
  */
 
 /* Marks the top of the document; once it scrolls out of view the bar takes its scrolled look. */
@@ -12,90 +13,68 @@
   top: 0;
   left: 0;
   width: 1px;
-  height: 16px;
+  height: 8px;
   pointer-events: none;
 }
 
 .site-nav {
-  --nav-h: 64px;
-  --nav-pad: var(--s4);
-  --nav-max: 1200px;
+  --nav-h: 56px;
   position: sticky;
   top: 0;
   z-index: 30;
-  height: calc(var(--nav-h) + var(--nav-pad));
-  margin-bottom: calc(-1 * (var(--nav-h) + var(--nav-pad)));
-  padding: var(--nav-pad) max(var(--s4), env(safe-area-inset-right, 0px)) 0 max(var(--s4), env(safe-area-inset-left, 0px));
+  height: var(--nav-h);
+  margin-bottom: calc(-1 * var(--nav-h));
+}
+
+/* The scrolled ground: white, a hairline and a soft shadow, drawn once and faded in. */
+.site-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow:
+    inset 0 -1px 0 var(--line),
+    0 8px 24px -20px rgb(10 22 48 / 0.35);
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
   pointer-events: none;
+}
+
+.site-nav.is-scrolled::before,
+.site-nav.is-open::before {
+  opacity: 1;
 }
 
 .site-nav-shell {
   position: relative;
-  max-width: var(--nav-max);
+  height: 100%;
+  max-width: calc(var(--page) + 2 * var(--s6));
   margin: 0 auto;
-  pointer-events: auto;
+  padding: 0 max(var(--s6), env(safe-area-inset-right, 0px)) 0 max(var(--s6), env(safe-area-inset-left, 0px));
 }
 
 .site-nav-bar {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--s4);
-  height: var(--nav-h);
-  padding: 0 7px 0 11px;
-  background: rgb(255 255 255 / 0.97);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  box-shadow:
-    0 1px 0 rgb(10 22 48 / 0.03),
-    0 10px 30px -22px rgb(10 22 48 / 0.32);
+  height: 100%;
 }
 
-/* The deeper scrolled shadow is drawn once and fades in, so no shadow is repainted per frame. */
-.site-nav-bar::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  box-shadow: 0 22px 48px -26px rgb(10 22 48 / 0.45);
-  opacity: 0;
-  transition: opacity 280ms var(--ease-out);
-  pointer-events: none;
-}
-
-.site-nav.is-scrolled .site-nav-bar::before {
-  opacity: 1;
-}
-
-/* Brand lockup: the day grid sits in a round tile, concentric with the bar's end cap. */
+/* Brand lockup: the day grid N and the outlined wordmark, 8px apart. */
 
 .site-nav-brand {
   justify-self: start;
-  gap: var(--s3);
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
-  border-radius: 999px;
-}
-
-.brand-tile {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
-  background: radial-gradient(circle at 32% 24%, var(--paper) 0%, var(--sky-1) 72%, var(--sky-2) 100%);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    inset 0 -6px 10px -8px rgb(31 69 229 / 0.35);
 }
 
 /* 24px keeps the 16 unit grid on whole pixels, so the squares stay sharp on 1x screens. */
-.brand-tile svg {
+.site-nav-brand svg {
   display: block;
+  flex: none;
 }
 
 /* The wordmark is outlined Funnel Display (Wordmark in Icon.tsx), so it never waits on the web font. */
@@ -107,24 +86,20 @@
   white-space: nowrap;
 }
 
-.brand-word svg {
-  display: block;
-}
-
 /* The logo's days turn cobalt as chapters pass; the change is eased so it reads as progress. */
 .mark-day {
   transform-box: fill-box;
   transform-origin: center;
   transition:
-    fill 320ms var(--ease-out),
-    transform 260ms var(--ease-out);
+    fill 240ms var(--ease-out),
+    transform 160ms var(--ease-out);
 }
 
 .site-nav-brand:hover .mark-deadline {
-  transform: scale(1.25);
+  transform: scale(1.2);
 }
 
-/* Centered links with a gliding current-section indicator. */
+/* Centered links with a quick current-section indicator. */
 
 .site-nav-links {
   list-style: none;
@@ -139,15 +114,15 @@
   z-index: 0;
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 var(--s4);
+  min-height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
   color: var(--ink-2);
   text-decoration: none;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  transition: color 200ms var(--ease-out);
+  transition: color 140ms var(--ease-out);
 }
 
 .site-nav-links a::before {
@@ -158,7 +133,7 @@
   border-radius: inherit;
   background: var(--paper-2);
   opacity: 0;
-  transition: opacity 180ms var(--ease-out);
+  transition: opacity 140ms var(--ease-out);
 }
 
 .site-nav-links a:hover,
@@ -167,108 +142,101 @@
 }
 
 .site-nav-links a:hover::before {
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .site-nav-indicator {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--paper-2);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--sky-1);
+  box-shadow: inset 0 0 0 1px var(--sky-2);
 }
 
 .site-nav-end {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--s2);
 }
 
-.nav-quiet {
+/* GitHub: a quiet outlined pill with the GitHub mark; icon only on phones. */
+.nav-gh {
   display: inline-flex;
   align-items: center;
-  gap: var(--s2);
-  min-height: 44px;
-  padding: 0 var(--s4) 0 var(--s2);
-  border: 0;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: transparent;
-  color: var(--ink-2);
-  font-size: 15px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
   font-weight: 500;
+  text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 180ms var(--ease-out),
-    color 180ms var(--ease-out);
+    border-color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out);
 }
 
-.nav-quiet-icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--blue-soft);
-  color: var(--blue);
-  transition: transform 220ms var(--ease-out);
-}
-
-.nav-quiet-icon .icon {
-  width: 12px;
-  height: 12px;
-  margin-left: 1px;
-}
-
-.nav-quiet:hover:not(:disabled) {
-  background: var(--paper-2);
+.nav-gh:hover {
+  border-color: var(--ink);
   color: var(--ink);
 }
 
-.nav-quiet:hover:not(:disabled) .nav-quiet-icon {
-  transform: scale(1.08);
+.nav-gh .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 
-.nav-quiet:disabled {
-  opacity: 0.5;
+.nav-gh:focus-visible {
+  border-radius: 999px;
 }
 
 .nav-cta {
-  min-height: 48px;
-  padding: 0 var(--s5) 0 22px;
-  font-size: 15px;
+  min-height: 34px;
+  padding: 0 14px 0 16px;
+  font-size: 14px;
+  gap: 6px;
 }
 
 .nav-cta .icon {
-  width: 15px;
-  height: 15px;
-  transition: transform 200ms var(--ease-out);
+  width: 14px;
+  height: 14px;
+  transition: transform 160ms var(--ease-out);
 }
 
 .nav-cta:hover .icon {
-  transform: translateX(3px);
+  transform: translateX(2px);
 }
 
 /* Menu button: two bars that turn into a cross, transform only. */
 
 .nav-menu-button {
   display: none;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--paper);
   place-items: center;
-  transition: background-color 180ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out);
 }
 
 .nav-menu-button:hover {
   background: var(--paper-2);
 }
 
+.nav-menu-button:focus-visible {
+  border-radius: 999px;
+}
+
 .nav-menu-icon {
   position: relative;
-  width: 16px;
+  width: 14px;
   height: 10px;
 }
 
@@ -277,18 +245,18 @@
   left: 0;
   right: 0;
   top: 4px;
-  height: 2px;
+  height: 1.5px;
   border-radius: 1px;
   background: var(--ink);
-  transition: transform 280ms var(--ease-soft);
+  transition: transform 200ms var(--ease-out);
 }
 
 .nav-menu-icon i:first-child {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
 }
 
 .nav-menu-icon i:last-child {
-  transform: translateY(4px);
+  transform: translateY(3px);
 }
 
 .site-nav.is-open .nav-menu-icon i:first-child {
@@ -308,29 +276,30 @@
   z-index: -1;
   background: rgb(10 22 48 / 0.18);
   opacity: 0;
-  transition: opacity 240ms var(--ease-out);
+  transition: opacity 200ms var(--ease-out);
+  pointer-events: none;
 }
 
 .site-nav-menu {
   position: absolute;
   top: calc(100% + var(--s2));
-  left: 0;
-  right: 0;
-  padding: var(--s2);
+  left: var(--s4);
+  right: var(--s4);
+  padding: 6px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
+  border-radius: 20px;
   box-shadow:
     0 1px 0 rgb(10 22 48 / 0.04),
-    0 28px 60px -30px rgb(10 22 48 / 0.5);
+    0 24px 48px -28px rgb(10 22 48 / 0.5);
   transform-origin: top center;
   opacity: 0;
-  transform: translateY(-8px) scale(0.98);
+  transform: translateY(-6px) scale(0.98);
   visibility: hidden;
   transition:
-    opacity 160ms var(--ease-out),
-    transform 200ms var(--ease-out),
-    visibility 0s linear 200ms;
+    opacity 140ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    visibility 0s linear 160ms;
 }
 
 .site-nav.is-open .site-nav-menu {
@@ -338,8 +307,8 @@
   transform: none;
   visibility: visible;
   transition:
-    opacity 220ms var(--ease-out),
-    transform 360ms var(--ease-soft),
+    opacity 180ms var(--ease-out),
+    transform 240ms var(--ease-soft),
     visibility 0s;
 }
 
@@ -353,18 +322,18 @@
 
 .site-nav-menu li {
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(-4px);
   transition:
-    opacity 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
 }
 
 .site-nav.is-open .site-nav-menu li {
   opacity: 1;
   transform: none;
   transition:
-    opacity 260ms var(--ease-out) calc(60ms + var(--n, 0) * 40ms),
-    transform 420ms var(--ease-soft) calc(60ms + var(--n, 0) * 40ms);
+    opacity 200ms var(--ease-out) calc(40ms + var(--n, 0) * 40ms),
+    transform 260ms var(--ease-soft) calc(40ms + var(--n, 0) * 40ms);
 }
 
 .site-nav-menu a,
@@ -374,19 +343,18 @@
   justify-content: space-between;
   gap: var(--s3);
   width: 100%;
-  min-height: 56px;
-  padding: 0 var(--s4) 0 var(--s5);
+  min-height: 48px;
+  padding: 0 var(--s3) 0 var(--s4);
   border: 0;
-  border-radius: calc(var(--radius-xl) - var(--s2));
+  border-radius: 14px;
   background: transparent;
   color: var(--ink);
   text-align: left;
   text-decoration: none;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-  transition: background-color 160ms var(--ease-out);
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  transition: background-color 140ms var(--ease-out);
 }
 
 .site-nav-menu a:hover,
@@ -401,43 +369,40 @@
 }
 
 .site-nav-menu-count {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
 }
 
-.site-nav-menu-play {
+.site-nav-menu-icon {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
   background: var(--blue-soft);
   color: var(--blue);
 }
 
-.site-nav-menu-play .icon {
+.site-nav-menu-icon.is-plain {
+  background: transparent;
+  color: var(--ink);
+}
+
+.site-nav-menu-icon .icon {
   width: 12px;
   height: 12px;
-  margin-left: 1px;
+}
+
+.site-nav-menu-icon.is-plain .icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Breakpoints. The three columns stay symmetric so the links sit on the page's center line. */
 
-@media (max-width: 1199px) {
-  .nav-quiet {
-    display: none;
-  }
-}
-
-@media (max-width: 900px) {
-  .site-nav {
-    --nav-h: 60px;
-    --nav-pad: var(--s3);
-  }
-
+@media (max-width: 1023px) {
   .site-nav-bar {
     grid-template-columns: minmax(0, 1fr) auto;
-    padding: 0 7px 0 9px;
     gap: var(--s2);
   }
 
@@ -461,58 +426,48 @@
   .site-nav-end {
     gap: 6px;
   }
+}
 
-  .nav-cta {
-    min-height: 44px;
-    padding: 0 var(--s4);
-    font-size: 15px;
+/* Phones: GitHub becomes a round icon button; its label stays for screen readers. */
+@media (max-width: 640px) {
+  .site-nav-shell {
+    padding: 0 max(var(--s4), env(safe-area-inset-right, 0px)) 0 max(var(--s4), env(safe-area-inset-left, 0px));
+  }
+
+  .nav-gh {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .nav-gh-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 
   .nav-cta .icon {
     display: none;
   }
-}
-
-/* On small phones the tile alone carries the brand, so the CTA keeps its full label. */
-@media (max-width: 430px) {
-  .brand-word {
-    display: none;
-  }
 
   .nav-cta {
-    font-size: 14px;
     padding: 0 14px;
   }
 }
 
-@media (min-width: 1600px) {
-  .site-nav {
-    --nav-h: 72px;
-    --nav-max: 1320px;
-  }
-
-  .site-nav-bar {
-    padding: 0 8px 0 15px;
-  }
-
-  .site-nav-links a,
-  .nav-quiet,
-  .nav-cta {
-    font-size: 16px;
-  }
-
-  .nav-cta {
-    min-height: 54px;
-    padding: 0 var(--s6) 0 26px;
-  }
-
-  .brand-word svg {
-    width: auto;
-    height: 22px;
+/* On small phones the mark alone carries the brand, so the CTA keeps its full label. */
+@media (max-width: 430px) {
+  .brand-word {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .site-nav::before,
   .site-nav-menu,
   .site-nav.is-open .site-nav-menu,
   .site-nav-menu li,

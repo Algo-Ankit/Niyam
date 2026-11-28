@@ -1,8 +1,8 @@
 /* Site footer: a rounded navy panel inset from the page edges, so the page ends on a firm note. */
 
 .footer {
-  --footer-inset: clamp(8px, 1.4vw, 24px);
-  --footer-radius: clamp(var(--radius-xl), 2.6vw, 44px);
+  --footer-inset: clamp(8px, 1vw, 16px);
+  --footer-radius: 28px;
   --footer-text: #c3cde6;
   --footer-muted: #93a1c4;
   --footer-line: rgb(255 255 255 / 0.1);
@@ -28,32 +28,32 @@
   position: relative;
   z-index: 1;
   display: grid;
-  gap: clamp(var(--s10), 5vw, var(--s16));
-  padding-top: clamp(var(--s12), 6vw, 104px);
+  gap: 40px;
+  padding-top: 80px;
 }
 
 .footer-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  gap: clamp(var(--s10), 6vw, 112px);
+  gap: clamp(var(--s10), 6vw, 96px);
 }
 
 .footer-intro {
   display: grid;
   gap: var(--s4);
   align-content: start;
-  max-width: 40ch;
+  max-width: 38ch;
 }
 
 .footer-brand,
 .footer-brand:hover {
+  justify-self: start;
   color: var(--paper);
-  font-size: 28px;
 }
 
 .footer-tagline {
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--footer-text);
 }
 
@@ -65,9 +65,9 @@
 }
 
 .footer-col-title {
-  margin: 0 0 var(--s4);
+  margin: 0 0 var(--s3);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -79,19 +79,19 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--s3);
+  gap: 10px;
 }
 
 .footer-col a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: 24px;
   color: var(--paper);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: none;
-  transition: color 160ms var(--ease-out);
+  transition: color 140ms var(--ease-out);
 }
 
 .footer-col a:hover {
@@ -113,7 +113,7 @@
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 240ms var(--ease-out);
+  transition: transform 200ms var(--ease-out);
 }
 
 .footer-col a:hover .footer-link-text::after {
@@ -125,7 +125,9 @@
   height: 12px;
   flex: none;
   opacity: 0.6;
-  transition: transform 200ms var(--ease-out), opacity 160ms var(--ease-out);
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 140ms var(--ease-out);
 }
 
 .footer-col a:hover .icon {
@@ -133,12 +135,46 @@
   transform: translate(2px, -2px);
 }
 
+/* The GitHub mark leads the link at full strength and stays put on hover. */
+.footer-col .icon.footer-link-mark {
+  width: 15px;
+  height: 15px;
+  margin-right: 2px;
+  opacity: 1;
+}
+
+.footer-col a:hover .icon.footer-link-mark {
+  transform: none;
+}
+
+.footer-license {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  padding: 3px 10px;
+  border: 1px solid var(--footer-line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--footer-text);
+}
+
+.footer-license-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: #3ec99a;
+}
+
 /* A row of days running out to the cobalt deadline; it fades in from the left edge. */
 .footer-days {
-  --day: 10px;
+  --day: 9px;
   display: flex;
   flex-direction: row-reverse;
-  gap: 6px;
+  gap: 5px;
   /* Room for the deadline's ring, which the clipping would otherwise cut. */
   padding: 4px;
   overflow: hidden;
@@ -156,7 +192,7 @@
 
 .footer-days i.is-deadline {
   background: var(--blue);
-  box-shadow: 0 0 0 4px rgb(31 69 229 / 0.3);
+  box-shadow: 0 0 0 3px rgb(31 69 229 / 0.3);
   margin-left: 4px;
 }
 
@@ -164,10 +200,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: var(--s3) var(--s10);
-  padding-top: var(--s6);
+  padding-top: var(--s5);
   border-top: 1px solid var(--footer-line);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .footer-legal strong {
@@ -183,16 +219,16 @@
  * Static text with a gradient fill, so it stays crisp at any pixel density.
  */
 .footer-wordmark {
-  margin: clamp(var(--s6), 3vw, var(--s10)) 0 0;
+  margin: var(--s6) 0 0;
   padding: 0 var(--s5);
   text-align: center;
   font-family: var(--font-display);
   font-weight: 750;
-  font-size: clamp(96px, 25vw, 420px);
+  font-size: clamp(88px, 20vw, 320px);
   line-height: 0.74;
   letter-spacing: -0.06em;
   color: transparent;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.13) 0%, rgb(255 255 255 / 0) 78%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0) 78%);
   -webkit-background-clip: text;
   background-clip: text;
   user-select: none;
@@ -210,6 +246,10 @@
 }
 
 @media (max-width: 640px) {
+  .footer-inner {
+    padding-top: 56px;
+  }
+
   .footer-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-content: stretch;

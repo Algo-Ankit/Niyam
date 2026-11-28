@@ -1,20 +1,30 @@
 /**
  * Footer: the page's closing panel, a rounded navy card inset from the page edges. Brand and a one
  * line description, three link columns, the "not legal advice" note with the regulation snapshot
- * date, and a row of days that ends on the cobalt deadline under a large faded wordmark.
+ * date, and a row of days that ends on the cobalt deadline under a large faded wordmark. The
+ * project column links to the source with the GitHub mark and notes the MIT license. It also
+ * mounts the recorded answer's print sheet (hidden on screen), so printing the homepage yields a
+ * complete answer document.
  * Story beat: none (after beat 8).
  * Props: `snapshot` is the eCFR snapshot date from /api/health (YYYY-MM-DD), or null when unknown.
  */
 import { formatDate } from '../lib/format'
-import { Icon, Mark, Wordmark } from './Icon'
+import { Icon, Mark, Wordmark, type IconName } from './Icon'
+import { RecordedPrint } from './print/RecordedPrint'
 
-const EXPLORE_LINKS = [
+interface FooterLink {
+  label: string
+  href: string
+  mark?: IconName
+}
+
+const EXPLORE_LINKS: FooterLink[] = [
   { label: 'How it works', href: '#how' },
   { label: 'See an answer', href: '#proof' },
   { label: 'Questions', href: '#faq' },
 ]
 
-const OFFICIAL_LINKS = [
+const OFFICIAL_LINKS: FooterLink[] = [
   {
     label: '8 CFR 214.2(f) on eCFR',
     href: 'https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/section-214.2#p-214.2(f)',
@@ -29,15 +39,18 @@ const OFFICIAL_LINKS = [
   },
 ]
 
-const PROJECT_LINKS = [{ label: 'Source code on GitHub', href: 'https://github.com/Algo-Ankit/Niyam' }]
+const PROJECT_LINKS: FooterLink[] = [
+  { label: 'Source code on GitHub', href: 'https://github.com/Algo-Ankit/Niyam', mark: 'github' },
+]
 
 // Enough squares to cross the widest content column; the row is clipped from the left, so the
 // deadline (first in the DOM, drawn last by row-reverse) always ends the row on the right.
 const DAY_COUNT = 72
 
-function ExternalLink({ label, href }: { label: string; href: string }) {
+function ExternalLink({ label, href, mark }: FooterLink) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
+      {mark && <Icon name={mark} className="icon footer-link-mark" />}
       <span className="footer-link-text">{label}</span>
       <Icon name="external" />
       <span className="sr-only">(opens in a new tab)</span>
@@ -48,13 +61,14 @@ function ExternalLink({ label, href }: { label: string; href: string }) {
 export function Footer({ snapshot }: { snapshot: string | null }) {
   return (
     <footer className="footer">
+      <RecordedPrint />
       <div className="footer-panel">
         <div className="wrap footer-inner">
           <div className="footer-top">
             <div className="footer-intro">
               <a href="#top" className="brand footer-brand" aria-label="Niyam, back to top">
-                <Mark size={26} />
-                <Wordmark height={24} />
+                <Mark size={24} />
+                <Wordmark height={20} />
               </a>
               <p className="footer-tagline">
                 OPT, STEM OPT and cap-gap dates worked out from your own message, each one tied to
@@ -94,6 +108,10 @@ export function Footer({ snapshot }: { snapshot: string | null }) {
                     </li>
                   ))}
                 </ul>
+                <p className="footer-license">
+                  <span className="footer-license-dot" aria-hidden="true" />
+                  Open source, MIT license
+                </p>
               </nav>
             </div>
           </div>

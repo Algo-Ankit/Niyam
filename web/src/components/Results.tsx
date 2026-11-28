@@ -1,26 +1,43 @@
+/**
+ * Results: one answer. The question and its explanation (dates written out, citations as numbered
+ * footnotes into the Sources list), a boarding pass for the headline deadline, the timeline, one
+ * card per rule, what Niyam understood and still needs, the numbered sources, feedback, and a
+ * "Download PDF" action that prints this answer's PrintSheet.
+ * Story beat: none (answer flow). Props: `reply` from /api/ask, `asOf` (YYYY-MM-DD), `sample` for
+ * the recorded answer (no feedback), `turnPrefix` keeps source ids unique across turns.
+ */
 import { motion, type Variants } from 'motion/react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { sendFeedback } from '../lib/api'
 import {
   STATUS_INFO,
+  daysBetween,
+  explanationParts,
   factLabel,
+  footnoteOrder,
   formatDate,
+  formatDatesInText,
   formatValue,
+  headlineDeadline,
   ruleTitle,
   shortCitation,
-  splitCitations,
 } from '../lib/format'
 import type { Finding, Reply } from '../lib/types'
 import { Icon } from './Icon'
+import { PrintSheet } from './print/PrintSheet'
+import { printSheet } from './print/printing'
 import { Sources } from './Sources'
 import { Timeline } from './Timeline'
 
+const EASE = [0.2, 0.8, 0.2, 1] as const
 const rise: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] } },
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE } },
 }
-const list: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } }
+const list: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } }
+
+const PASS_DAYS = 12
 
 interface Props {
   reply: Reply
@@ -31,6 +48,7 @@ interface Props {
 
 export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
   const [openCitation, setOpenCitation] = useState<string | null>(null)
+  const sheet = useRef<HTMLElement>(null)
 
   function showSource(citation: string) {
     setOpenCitation(citation)
@@ -54,6 +72,15 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
     )
   }
 
+  const order = footnoteOrder(
+    reply.explanation,
+    reply.provisions.map((p) => p.citation),
+  )
+  const noteFor = (citation: string) => {
+    const index = order.indexOf(citation)
+    return index === -1 ? null : index + 1
+  }
+  const deadline = headlineDeadline(reply.findings, asOf)
   const dated = reply.findings.filter((f) => f.opens || f.closes)
   const facts = Object.entries(reply.facts).filter(
     ([, value]) => value !== null && !(Array.isArray(value) && value.length === 0),
@@ -69,17 +96,38 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
       )}
 
       <motion.div variants={rise} className="card answer">
-        <p className="asked label">You asked</p>
+        <div className="answer-top">
+          <p className="asked label">You asked</p>
+          <button
+            type="button"
+            className="btn btn-secondary btn-small answer-pdf"
+            onClick={() => sheet.current && printSheet(sheet.current)}
+          >
+            <DownloadIcon />
+            Download PDF
+          </button>
+        </div>
         <h2 className="question">{reply.question}</h2>
         {reply.explanation !== null ? (
           <p className="explanation">
-            {splitCitations(reply.explanation).map((part, i) =>
-              part.citation ? (
-                <button key={i} className="cite mono" onClick={() => showSource(part.text)}>
-                  {shortCitation(part.text)}
-                </button>
-              ) : (
+            {explanationParts(reply.explanation, order).map((part, i) =>
+              part.kind === 'text' ? (
                 <span key={i}>{part.text}</span>
+              ) : part.n !== null ? (
+                <sup key={i} className="fn">
+                  <button
+                    type="button"
+                    className="fn-btn mono"
+                    aria-label={`Source ${part.n}, ${part.citation}`}
+                    onClick={() => showSource(part.citation)}
+                  >
+                    [{part.n}]
+                  </button>
+                </sup>
+              ) : (
+                <sup key={i} className="fn fn-plain mono">
+                  [{shortCitation(part.citation)}]
+                </sup>
               ),
             )}
           </p>
@@ -94,6 +142,16 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
           <p className="muted small">Ranking failed, so sources are shown in search order.</p>
         )}
       </motion.div>
+
+      {deadline && (
+        <BoardingPass
+          finding={deadline}
+          asOf={asOf}
+          note={noteFor(deadline.citation)}
+          titleId={`${turnPrefix}pass-title`}
+          onCite={showSource}
+        />
+      )}
 
       {dated.length > 0 && (
         <motion.div variants={rise} className="card">
@@ -113,6 +171,7 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
               <FindingCard
                 key={`${finding.rule}-${finding.citation}`}
                 finding={finding}
+                note={noteFor(finding.citation)}
                 onCite={showSource}
               />
             ))}
@@ -159,6 +218,7 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
       <motion.div variants={rise}>
         <Sources
           provisions={reply.provisions}
+          order={order}
           open={openCitation}
           onToggle={(c) => setOpenCitation((prev) => (prev === c ? null : c))}
           idFor={(citation) => sourceId(citation, turnPrefix)}
@@ -172,6 +232,115 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
       <motion.p variants={rise} className="disclaimer">
         {reply.disclaimer}
       </motion.p>
+
+      <PrintSheet ref={sheet} reply={reply} asOf={asOf} sample={sample} />
+    </motion.section>
+  )
+}
+
+/** A tray with an arrow dropping into it, drawn on the 16 unit icon grid. */
+function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="icon" aria-hidden="true" focusable="false">
+      <path
+        d="M8 2.5v7.5M4.8 7l3.2 3.2L11.2 7M2.5 11v2.5h11V11"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/**
+ * The headline deadline as a boarding pass: the rule is the flight, the date is printed large,
+ * the paragraph that sets it sits where the gate would be, and a DEADLINE stamp presses on.
+ */
+function BoardingPass({
+  finding,
+  asOf,
+  note,
+  titleId,
+  onCite,
+}: {
+  finding: Finding & { closes: string }
+  asOf: string
+  note: number | null
+  titleId: string
+  onCite: (citation: string) => void
+}) {
+  const status = STATUS_INFO[finding.status]
+  const days = daysBetween(asOf, finding.closes)
+  return (
+    <motion.section variants={rise} className="card pass" aria-labelledby={titleId}>
+      <div className="pass-main">
+        <div className="pass-top">
+          <h3 id={titleId} className="label pass-kicker">
+            Next deadline
+          </h3>
+          <span className={`pill tone-${status.tone}`}>{status.label}</span>
+        </div>
+        <p className="pass-rule">{ruleTitle(finding.rule)}</p>
+        <p className="pass-date">{formatDate(finding.closes)}</p>
+        <div className="pass-route" aria-hidden="true">
+          <span className="mono">{formatDate(asOf)}</span>
+          <span className="pass-route-line">
+            <motion.span
+              className="pass-route-plane"
+              initial={{ x: -10, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.25, ease: EASE }}
+            >
+              <Icon name="plane" />
+            </motion.span>
+          </span>
+          <span className="mono">{formatDate(finding.closes)}</span>
+        </div>
+        <dl className="pass-fields">
+          <div>
+            <dt>As of</dt>
+            <dd>{formatDate(asOf)}</dd>
+          </div>
+          {finding.opens && (
+            <div>
+              <dt>Opens</dt>
+              <dd>{formatDate(finding.opens)}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Days left</dt>
+            <dd>{days === 0 ? 'Today' : days}</dd>
+          </div>
+        </dl>
+      </div>
+      <div className="pass-stub">
+        <span className="label">Gate</span>
+        <button
+          type="button"
+          className="pass-gate mono"
+          aria-label={`Open source${note !== null ? ` ${note}` : ''}, ${finding.citation}`}
+          onClick={() => onCite(finding.citation)}
+        >
+          {shortCitation(finding.citation)}
+        </button>
+        <motion.div
+          className="pass-stamp"
+          aria-hidden="true"
+          initial={{ scale: 1.15, opacity: 0, rotate: -9 }}
+          animate={{ scale: 1, opacity: 1, rotate: -9 }}
+          transition={{ duration: 0.16, delay: 0.38, ease: 'easeOut' }}
+        >
+          <span className="pass-stamp-word">Deadline</span>
+          <span className="pass-stamp-date">{formatDate(finding.closes)}</span>
+        </motion.div>
+        <span className="pass-code" aria-hidden="true">
+          {Array.from({ length: PASS_DAYS }, (_, i) => (
+            <i key={i} className={i === PASS_DAYS - 1 ? 'is-deadline' : undefined} />
+          ))}
+        </span>
+      </div>
     </motion.section>
   )
 }
@@ -249,15 +418,23 @@ function FeedbackBar({ traceId }: { traceId: string }) {
   )
 }
 
-function FindingCard({ finding, onCite }: { finding: Finding; onCite: (c: string) => void }) {
+function FindingCard({
+  finding,
+  note,
+  onCite,
+}: {
+  finding: Finding
+  note: number | null
+  onCite: (c: string) => void
+}) {
   const status = STATUS_INFO[finding.status]
   return (
-    <motion.li className={`card finding tone-${status.tone}`} variants={rise} layout>
+    <motion.li className="card finding" variants={rise}>
       <div className="finding-head">
         <h4>{ruleTitle(finding.rule)}</h4>
         <span className={`pill tone-${status.tone}`}>{status.label}</span>
       </div>
-      <p>{finding.summary}</p>
+      <p>{formatDatesInText(finding.summary)}</p>
       {finding.assumptions.length > 0 && (
         <details className="assumptions">
           <summary>
@@ -271,7 +448,8 @@ function FindingCard({ finding, onCite }: { finding: Finding; onCite: (c: string
           </ul>
         </details>
       )}
-      <button className="cite mono" onClick={() => onCite(finding.citation)}>
+      <button type="button" className="cite mono" onClick={() => onCite(finding.citation)}>
+        {note !== null && <span className="cite-num">[{note}]</span>}
         {shortCitation(finding.citation)}
       </button>
     </motion.li>

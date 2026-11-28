@@ -1,6 +1,7 @@
 /**
  * Close: story beat 8, the finale. One message, two ways in, and the paper plane landing on the
- * deadline square of a runway of days (ScrollPlane on wide screens, PlaneScene elsewhere).
+ * deadline square of a runway of days (ScrollPlane from 1320px wide, PlaneScene below that and
+ * under reduced motion; close.css switches between them at the same width).
  * Props: `onAsk` focuses the live question box, `onSample` plays the recorded answer (null once a
  * conversation exists), `busy` disables it while one runs.
  *
@@ -57,7 +58,7 @@ export function Close({
           </ul>
         </div>
         <div className="close-art">
-          {/* Wide screens: ScrollPlane lands on this square. Phones and reduced motion: PlaneScene. */}
+          {/* From 1320px: ScrollPlane lands on this square. Narrower or reduced motion: PlaneScene. */}
           <div className="close-target" aria-hidden="true">
             <span className="close-target-head mono">
               <span>Your window</span>

@@ -1,11 +1,12 @@
 /**
- * SiteNav: the floating top bar. A brand lockup on the left, three in-page links centered with a
- * soft indicator that glides to the current section, and on the right a quiet "Watch a demo"
- * action plus the primary CTA, so "Check my deadlines" is one click away at every scroll depth.
- * The logo doubles as the reading progress: its eight days turn cobalt one by one as the reader
- * passes each story chapter, so the shape never changes.
+ * SiteNav: the 56px top bar. The brand lockup on the left, three in-page links centered on the
+ * page with a quick indicator under the current section, and on the right a GitHub button (icon
+ * only on phones) and the primary "Check my deadlines" pill, one click away at every scroll depth.
+ * The bar is transparent over the hero and takes a white ground and hairline once scrolled. The
+ * logo doubles as reading progress: its eight days turn cobalt one by one as chapters pass.
  * Story beat: none, shared chrome. Props: `onAsk` focuses whichever question box is live;
- * `onSample` plays the recorded answer (null once a conversation exists); `busy` disables it.
+ * `onSample` plays the recorded answer (null once a conversation exists; offered in the phone
+ * menu); `busy` disables it while an answer runs.
  */
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type RefObject } from 'react'
@@ -19,10 +20,12 @@ const LINKS = [
   { href: '#faq', label: 'Questions', chapter: 7 },
 ]
 
-// Matches the CSS breakpoint where the centered links give way to the menu button.
-const WIDE_NAV = '(min-width: 901px)'
+const REPO_URL = 'https://github.com/Algo-Ankit/Niyam'
 
-const INDICATOR = { type: 'spring', bounce: 0.16, duration: 0.5 } as const
+// Matches the CSS breakpoint where the centered links give way to the menu button.
+const WIDE_NAV = '(min-width: 1024px)'
+
+const INDICATOR = { type: 'tween', ease: [0.2, 0.8, 0.2, 1], duration: 0.2 } as const
 
 /**
  * The chapter crossing a line 40% down the viewport; the hero counts as chapter 1. An
@@ -47,8 +50,8 @@ function useCurrentChapter(): number {
 }
 
 /**
- * True once the page has scrolled past a small sentinel at the very top. An observer replaces the
- * old scroll listener, so the bar does no work at all while the reader scrolls.
+ * True once the page has scrolled past a small sentinel at the very top. An observer replaces a
+ * scroll listener, so the bar does no work at all while the reader scrolls.
  */
 function useScrolled(sentinel: RefObject<HTMLDivElement | null>): boolean {
   const [scrolled, setScrolled] = useState(false)
@@ -118,11 +121,9 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
         <div className="site-nav-shell" onBlur={onShellBlur}>
           <nav className="site-nav-bar" aria-label="Main">
             <a href="#top" className="brand site-nav-brand" aria-label={`Niyam, back to top. Chapter ${chapter} of ${CHAPTER_COUNT}`}>
-              <span className="brand-tile">
-                <Mark size={24} progress={chapter} />
-              </span>
+              <Mark size={24} progress={chapter} />
               <span className="brand-word">
-                <Wordmark height={20} />
+                <Wordmark height={18} />
               </span>
             </a>
 
@@ -154,14 +155,11 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
             </ul>
 
             <div className="site-nav-end">
-              {onSample && (
-                <button type="button" className="nav-quiet" disabled={busy} onClick={() => run(onSample)}>
-                  <span className="nav-quiet-icon" aria-hidden="true">
-                    <Icon name="play" />
-                  </span>
-                  Watch a demo
-                </button>
-              )}
+              <a className="nav-gh" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                <Icon name="github" />
+                <span className="nav-gh-label">GitHub</span>
+                <span className="sr-only">(Niyam source code, opens in a new tab)</span>
+              </a>
               <button type="button" className="btn btn-primary nav-cta" onClick={() => run(onAsk)}>
                 Check my deadlines
                 <Icon name="forward" />
@@ -204,12 +202,21 @@ export function SiteNav({ onAsk, onSample, busy }: Props) {
                 <li style={{ '--n': LINKS.length } as CSSProperties}>
                   <button type="button" disabled={busy} onClick={() => run(onSample)}>
                     <span>Watch a recorded answer</span>
-                    <span className="site-nav-menu-play" aria-hidden="true">
+                    <span className="site-nav-menu-icon" aria-hidden="true">
                       <Icon name="play" />
                     </span>
                   </button>
                 </li>
               )}
+              <li style={{ '--n': LINKS.length + 1 } as CSSProperties}>
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>
+                  <span>Source code on GitHub</span>
+                  <span className="site-nav-menu-icon is-plain" aria-hidden="true">
+                    <Icon name="github" />
+                  </span>
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
             </ul>
           </div>
         </div>
