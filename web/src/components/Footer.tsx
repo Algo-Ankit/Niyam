@@ -68,7 +68,7 @@ export function Footer({ snapshot }: { snapshot: string | null }) {
             <div className="footer-intro">
               <a href="#top" className="brand footer-brand" aria-label="Niyam, back to top">
                 <Mark size={24} />
-                <Wordmark height={20} />
+                <Wordmark height={24} />
               </a>
               <p className="footer-tagline">
                 OPT, STEM OPT and cap-gap dates worked out from your own message, each one tied to
@@ -135,7 +135,7 @@ export function Footer({ snapshot }: { snapshot: string | null }) {
         </div>
 
         <p className="footer-wordmark" aria-hidden="true">
-          Niyam
+          niyam
         </p>
       </div>
     </footer>

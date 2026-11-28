@@ -81,6 +81,13 @@
   animation-play-state: paused;
 }
 
+/* From 1320px ScrollPlane draws its own clouds in these margins, so the hero's pair steps aside. */
+@media (min-width: 1320px) and (prefers-reduced-motion: no-preference) {
+  .hero-cloud {
+    display: none;
+  }
+}
+
 @keyframes hero-cloud {
   from {
     transform: translateX(-10px);
@@ -482,7 +489,7 @@
   max-width: 360px;
 }
 
-@media (max-width: 1199px), (prefers-reduced-motion: reduce) {
+@media (max-width: 1319px), (prefers-reduced-motion: reduce) {
   .hero-art-fallback {
     display: block;
   }

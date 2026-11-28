@@ -18,7 +18,6 @@
 }
 
 .site-nav {
-  --nav-h: 56px;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -96,7 +95,7 @@
 }
 
 .site-nav-brand:hover .mark-deadline {
-  transform: scale(1.2);
+  transform: scale(1.06);
 }
 
 /* Centered links with a quick current-section indicator. */

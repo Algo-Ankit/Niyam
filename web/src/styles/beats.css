@@ -13,6 +13,8 @@
   position: relative;
   padding-block: var(--beat-pad);
   scroll-margin-top: var(--beat-nav);
+  /* clip, not hidden: trims the moving plane lane at the page edge and keeps the pinned beat sticky. */
+  overflow-x: clip;
 }
 
 /* Tinted beats sit on a rounded sheet inset from the page edge, so the page reads as a stack of

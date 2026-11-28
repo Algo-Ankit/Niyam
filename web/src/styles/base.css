@@ -302,15 +302,6 @@ button:disabled {
   height: 14px;
 }
 
-.kbd {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  background: rgb(255 255 255 / 0.16);
-}
-
 /* Chips: small secondary actions such as topics, example questions and feedback votes. */
 
 .chip {

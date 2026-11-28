@@ -222,8 +222,9 @@
   margin: var(--s6) 0 0;
   padding: 0 var(--s5);
   text-align: center;
-  font-family: var(--font-display);
-  font-weight: 750;
+  /* Same face as the wordmark: lowercase Hanken Grotesk 700. */
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: clamp(88px, 20vw, 320px);
   line-height: 0.74;
   letter-spacing: -0.06em;
