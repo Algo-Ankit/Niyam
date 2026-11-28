@@ -1,10 +1,11 @@
-/* Top navigation bar. Owner: nav and hero. */
+/* Top navigation: the floating pill bar ("the dock"). Owner: nav. */
 
 /*
- * A 56px full width bar that overlays the top of the hero (it takes no layout height). Content
- * sits on the page's 1120px column with three symmetric columns, so the links sit on the center
- * line. Every state change (scrolled ground, menu open, current link) animates only opacity or
- * transform, in 120 to 200ms.
+ * A 56px rounded pill that floats a few pixels below the top of the window, inset from the page
+ * edges, at most 1100px wide. It overlays the top of the hero (it takes no layout height). Corners
+ * are concentric: the pill is 56 tall and every control inside it is 40, so the 8px inset is the
+ * same on all sides. Every state change (scrolled shadow, menu open, current link) animates only
+ * opacity or transform, in 120 to 240ms.
  */
 
 /* Marks the top of the document; once it scrolls out of view the bar takes its scrolled look. */
@@ -18,71 +19,102 @@
 }
 
 .site-nav {
+  --nav-top: 12px;
+  --nav-max: 1100px;
+  --nav-inset: 8px;
   position: sticky;
   top: 0;
   z-index: 30;
-  height: var(--nav-h);
-  margin-bottom: calc(-1 * var(--nav-h));
-}
-
-/* The scrolled ground: white, a hairline and a soft shadow, drawn once and faded in. */
-.site-nav::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgb(255 255 255 / 0.95);
-  box-shadow:
-    inset 0 -1px 0 var(--line),
-    0 8px 24px -20px rgb(10 22 48 / 0.35);
-  opacity: 0;
-  transition: opacity 180ms var(--ease-out);
+  height: calc(var(--nav-top) + var(--nav-h));
+  margin-bottom: calc(-1 * (var(--nav-top) + var(--nav-h)));
+  padding: var(--nav-top) max(var(--s3), env(safe-area-inset-right, 0px)) 0 max(var(--s3), env(safe-area-inset-left, 0px));
+  /* The strip around the pill lets clicks through to the page; the pill itself takes them. */
   pointer-events: none;
-}
-
-.site-nav.is-scrolled::before,
-.site-nav.is-open::before {
-  opacity: 1;
 }
 
 .site-nav-shell {
   position: relative;
-  height: 100%;
-  max-width: calc(var(--page) + 2 * var(--s6));
+  max-width: var(--nav-max);
   margin: 0 auto;
-  padding: 0 max(var(--s6), env(safe-area-inset-right, 0px)) 0 max(var(--s6), env(safe-area-inset-left, 0px));
+  pointer-events: auto;
 }
 
 .site-nav-bar {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--s4);
-  height: 100%;
+  height: var(--nav-h);
+  padding: 0 var(--nav-inset);
+  background: rgb(255 255 255 / 0.96);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    0 1px 0 rgb(10 22 48 / 0.03),
+    0 10px 28px -20px rgb(10 22 48 / 0.3);
 }
 
-/* Brand lockup: the day grid N and the outlined wordmark, 8px apart. */
+/* The deeper scrolled shadow is drawn once and fades in, so no shadow is repainted per frame. */
+.site-nav-bar::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 18px 40px -22px rgb(10 22 48 / 0.42);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+
+.site-nav.is-scrolled .site-nav-bar::before,
+.site-nav.is-open .site-nav-bar::before {
+  opacity: 1;
+}
+
+/* Brand lockup: the day grid in a round sky tile, concentric with the pill's end cap, then the wordmark. */
 
 .site-nav-brand {
   justify-self: start;
   min-width: 0;
   max-width: 100%;
-  border-radius: var(--radius-sm);
+  padding-right: 6px;
+  border-radius: var(--radius-pill);
   color: var(--ink);
 }
 
-/* 24px keeps the 16 unit grid on whole pixels, so the squares stay sharp on 1x screens. */
-.site-nav-brand svg {
-  display: block;
+.brand-tile {
+  display: grid;
+  place-items: center;
   flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: radial-gradient(circle at 32% 24%, var(--paper) 0%, var(--sky-1) 70%, var(--sky-2) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 -6px 10px -8px rgb(31 69 229 / 0.35);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
-/* The wordmark is outlined lowercase Hanken Grotesk (Wordmark in Icon.tsx), so it never waits on the web font. */
+/* 24px keeps the 16 unit grid on whole pixels, so the squares stay sharp on 1x screens. */
+.brand-tile svg {
+  display: block;
+}
+
+/* The wordmark is outlined type (Wordmark in Icon.tsx), so it never waits on the web font. */
 .brand-word {
   display: inline-flex;
   align-items: center;
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.brand-word svg {
+  display: block;
 }
 
 /* The logo's days turn cobalt as chapters pass; the change is eased so it reads as progress. */
@@ -94,11 +126,19 @@
     transform 160ms var(--ease-out);
 }
 
-.site-nav-brand:hover .mark-deadline {
-  transform: scale(1.06);
+.site-nav-brand:hover .brand-tile {
+  transform: scale(1.04);
 }
 
-/* Centered links with a quick current-section indicator. */
+.site-nav-brand:hover .mark-deadline {
+  transform: scale(1.12);
+}
+
+.site-nav-brand:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+/* Centered links with a quick sliding indicator under the section in view. */
 
 .site-nav-links {
   list-style: none;
@@ -113,15 +153,15 @@
   z-index: 0;
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--ink-2);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  transition: color 140ms var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .site-nav-links a::before {
@@ -132,7 +172,7 @@
   border-radius: inherit;
   background: var(--paper-2);
   opacity: 0;
-  transition: opacity 140ms var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .site-nav-links a:hover,
@@ -142,6 +182,10 @@
 
 .site-nav-links a:hover::before {
   opacity: 1;
+}
+
+.site-nav-links a:focus-visible {
+  border-radius: var(--radius-pill);
 }
 
 .site-nav-indicator {
@@ -159,15 +203,17 @@
   gap: var(--s2);
 }
 
-/* GitHub: a quiet outlined pill with the GitHub mark; icon only on phones. */
+/* GitHub: a quiet outlined pill with the GitHub mark; icon only where space is short. */
 .nav-gh {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  min-height: 34px;
+  min-width: 40px;
+  min-height: 40px;
   padding: 0 14px 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--paper);
   color: var(--ink);
   font-size: 14px;
@@ -175,13 +221,19 @@
   text-decoration: none;
   white-space: nowrap;
   transition:
-    border-color 140ms var(--ease-out),
-    background-color 140ms var(--ease-out);
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
 }
 
 .nav-gh:hover {
   border-color: var(--ink);
+  background: var(--paper-2);
   color: var(--ink);
+}
+
+.nav-gh:active {
+  transform: scale(var(--press-scale));
 }
 
 .nav-gh .icon {
@@ -191,12 +243,12 @@
 }
 
 .nav-gh:focus-visible {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .nav-cta {
-  min-height: 34px;
-  padding: 0 14px 0 16px;
+  min-height: 40px;
+  padding: 0 16px 0 18px;
   font-size: 14px;
   gap: 6px;
 }
@@ -215,22 +267,29 @@
 
 .nav-menu-button {
   display: none;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--paper);
   place-items: center;
-  transition: background-color 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
 }
 
 .nav-menu-button:hover {
   background: var(--paper-2);
 }
 
+.nav-menu-button:active {
+  transform: scale(var(--press-scale));
+}
+
 .nav-menu-button:focus-visible {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .nav-menu-icon {
@@ -266,7 +325,7 @@
   transform: rotate(-45deg);
 }
 
-/* Mobile menu: a card that drops from the bar; closed, it is invisible and inert. */
+/* Drop down menu: a card that drops from the pill; closed, it is invisible and inert. */
 
 .site-nav-scrim {
   display: none;
@@ -282,12 +341,12 @@
 .site-nav-menu {
   position: absolute;
   top: calc(100% + var(--s2));
-  left: var(--s4);
-  right: var(--s4);
+  left: 0;
+  right: 0;
   padding: 6px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   box-shadow:
     0 1px 0 rgb(10 22 48 / 0.04),
     0 24px 48px -28px rgb(10 22 48 / 0.5);
@@ -331,8 +390,14 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 200ms var(--ease-out) calc(40ms + var(--n, 0) * 40ms),
-    transform 260ms var(--ease-soft) calc(40ms + var(--n, 0) * 40ms);
+    opacity 200ms var(--ease-out) calc(40ms + var(--n, 0) * var(--stagger)),
+    transform 260ms var(--ease-soft) calc(40ms + var(--n, 0) * var(--stagger));
+}
+
+.site-nav-menu .site-nav-menu-rule {
+  height: 1px;
+  margin: 4px var(--s4);
+  background: var(--line);
 }
 
 .site-nav-menu a,
@@ -345,7 +410,7 @@
   min-height: 48px;
   padding: 0 var(--s3) 0 var(--s4);
   border: 0;
-  border-radius: 14px;
+  border-radius: calc(var(--radius-panel) - 6px);
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -353,7 +418,7 @@
   font-size: 16px;
   font-weight: 550;
   letter-spacing: -0.01em;
-  transition: background-color 140ms var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .site-nav-menu a:hover,
@@ -363,13 +428,34 @@
   color: var(--ink);
 }
 
+.site-nav-menu a.is-current {
+  background: var(--sky-1);
+}
+
 .site-nav-menu button:disabled {
   opacity: 0.5;
 }
 
-.site-nav-menu-count {
-  font-size: 11px;
+.site-nav-menu-go {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   color: var(--muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.site-nav-menu-go .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.site-nav-menu a:hover .site-nav-menu-go {
+  transform: translateX(2px);
+}
+
+.site-nav-menu a.is-current .site-nav-menu-go {
+  color: var(--blue);
 }
 
 .site-nav-menu-icon {
@@ -377,7 +463,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--blue-soft);
   color: var(--blue);
 }
@@ -397,7 +483,24 @@
   height: 16px;
 }
 
-/* Breakpoints. The three columns stay symmetric so the links sit on the page's center line. */
+/* Breakpoints. */
+
+/* Between the menu breakpoint and roomy desktops, GitHub drops its label to keep the links centered. */
+@media (max-width: 1199px) {
+  .nav-gh {
+    padding: 0;
+  }
+
+  .nav-gh-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
 
 @media (max-width: 1023px) {
   .site-nav-bar {
@@ -427,52 +530,55 @@
   }
 }
 
-/* Phones: GitHub becomes a round icon button; its label stays for screen readers. */
+/* Phones: logo, CTA and menu; GitHub lives in the menu. */
 @media (max-width: 640px) {
-  .site-nav-shell {
-    padding: 0 max(var(--s4), env(safe-area-inset-right, 0px)) 0 max(var(--s4), env(safe-area-inset-left, 0px));
+  .site-nav {
+    --nav-top: 10px;
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+
+  .site-nav-bar {
+    padding: 0 7px;
   }
 
   .nav-gh {
-    width: 34px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .nav-gh-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .nav-cta .icon {
     display: none;
   }
 
   .nav-cta {
     padding: 0 14px;
   }
+
+  .nav-cta .icon {
+    display: none;
+  }
 }
 
-/* On small phones the mark alone carries the brand, so the CTA keeps its full label. */
-@media (max-width: 430px) {
+/* On small phones the tile alone carries the brand, so the CTA keeps its full label. */
+@media (max-width: 374px) {
   .brand-word {
     display: none;
   }
 }
 
+/* Large screens: a little more air at the top, same compact bar. */
+@media (min-width: 1440px) {
+  .site-nav {
+    --nav-top: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .site-nav::before,
+  .site-nav-bar::before,
   .site-nav-menu,
   .site-nav.is-open .site-nav-menu,
   .site-nav-menu li,
   .site-nav.is-open .site-nav-menu li,
   .site-nav-scrim,
   .nav-menu-icon i,
+  .brand-tile,
+  .site-nav-menu-go,
   .mark-day {
     transition: none;
   }
@@ -482,7 +588,9 @@
     transform: none;
   }
 
-  .site-nav-brand:hover .mark-deadline {
+  .site-nav-brand:hover .brand-tile,
+  .site-nav-brand:hover .mark-deadline,
+  .site-nav-menu a:hover .site-nav-menu-go {
     transform: none;
   }
 }
