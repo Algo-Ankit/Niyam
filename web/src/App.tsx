@@ -16,7 +16,11 @@ import { ProofWindow } from './components/story/ProofWindow'
 import { ScrollPlane } from './components/story/ScrollPlane'
 import { SiteNav } from './components/story/SiteNav'
 import { Tension } from './components/story/Tension'
+import { Toolkit } from './components/story/Toolkit'
 import { Turn } from './components/story/Turn'
+import { RememberDates, profileFromCard, useSavedProfile } from './features/profile'
+import { RuleWatchBanner } from './features/rulewatch'
+import { SharedQuestion } from './features/share'
 import { ask, fetchHealth } from './lib/api'
 import { DEMO_AS_OF, DEMO_MESSAGE, replay } from './lib/demo'
 import { localToday } from './lib/format'
@@ -29,6 +33,7 @@ import {
   type Stage,
   type StageTimes,
 } from './lib/types'
+import { valuesFromFields } from './components/passport/record'
 import { useSecondsLeft } from './lib/useSecondsLeft'
 import { scrollToElement, useSmoothScroll } from './lib/useSmoothScroll'
 
@@ -60,6 +65,21 @@ export function App() {
   const controller = useRef<AbortController | null>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
   const activeRef = useRef<HTMLDivElement>(null)
+
+  // "Remember my dates on this device": the hero card starts from what was saved when the page
+  // loaded, and each edit is saved while the switch is on. Turning the switch on saves the card
+  // as it stands, so a student who filled the card first does not have to edit it again.
+  const profile = useSavedProfile()
+  const [savedAtLoad] = useState(() => profile.values)
+  const latestFields = useRef<Record<string, string> | null>(null)
+  const { enabled: remember, save: saveProfile } = profile
+  function saveProfileFields(fields: Record<string, string>) {
+    latestFields.current = fields
+    if (remember) saveProfile(toProfile(fields))
+  }
+  useEffect(() => {
+    if (remember && latestFields.current) saveProfile(toProfile(latestFields.current))
+  }, [remember, saveProfile])
 
   useEffect(() => {
     const abort = new AbortController()
@@ -202,6 +222,18 @@ export function App() {
     void run(message, false)
   }
 
+  // A question composed by a toolkit tool. Before the first answer it is asked below the hero
+  // (the hero card keeps the student's own fields), so the page moves to where the answer appears.
+  function askFromTool(message: string) {
+    if (!hasConversation) {
+      setHeroScan(false)
+      requestAnimationFrame(() => {
+        if (resultsRef.current) scrollToElement(resultsRef.current, 'start')
+      })
+    }
+    void run(message, false)
+  }
+
   function playSample() {
     setHeroScan(false)
     void run(DEMO_MESSAGE, true)
@@ -230,9 +262,12 @@ export function App() {
         Skip to the question box
       </a>
       <SiteNav onAsk={focusAsk} onSample={storySample} busy={running} />
+      <RuleWatchBanner />
       <main className="page">
         <ScrollPlane />
         <Hero snapshot={snapshot}>
+          {/* Opened from a "Share with your DSO" link: the shared question waits for a click. */}
+          <SharedQuestion onAsk={askFromHero} busy={running} />
           {/* One card for the whole first question: editable, then scanned in place, then checked
               with the conversation line under it. */}
           <HeroScanContext value={heroScanValue}>
@@ -244,6 +279,9 @@ export function App() {
               onSample={playSample}
               turnCount={turns.length}
               onReset={newConversation}
+              initialFields={savedAtLoad}
+              onFieldsChange={saveProfileFields}
+              guidedExtra={<RememberDates profile={profile} disabled={running} />}
             />
           </HeroScanContext>
         </Hero>
@@ -350,10 +388,17 @@ export function App() {
         <HowItWorks />
         <LiveProof snapshot={snapshot} />
         <ProofWindow onAsk={focusAsk} onSample={storySample} busy={running} />
+        <Toolkit onAsk={askFromTool} busy={running} />
         <Objections />
         <Close onAsk={focusAsk} onSample={storySample} busy={running} />
       </main>
       <Footer snapshot={snapshot} />
     </MotionConfig>
   )
+}
+
+/** The hero card's flat fields (yes boxes as "yes") in the saved profile's form ("true"/"false"). */
+function toProfile(fields: Record<string, string>): Record<string, string> {
+  const { topicId, values } = valuesFromFields(fields)
+  return profileFromCard(topicId ?? 'opt', values)
 }

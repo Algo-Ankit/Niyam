@@ -16,7 +16,8 @@
  * `onReset` drive the conversation line once the card is checked). Optional `initialFields`
  * prefills the guided card (topic, dates, yes boxes as "yes", fiscal year) while the student has
  * not edited it yet; `onFieldsChange` receives the same flat record after each edit (never the
- * note or free text), for a saved profile.
+ * note or free text), for a saved profile. Optional `guidedExtra` is drawn as the last full width
+ * row of the guided card while it is editable (the "Remember my dates" switch).
  */
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 
@@ -66,6 +67,7 @@ interface Props {
   onReset?: () => void
   initialFields?: Record<string, string>
   onFieldsChange?: (fields: Record<string, string>) => void
+  guidedExtra?: ReactNode
 }
 
 export function AskForm(props: Props) {
@@ -124,6 +126,7 @@ function RecordForm({
   onReset,
   initialFields,
   onFieldsChange,
+  guidedExtra,
 }: Props) {
   const scan = useHeroScan()
   const [mode, setMode] = useState<Mode>('guided')
@@ -388,6 +391,12 @@ function RecordForm({
           />
         ),
       })}
+
+      {guidedExtra && !locked && (
+        <div className="pp-field pp-wide pp-extra" style={{ '--n': order++ } as CSSProperties}>
+          {guidedExtra}
+        </div>
+      )}
     </div>
   )
 
