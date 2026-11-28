@@ -1,3 +1,13 @@
+/**
+ * AskForm: the question box, drawn as one console card. Its top edge holds a row of example
+ * questions (or, for a follow-up, the conversation note and reset), then the textarea, then a
+ * bottom bar with the privacy hint and the submit pill. The recorded answer is a quiet action
+ * under the card.
+ * Story beat 1 (Hook) for the first question; the follow-up variant sits under the latest answer.
+ * Props: `busy` and `blockedSeconds` disable asking; `onAsk` receives the trimmed message (3 to
+ * 2000 characters); `onSample` plays the recorded answer titled `sampleMessage`; `followUp`,
+ * `turnCount` and `onReset` switch to the follow-up variant.
+ */
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 
 import { formatCountdown } from '../lib/format'
@@ -60,31 +70,51 @@ export function AskForm({
 
   const inputId = followUp ? 'followup-message' : 'message'
   const hintId = `${inputId}-hint`
+  const examplesId = `${inputId}-examples`
 
   return (
-    <form className={followUp ? 'ask ask-followup card' : 'ask'} onSubmit={submit}>
-      {followUp && (
-        <div className="followup-head">
-          <div className="followup-meta">
-            <span className="followup-badge label">Follow-up</span>
-            <span className="muted small">
-              Remembers up to {MAX_HISTORY_TURNS} questions on this page. {turnCount} asked so far,
-              cleared when you reload or leave.
-            </span>
-          </div>
-          {onReset && (
-            <button type="button" className="chip" disabled={busy} onClick={onReset}>
-              New conversation
-            </button>
-          )}
-        </div>
-      )}
+    <form className={followUp ? 'ask ask-followup' : 'ask ask-console'} onSubmit={submit}>
       <label htmlFor={inputId} className="sr-only">
         {followUp
           ? 'Ask a follow-up question or share more dates'
           : 'Describe your situation and ask your question'}
       </label>
       <div className="ask-box">
+        {followUp ? (
+          <div className="ask-top followup-head">
+            <div className="followup-meta">
+              <span className="followup-badge label">Follow-up</span>
+              <span className="muted small">
+                Remembers up to {MAX_HISTORY_TURNS} questions on this page. {turnCount} asked so far,
+                cleared when you reload or leave.
+              </span>
+            </div>
+            {onReset && (
+              <button type="button" className="ask-pill" disabled={busy} onClick={onReset}>
+                New conversation
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="ask-top" role="group" aria-labelledby={examplesId}>
+            <span className="ask-top-label label" id={examplesId}>
+              Try an example
+            </span>
+            <div className="ask-tabs">
+              {EXAMPLES.map((example) => (
+                <button
+                  key={example.label}
+                  type="button"
+                  className={message === example.text ? 'ask-tab is-active' : 'ask-tab'}
+                  disabled={busy}
+                  onClick={() => setMessage(example.text)}
+                >
+                  {example.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <textarea
           id={inputId}
           value={message}
@@ -101,10 +131,10 @@ export function AskForm({
           disabled={busy}
         />
         <div className="ask-bar">
-          <span className="hint" id={hintId}>
+          <span className="ask-hint" id={hintId}>
             Use exact dates. Leave out your SEVIS ID, passport and A-number.
           </span>
-          <button type="submit" className="btn btn-primary" disabled={!canAsk}>
+          <button type="submit" className="btn btn-primary ask-submit" disabled={!canAsk}>
             {busy ? (
               <>
                 <span className="loader" aria-hidden="true">
@@ -128,30 +158,12 @@ export function AskForm({
         </div>
       </div>
       {!followUp && (
-        <div className="examples">
-          <span className="examples-label label">Try an example</span>
-          {EXAMPLES.map((example) => (
-            <button
-              key={example.label}
-              type="button"
-              className="chip"
-              disabled={busy}
-              onClick={() => setMessage(example.text)}
-            >
-              {example.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="chip chip-quiet"
-            disabled={busy}
-            onClick={onSample}
-            title={sampleMessage}
-          >
+        <button type="button" className="ask-sample" disabled={busy} onClick={onSample} title={sampleMessage}>
+          <span className="ask-sample-icon" aria-hidden="true">
             <Icon name="play" />
-            Watch a recorded answer
-          </button>
-        </div>
+          </span>
+          Watch a recorded answer
+        </button>
       )}
     </form>
   )

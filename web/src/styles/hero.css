@@ -1,28 +1,7 @@
 /* Hero (story beat 1): centered stage, headline, clock strip, mobile plane fallback. */
 
-/* Hero: a centered stage over a field of faint day squares. */
-
 .page {
   position: relative;
-}
-
-.hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--sky);
-  border-bottom: 1px solid var(--line);
-}
-
-/* Every faint square is a day; the field fades out toward the edges and the bottom. */
-.hero-days {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at 1.5px 1.5px, var(--line-strong) 1.5px, transparent 1.6px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 38%, #000 0%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 38%, #000 0%, transparent 75%);
-  opacity: 0.8;
-  pointer-events: none;
 }
 
 .hero-stage,
@@ -32,13 +11,75 @@
   z-index: 2;
 }
 
+/*
+ * The stage. --hero-safe caps the lower content (lede, question box, trust notes). From 1200px
+ * the ScrollPlane draws its sheet of dates at 84% of the width in the lower hero, so the cap
+ * shrinks with the viewport to keep a clear lane on the right for it.
+ */
+.hero {
+  --hero-soft: #76829b;
+  --hero-safe: 820px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper) 58%, var(--sky-1) 100%);
+  border-bottom: 1px solid var(--line);
+}
+
+/* A soft sky glow behind the pill and headline only; it never sits behind running text. */
+.hero-glow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(78%, 760px);
+  background:
+    radial-gradient(ellipse 46% 62% at 50% 0%, var(--sky-2) 0%, rgb(217 230 255 / 0.55) 38%, rgb(238 243 255 / 0) 72%),
+    radial-gradient(ellipse 30% 40% at 18% 8%, rgb(238 243 255 / 0.9) 0%, rgb(238 243 255 / 0) 70%),
+    radial-gradient(ellipse 30% 40% at 82% 8%, rgb(238 243 255 / 0.9) 0%, rgb(238 243 255 / 0) 70%);
+  pointer-events: none;
+}
+
+/* Every faint square is a day: a 2px square on a 24px grid, drawn on whole pixels so it stays
+   sharp on 1x screens, fading out toward the edges. */
+.hero-days {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' fill='%23b9c5dc'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 64% 54% at 50% 34%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
+  mask-image: radial-gradient(ellipse 64% 54% at 50% 34%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
 .hero-stage {
   display: grid;
   justify-items: center;
+  align-content: center;
   text-align: center;
-  gap: var(--s6);
-  padding-block: calc(var(--s16) + 92px) var(--s16);
+  gap: clamp(20px, 1.6vw + 8px, 32px);
+  min-height: min(100svh, 1080px);
+  padding-block: calc(88px + clamp(28px, 4.2vw, 88px)) clamp(48px, 5vw, 104px);
 }
+
+/* Load sequence: each block rises a few pixels and fades in, transform and opacity only. The
+   final state is "transform: none", so nothing keeps a stacking context after it lands. */
+.hero-rise {
+  animation: hero-rise 900ms var(--ease-soft) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Status pill */
 
 .hero-pill {
   display: inline-flex;
@@ -46,14 +87,17 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--s2) var(--s3);
-  padding: 6px var(--s4) 6px var(--s3);
+  padding: 7px var(--s4) 7px var(--s3);
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.85);
+  background: rgb(255 255 255 / 0.9);
   font-size: 14px;
   font-weight: 500;
+  line-height: 1.3;
   color: var(--ink-2);
-  box-shadow: 0 6px 18px -14px rgb(10 22 48 / 0.4);
+  box-shadow:
+    0 1px 0 rgb(10 22 48 / 0.03),
+    0 8px 22px -16px rgb(10 22 48 / 0.4);
 }
 
 .hero-pill .mono {
@@ -73,67 +117,86 @@
   background: var(--line-strong);
 }
 
+/* Headline: two tones, each word rising out of its own mask so wrapped lines still reveal cleanly. */
+
 .hero-title {
-  font-size: clamp(44px, 7.6vw, 100px);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
   display: grid;
   justify-items: center;
+  font-size: clamp(40px, 6.4vw + 12px, 116px);
+  font-weight: 680;
+  line-height: 0.98;
+  letter-spacing: -0.048em;
+  font-kerning: normal;
 }
 
-/* Each line rises out of its own mask on load, transform only, so the text never blurs or jumps. */
 .hero-line {
   display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
 }
 
-.hero-line > span {
-  display: inline-block;
-  animation: line-rise 1100ms var(--ease-soft) both;
-  will-change: transform;
-}
-
-.hero-line + .hero-line > span {
-  animation-delay: 140ms;
-}
-
-/* Two tone headline: the second line steps back, the cobalt square is the clock's tick. */
 .hero-line-soft {
-  color: #7c879f;
+  color: var(--hero-soft);
 }
 
-@keyframes line-rise {
+/* The mask is padded so descenders and side bearings are never clipped, and the negative margin
+   gives that space back so the lines keep their tight leading. */
+.hero-word {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  padding: 0.04em 0.06em 0.16em;
+  margin: -0.04em -0.06em -0.16em;
+}
+
+.hero-word > span {
+  display: inline-block;
+  animation: word-rise 1100ms var(--ease-soft) both;
+  animation-delay: calc(80ms + var(--w, 0) * 70ms);
+}
+
+@keyframes word-rise {
   from {
-    transform: translateY(105%);
+    transform: translateY(108%);
   }
   to {
-    transform: translateY(0);
+    transform: none;
   }
+}
+
+.hero-stop {
+  display: inline-block;
+  width: 0.15em;
+  height: 0.15em;
+  margin-left: 0.05em;
+  overflow: hidden;
+  border-radius: 0.02em;
+  background: var(--blue);
+  color: transparent;
+  line-height: 0;
+  vertical-align: baseline;
 }
 
 .hero-lede {
-  font-size: clamp(17px, 1.6vw, 20px);
+  max-width: min(54ch, var(--hero-safe));
+  font-size: clamp(17px, 0.45vw + 14px, 22px);
   line-height: 1.6;
   color: var(--ink-2);
-  max-width: 54ch;
+  text-wrap: pretty;
 }
 
 .hero-ask {
   width: 100%;
-  max-width: 780px;
+  max-width: var(--hero-safe);
   text-align: left;
   scroll-margin-top: 110px;
 }
 
-.hero-ask .examples {
-  justify-content: center;
-}
+/* Trust notes */
 
 .trust-row {
   list-style: none;
   margin: 0;
   padding: 0;
+  max-width: var(--hero-safe);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -145,61 +208,181 @@
 .trust-row li {
   display: inline-flex;
   align-items: center;
-  gap: var(--s2);
+  gap: 6px;
 }
 
-.trust-row li::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 1px;
-  background: var(--blue);
+.trust-row .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
 }
 
-/* Clock strip: thirty days ticking under the headline. */
+/*
+ * Clock strip: thirty days ticking under the headline. Timeline per square, in ticks: light at
+ * its own index, stay lit for 38 ticks (the window fills, then holds), roll off, and wait for the
+ * 72 tick cycle to come round. Keyframe percentages below are those ticks over 72.
+ */
+
+.hero-clock {
+  margin-top: calc(-1 * var(--s1));
+}
 
 .clock-strip {
+  --tick: 140ms;
+  --cycle: calc(var(--tick) * 72);
+  --start: 1000ms;
+  --day: 10px;
+  --day-gap: 4px;
   display: flex;
   align-items: center;
   gap: var(--s3);
-  margin-top: calc(-1 * var(--s2));
 }
 
 .clock-strip-days {
   display: flex;
-  gap: 4px;
+  gap: var(--day-gap);
 }
 
 .clock-strip-label {
   font-size: 12px;
   color: var(--muted);
+  white-space: nowrap;
+}
+
+.clock-strip-end {
+  display: inline-grid;
+}
+
+.clock-strip-end > span {
+  grid-area: 1 / 1;
 }
 
 .clock-day {
-  width: 10px;
-  height: 10px;
+  position: relative;
+  width: var(--day);
+  height: var(--day);
   border-radius: 2px;
-  background: rgb(255 255 255 / 0.9);
+  background: var(--paper);
   box-shadow: inset 0 0 0 1px var(--line-strong);
-  transition: background-color 120ms steps(1, end);
 }
 
-.clock-day.is-on {
+.clock-day::before,
+.clock-day::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.clock-day::before,
+.clock-day::after,
+.clock-strip-due {
+  animation-duration: var(--cycle);
+  animation-timing-function: var(--ease-out);
+  animation-delay: calc(var(--start) + var(--i, 0) * var(--tick));
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+}
+
+/* The day itself: ink once counted. */
+.clock-day::before {
   background: var(--ink);
-  box-shadow: none;
+  animation-name: clock-day;
 }
 
-.clock-day.is-head {
+/* The tick: a cobalt flash on the newest day that fades into ink, so the count reads as motion. */
+.clock-day::after {
   background: var(--blue);
+  animation-name: clock-tick;
 }
 
+/* The deadline: outlined in cobalt, lights cobalt when reached, and holds a soft halo. */
 .clock-day.is-deadline {
   box-shadow: inset 0 0 0 1.5px var(--blue);
 }
 
-.clock-day.is-deadline-hit {
+.clock-day.is-deadline::before {
   background: var(--blue);
-  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.clock-day.is-deadline::after {
+  z-index: -1;
+  animation-name: clock-halo;
+}
+
+.clock-strip-due {
+  color: var(--blue);
+  opacity: 0;
+  animation-name: clock-day;
+}
+
+.clock-strip[data-paused='true'] .clock-day::before,
+.clock-strip[data-paused='true'] .clock-day::after,
+.clock-strip[data-paused='true'] .clock-strip-due {
+  animation-play-state: paused;
+}
+
+@keyframes clock-day {
+  0% {
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  52.8% {
+    opacity: 1;
+  }
+  54.6% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes clock-tick {
+  0% {
+    opacity: 0;
+  }
+  0.6% {
+    opacity: 1;
+  }
+  4% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes clock-halo {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  0.8% {
+    opacity: 0.4;
+    transform: scale(1.15);
+  }
+  7% {
+    opacity: 0.16;
+    transform: scale(2);
+  }
+  52.8% {
+    opacity: 0.16;
+    transform: scale(2);
+  }
+  54.6% {
+    opacity: 0;
+    transform: scale(2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
 }
 
 /* Self contained plane: shown on phones and under reduced motion, where ScrollPlane is off. */
@@ -215,19 +398,32 @@
   }
 }
 
+@media (min-width: 1200px) {
+  .hero {
+    --hero-safe: min(820px, 68vw - 240px);
+  }
+}
+
+@media (min-width: 1800px) {
+  .clock-strip {
+    --day: 12px;
+    --day-gap: 5px;
+  }
+
+  .clock-strip-label {
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 760px) {
   .hero-stage {
-    gap: var(--s5);
-    padding-block: calc(var(--s10) + 88px) var(--s12);
+    min-height: 0;
+    padding-block: calc(72px + var(--s10)) var(--s12);
   }
 
-  .clock-strip-days {
-    gap: 3px;
-  }
-
-  .clock-day {
-    width: 7px;
-    height: 7px;
+  .clock-strip {
+    --day: 8px;
+    --day-gap: 3px;
   }
 
   .clock-strip-label {
@@ -238,10 +434,30 @@
   .hero-pill .mono {
     display: none;
   }
+
+  .trust-row {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s2);
+  }
+}
+
+@media (max-width: 400px) {
+  .clock-strip {
+    --day: 7px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-line > span {
+  .hero-rise,
+  .hero-word > span,
+  .clock-day::before,
+  .clock-day::after,
+  .clock-strip-due {
     animation: none;
+  }
+
+  .clock-day.is-rest::before {
+    opacity: 1;
   }
 }
