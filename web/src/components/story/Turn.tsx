@@ -4,9 +4,9 @@
  * One square is one week. Data: dated findings and as_of of the recorded reply (lib/storyData).
  * Props: none.
  *
- * The squares settle in one eased transition the first time the timeline scrolls into view,
- * staggered left to right and row by row; only the dated squares move, on the compositor. The
- * "asked" line draws in after them, so the eye lands on today last.
+ * The squares settle in one quick eased transition (420 ms each, 8 ms apart along a row, 50 ms
+ * between rows) the first time the timeline scrolls into view; only the dated squares move, on
+ * the compositor. The "asked" line draws in after them, so the eye lands on today last.
  */
 import { useInView, useReducedMotion } from 'motion/react'
 import { useRef } from 'react'
@@ -28,7 +28,7 @@ const todayWeek = weekOf(DEMO_AS_OF)
 // Deterministic scatter: the same "loose" picture on every load, no Math.random.
 function scatter(row: number, col: number) {
   const seed = (row * 131 + col * 71) % 97
-  return { dx: ((seed % 19) - 9) * 22, dy: ((seed % 13) - 6) * 26, r: ((seed % 7) - 3) * 14 }
+  return { dx: ((seed % 19) - 9) * 7, dy: ((seed % 13) - 6) * 8, r: ((seed % 7) - 3) * 12 }
 }
 
 const rows = dated.map((finding) => {
@@ -97,7 +97,7 @@ export function Turn() {
                         ['--dx' as string]: `${s.dx}px`,
                         ['--dy' as string]: `${s.dy}px`,
                         ['--r' as string]: `${s.r}deg`,
-                        ['--d' as string]: `${(c - lo) * 18 + r * 90}ms`,
+                        ['--d' as string]: `${Math.min(c - lo, 24) * 8 + r * 50}ms`,
                       }}
                     />
                   )

@@ -6,8 +6,10 @@
  * The activity strip follows LIVE_ACTIVITY_SOURCE (src/config.ts) and is off by default.
  * Props: `snapshot`, an ISO date or null.
  *
- * Each number counts up once with an ease out, written straight to the DOM from one rAF loop so
- * React does not re-render per frame; its bar fills with a scaleX transform to the same ratio.
+ * Each number counts up once with an ease out (900 ms, 60 ms apart), written straight to the DOM
+ * from one rAF loop so React does not re-render per frame; its bar fills with a scaleX transform
+ * to the same ratio. Below the numbers, the recorded answer's dated findings flip in on a
+ * departures board (DeparturesBoard).
  */
 import { useReducedMotion } from 'motion/react'
 import { useEffect, useRef, type CSSProperties } from 'react'
@@ -16,6 +18,7 @@ import { LIVE_ACTIVITY_SOURCE, REPO_URL } from '../../config'
 import { formatDate } from '../../lib/format'
 import { useLiveActivity } from '../../lib/liveActivity'
 import { Icon } from '../Icon'
+import { DeparturesBoard } from './beats/DeparturesBoard'
 import { BeatHead, rv, useReveal } from './Chapter'
 
 // Values copied from RESULTS.md, never computed here; the R number is shown beside each one.
@@ -25,8 +28,8 @@ const MEASURED = [
   { value: 35, of: 35, what: 'held out questions where the right paragraph ranked first', ref: 'R12' },
 ]
 
-const COUNT_MS = 1400
-const STAGGER_MS = 160
+const COUNT_MS = 900
+const STAGGER_MS = 60
 
 function useCountUp(target: number, run: boolean, delay: number) {
   const reduce = useReducedMotion()
@@ -138,6 +141,8 @@ export function LiveProof({ snapshot }: { snapshot: string | null }) {
             </a>
           </aside>
         </div>
+
+        <DeparturesBoard />
 
         {activity && (
           <div className="activity card" aria-live="off">
