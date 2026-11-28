@@ -22,9 +22,15 @@
 
 /* Results column: the hero stage width, so the answer reads as the next step of the question. */
 
-.results-anchor {
+/* Answer tokens live on every answer, not only the live column, so the recorded answer inside the
+   story window gets the same padding and corners. */
+.results-anchor,
+.results {
   --answer-radius: 20px;
   --answer-pad: 24px;
+}
+
+.results-anchor {
   display: grid;
   gap: var(--s4);
   width: 100%;
@@ -46,6 +52,10 @@
 }
 
 @media (max-width: 600px) {
+  .results {
+    --answer-pad: 20px;
+  }
+
   .results-anchor {
     --answer-pad: 20px;
     padding-left: max(var(--s4), env(safe-area-inset-left, 0px));
@@ -163,26 +173,22 @@
   font-size: clamp(22px, 2.4vw, 28px);
   line-height: 1.18;
   letter-spacing: -0.025em;
-  max-width: 34ch;
-}
-
-.answer .question + .explanation,
-.answer .question + .withheld {
-  margin-top: var(--s1);
-  padding-top: var(--s4);
-  border-top: 1px solid var(--line);
-}
-
-.answer .question + .withheld {
-  padding-top: var(--s3);
-  border-top: 0;
+  text-wrap: balance;
+  /* The divider runs the full card width under the question, so the text below sits on a clean rule. */
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--line);
 }
 
 .explanation {
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--ink-2);
-  max-width: 68ch;
+  max-width: 72ch;
+}
+
+/* The last word and its footnote marker travel together across line breaks. */
+.fn-glue {
+  white-space: nowrap;
 }
 
 /* Footnote markers: small, cobalt, superscript, so the sentence keeps its rhythm. */
@@ -193,15 +199,18 @@
 }
 
 .fn-btn {
-  display: inline-block;
-  margin-left: 1px;
-  padding: 1px 2px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  padding: 0 4px;
   border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--blue);
-  font-size: 11px;
-  line-height: 1.2;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 10px;
+  line-height: 1;
   transition:
     background-color 140ms var(--ease-out),
     color 140ms var(--ease-out);
@@ -274,7 +283,7 @@ button.cite:hover {
   gap: var(--s3);
   align-content: start;
   min-width: 0;
-  padding: var(--answer-pad);
+  padding: var(--answer-pad) calc(var(--answer-pad) + var(--s2)) var(--answer-pad) var(--answer-pad);
 }
 
 .pass-top {
@@ -384,7 +393,7 @@ button.cite:hover {
   grid-template-rows: auto auto 1fr auto;
   justify-items: start;
   gap: var(--s2);
-  padding: var(--answer-pad) var(--s5);
+  padding: var(--answer-pad) var(--s5) var(--answer-pad) var(--s6);
   border-left: 1.5px dashed var(--line-strong);
   background: rgb(255 255 255 / 0.7);
 }

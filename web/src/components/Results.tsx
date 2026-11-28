@@ -110,26 +110,26 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
         <h2 className="question">{reply.question}</h2>
         {reply.explanation !== null ? (
           <p className="explanation">
-            {explanationParts(reply.explanation, order).map((part, i) =>
-              part.kind === 'text' ? (
-                <span key={i}>{part.text}</span>
-              ) : part.n !== null ? (
-                <sup key={i} className="fn">
-                  <button
-                    type="button"
-                    className="fn-btn mono"
-                    aria-label={`Source ${part.n}, ${part.citation}`}
-                    onClick={() => showSource(part.citation)}
-                  >
-                    [{part.n}]
-                  </button>
-                </sup>
-              ) : (
-                <sup key={i} className="fn fn-plain mono">
-                  [{shortCitation(part.citation)}]
-                </sup>
-              ),
-            )}
+            {glueNotes(explanationParts(reply.explanation, order)).map((chunk, i) => (
+              <span key={i} className={chunk.note ? 'fn-glue' : undefined}>
+                {chunk.text}
+                {chunk.note &&
+                  (chunk.note.n !== null ? (
+                    <sup className="fn">
+                      <button
+                        type="button"
+                        className="fn-btn mono"
+                        aria-label={`Source ${chunk.note.n}, ${chunk.note.citation}`}
+                        onClick={() => showSource(chunk.note!.citation)}
+                      >
+                        {chunk.note.n}
+                      </button>
+                    </sup>
+                  ) : (
+                    <sup className="fn fn-plain mono">{shortCitation(chunk.note.citation)}</sup>
+                  ))}
+              </span>
+            ))}
           </p>
         ) : (
           <div className="withheld">
@@ -239,6 +239,33 @@ export function Results({ reply, asOf, sample, turnPrefix = '' }: Props) {
 }
 
 /** A tray with an arrow dropping into it, drawn on the 16 unit icon grid. */
+type Part = ReturnType<typeof explanationParts>[number]
+type NotePart = Extract<Part, { kind: 'note' }>
+
+/**
+ * Glues each footnote marker to the word before it (inside one nowrap span), so a marker can never
+ * wrap onto a line of its own or leave a gap before the next punctuation mark.
+ */
+function glueNotes(parts: Part[]): { text: string; note: NotePart | null }[] {
+  const chunks: { text: string; note: NotePart | null }[] = []
+  for (const part of parts) {
+    if (part.kind === 'text') {
+      chunks.push({ text: part.text, note: null })
+      continue
+    }
+    const prev = chunks[chunks.length - 1]
+    if (prev && prev.note === null) {
+      const cut = prev.text.lastIndexOf(' ') + 1
+      const word = prev.text.slice(cut)
+      prev.text = prev.text.slice(0, cut)
+      chunks.push({ text: word, note: part })
+    } else {
+      chunks.push({ text: '', note: part })
+    }
+  }
+  return chunks
+}
+
 function DownloadIcon() {
   return (
     <svg viewBox="0 0 16 16" className="icon" aria-hidden="true" focusable="false">
