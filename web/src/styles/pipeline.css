@@ -1,0 +1,279 @@
+/* The six stage pipeline tracker (live answers, replays and follow-ups). */
+
+/* Pipeline tracker */
+
+.pipeline {
+  display: grid;
+  gap: var(--s5);
+  border-radius: var(--answer-radius);
+  padding: var(--answer-pad);
+}
+
+.pipeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.pipeline-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.6vw, 22px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* The elapsed readout is a status pill: cobalt while live, green when done, red when stopped. */
+.elapsed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 30px;
+  padding: 0 var(--s3);
+  border-radius: 999px;
+  background: var(--code-soft);
+  color: var(--code);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.elapsed.live {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.elapsed.failed {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+.slow-note {
+  font-size: 14px;
+  color: var(--warn);
+  background: var(--warn-soft);
+  padding: var(--s2) var(--s4);
+  border-radius: var(--radius);
+}
+
+.track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+
+.track-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+  transform-origin: left center;
+}
+
+.track-fill.failed {
+  background: var(--alert);
+}
+
+.stages {
+  --node: 36px;
+  --stage-gap: var(--s3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--stage-gap);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+  min-width: 0;
+}
+
+/*
+ * Connector to the next stage: a grey rail with a green fill that scales in when the stage is
+ * done. Transform only, so finishing a stage never relayouts the row.
+ */
+.stage::before,
+.stage::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--node) / 2 - 1px);
+  left: calc(var(--node) + 6px);
+  right: calc(6px - var(--stage-gap));
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.stage::after {
+  background: var(--code);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms var(--ease-out);
+}
+
+.stage.done::after {
+  transform: scaleX(1);
+}
+
+.stage:last-child::before,
+.stage:last-child::after {
+  display: none;
+}
+
+/* AI stages outlined, code stages filled, search dashed: the owner is readable before the label. */
+.node {
+  position: relative;
+  width: var(--node);
+  height: var(--node);
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 13px;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+
+.who-code .node {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.who-search .node {
+  border-style: dashed;
+}
+
+.stage.idle .node {
+  border-color: var(--line-strong);
+  color: var(--muted);
+  background: var(--paper);
+}
+
+.stage.active .node {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--paper);
+}
+
+/* The working stage breathes with a ring that scales out and fades: compositor only. */
+.stage.active .node::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 4px var(--blue-soft);
+  animation: node-ring 1.6s var(--ease-out) infinite;
+}
+
+@keyframes node-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.stage.done .node {
+  border-color: var(--code);
+  background: var(--code);
+  color: var(--paper);
+}
+
+.who-ai.done .node {
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.node .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.stage-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stage-label {
+  font-weight: 650;
+  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.who {
+  font-size: 10px;
+}
+
+.stage-note {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Reserves the line before a timing arrives, so rows do not grow as stages finish. */
+.stage-ms {
+  min-height: 1.5em;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage.done .stage-ms {
+  color: var(--code);
+}
+
+.stage.idle .stage-label,
+.stage.idle .stage-note {
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s5) var(--s4);
+  }
+
+  .stage {
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    column-gap: var(--s3);
+  }
+
+  .stage::before,
+  .stage::after {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .stages {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage.active .node::after {
+    animation: none;
+  }
+
+  .stage::after {
+    transition: none;
+  }
+}
