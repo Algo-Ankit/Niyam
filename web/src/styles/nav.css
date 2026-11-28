@@ -76,7 +76,7 @@
   flex: none;
 }
 
-/* The wordmark is outlined Funnel Display (Wordmark in Icon.tsx), so it never waits on the web font. */
+/* The wordmark is outlined lowercase Hanken Grotesk (Wordmark in Icon.tsx), so it never waits on the web font. */
 .brand-word {
   display: inline-flex;
   align-items: center;
