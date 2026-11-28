@@ -1,23 +1,12 @@
 import { MotionConfig } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 
 import { AskForm } from './components/AskForm'
 import { ErrorNotice } from './components/ErrorNotice'
-import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
-import { HowItWorks } from './components/HowItWorks'
 import { Pipeline } from './components/Pipeline'
 import { HeroScanContext, type HeroScan, type ScanState } from './components/passport/scan'
-import { Results } from './components/Results'
-import { Close } from './components/story/Close'
-import { LiveProof } from './components/story/LiveProof'
-import { Objections } from './components/story/Objections'
-import { ProofWindow } from './components/story/ProofWindow'
-import { ScrollPlane } from './components/story/ScrollPlane'
 import { SiteNav } from './components/story/SiteNav'
-import { Tension } from './components/story/Tension'
-import { Toolkit } from './components/story/Toolkit'
-import { Turn } from './components/story/Turn'
 import { RememberDates, profileFromCard, useSavedProfile } from './features/profile'
 import { RuleWatchBanner } from './features/rulewatch'
 import { SharedQuestion } from './features/share'
@@ -36,6 +25,12 @@ import {
 import { valuesFromFields } from './components/passport/record'
 import { useSecondsLeft } from './lib/useSecondsLeft'
 import { scrollToElement, useSmoothScroll } from './lib/useSmoothScroll'
+
+// Below the fold and desktop only work loads after first paint, so phones paint the hero sooner.
+const StoryBeats = lazy(() => import('./components/story/StoryBeats'))
+const ScrollPlane = lazy(() => import('./components/story/ScrollPlane').then((m) => ({ default: m.ScrollPlane })))
+const Results = lazy(() => import('./components/Results').then((m) => ({ default: m.Results })))
+const Footer = lazy(() => import('./components/Footer').then((m) => ({ default: m.Footer })))
 
 type Phase =
   | { kind: 'idle' }
@@ -270,7 +265,9 @@ export function App() {
       <SiteNav onAsk={focusAsk} onSample={storySample} busy={running} />
       <RuleWatchBanner />
       <main className="page">
-        <ScrollPlane />
+        <Suspense fallback={null}>
+          <ScrollPlane />
+        </Suspense>
         <Hero snapshot={snapshot}>
           {/* Opened from a "Share with your DSO" link: the shared question waits for a click. */}
           <SharedQuestion onAsk={askBelow} busy={running} />
@@ -293,6 +290,8 @@ export function App() {
         </Hero>
 
         <div ref={resultsRef} className="results-anchor">
+          {/* The answer view is a separate chunk; it is already loaded with the story by the time an answer arrives. */}
+          <Suspense fallback={null}>
           {earlierTurns.map((turn, idx) => (
             <details key={turn.id} className="card prior-turn">
               <summary className="prior-turn-summary">
@@ -387,18 +386,22 @@ export function App() {
               />
             )}
           </div>
+          </Suspense>
         </div>
 
-        <Tension />
-        <Turn />
-        <HowItWorks />
-        <LiveProof snapshot={snapshot} />
-        <ProofWindow onAsk={focusAsk} onSample={storySample} busy={running} />
-        <Toolkit onAsk={askBelow} busy={running} />
-        <Objections />
-        <Close onAsk={focusAsk} onSample={storySample} busy={running} />
+        <Suspense fallback={null}>
+          <StoryBeats
+            snapshot={snapshot}
+            busy={running}
+            onAsk={focusAsk}
+            onSample={storySample}
+            onAskBelow={askBelow}
+          />
+        </Suspense>
       </main>
-      <Footer snapshot={snapshot} />
+      <Suspense fallback={null}>
+        <Footer snapshot={snapshot} />
+      </Suspense>
     </MotionConfig>
   )
 }

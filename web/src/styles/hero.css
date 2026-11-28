@@ -74,11 +74,8 @@
   max-width: none;
   object-fit: cover;
   object-position: 50% 62%;
-  opacity: 0;
-  transition: opacity 600ms var(--ease-out);
-}
-
-.hero-sky[data-ready='true'] .hero-sky-img {
+  /* Painted at once, not faded in after load: it is the largest element on phones, so any wait
+     here is a slower first view. */
   opacity: 0.62;
 }
 

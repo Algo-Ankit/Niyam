@@ -14,7 +14,7 @@
  * Props: `children` is the question card; `snapshot` is the corpus date from GET /api/health, or
  * null.
  */
-import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useRef, type CSSProperties, type ReactNode } from 'react'
 
 import { RegulationFreshness } from '../features/freshness'
 import { Icon } from './Icon'
@@ -37,23 +37,22 @@ const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 export function Hero({ children, snapshot }: { children: ReactNode; snapshot: string | null }) {
   const ref = useRef<HTMLElement>(null)
   const skyRef = useRef<HTMLImageElement>(null)
-  const [skyReady, setSkyReady] = useState(false)
   useOffscreenPause(ref)
   useParallax(skyRef)
   let order = 0
   return (
     <header ref={ref} className="hero" id="top">
-      {/* The sky fades in once decoded; until then the hero shows its plain gradient. */}
-      <div className="hero-sky" data-ready={skyReady ? 'true' : 'false'} aria-hidden="true">
+      <div className="hero-sky" aria-hidden="true">
         <img
           ref={skyRef}
           className="hero-sky-img"
           src={HERO_SKY.src}
+          srcSet={`/images/hero/sky-900.jpg 900w, ${HERO_SKY.src} ${HERO_SKY.width}w`}
+          sizes="100vw"
           width={HERO_SKY.width}
           height={HERO_SKY.height}
           alt=""
-          decoding="async"
-          onLoad={() => setSkyReady(true)}
+          fetchPriority="high"
         />
       </div>
       <div className="hero-glow" aria-hidden="true" />

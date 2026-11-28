@@ -4,6 +4,8 @@
  * finale's sky panel so even a wrong link feels like the same product.
  * Story beat: none (error state). No props and no API calls.
  */
+import '../styles/close.css'
+
 import { useEffect } from 'react'
 
 import { Icon, Mark, Wordmark } from './Icon'

@@ -45,7 +45,7 @@ const INDICATOR = { type: 'tween', ease: [0.2, 0.8, 0.2, 1], duration: 0.2 } as 
 function useCurrentChapter(): number {
   const [chapter, setChapter] = useState(1)
   useEffect(() => {
-    const marks = [...document.querySelectorAll<HTMLElement>('header.hero, section.beat')]
+    let marks: HTMLElement[] = []
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -54,8 +54,23 @@ function useCurrentChapter(): number {
       },
       { rootMargin: READING_LINE },
     )
-    marks.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
+    // The story beats arrive in a lazily loaded chunk after first paint, so the list of chapters is
+    // re-read whenever sections are added to the page.
+    const track = () => {
+      const next = [...document.querySelectorAll<HTMLElement>('header.hero, section.beat')]
+      if (next.length === marks.length) return
+      observer.disconnect()
+      marks = next
+      marks.forEach((el) => observer.observe(el))
+    }
+    track()
+    const main = document.querySelector('main')
+    const mutations = new MutationObserver(track)
+    if (main) mutations.observe(main, { childList: true })
+    return () => {
+      mutations.disconnect()
+      observer.disconnect()
+    }
   }, [])
   return chapter
 }

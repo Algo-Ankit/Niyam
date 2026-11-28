@@ -8,6 +8,9 @@
  * Story beat: none (after beat 9).
  * Props: `snapshot` is the eCFR snapshot date from /api/health (YYYY-MM-DD), or null when unknown.
  */
+// Footer styles ride in the footer's own lazy chunk.
+import '../styles/footer.css'
+
 import { RegulationFreshness } from '../features/freshness'
 import { Icon, Mark, Wordmark, type IconName } from './Icon'
 import { RecordedPrint } from './print/RecordedPrint'
