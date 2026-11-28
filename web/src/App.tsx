@@ -8,7 +8,13 @@ import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
 import { Pipeline } from './components/Pipeline'
 import { Results } from './components/Results'
+import { Close } from './components/story/Close'
+import { LiveProof } from './components/story/LiveProof'
+import { Objections } from './components/story/Objections'
+import { ProofWindow } from './components/story/ProofWindow'
 import { SiteNav } from './components/story/SiteNav'
+import { Tension } from './components/story/Tension'
+import { Turn } from './components/story/Turn'
 import { ask, fetchHealth } from './lib/api'
 import { DEMO_AS_OF, DEMO_MESSAGE, replay } from './lib/demo'
 import { localToday } from './lib/format'
@@ -280,7 +286,13 @@ export function App() {
           </div>
         </div>
 
+        <Tension />
+        <Turn />
         <HowItWorks />
+        <LiveProof snapshot={snapshot} />
+        <ProofWindow onAsk={focusAsk} onSample={() => void run(DEMO_MESSAGE, true)} />
+        <Objections />
+        <Close onAsk={focusAsk} onSample={() => void run(DEMO_MESSAGE, true)} />
       </main>
       <Footer snapshot={snapshot} />
     </MotionConfig>

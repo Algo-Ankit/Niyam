@@ -1,0 +1,99 @@
+/**
+ * Objections: story beat 7. Answers the three reasons people leave (is it legal advice, can the
+ * AI invent a date, what happens to my message) plus scope and quota, then compares Niyam with
+ * what students use today. Every answer is checked against the code (see docs/REVAMP_NOTES.md,
+ * "Privacy facts"); the comparison admits where the DSO wins.
+ */
+import { Chapter } from './Chapter'
+
+const FAQ = [
+  {
+    q: 'Is this legal advice?',
+    a: 'No. Niyam explains 8 CFR 214.2(f) and computes dates from what you type. Confirm every deadline with your DSO, and bring the cited paragraph with you.',
+  },
+  {
+    q: 'Can the AI make up a date?',
+    a: 'The language model never computes a date. It only reads your message and writes the explanation. Plain code computes every date, and if the written answer mentions a date the code did not compute, or a paragraph it was not given, the explanation is hidden and you see only the computed dates.',
+  },
+  {
+    q: 'What happens to what I type?',
+    a: "Your message is sent to Google's Gemini model to read your dates and write the explanation. Quality tracing records the restated question and the structured result, not your original words. There are no accounts, and follow-up questions live only in this tab. Leave out your SEVIS ID, passport and A-number.",
+  },
+  {
+    q: 'What does it cover?',
+    a: 'Post-completion OPT filing and start dates, unemployment days, STEM OPT filing, reporting and evaluations, and the H-1B cap-gap extension for F-1 students. It does not cover the H-1B lottery or petition itself, green cards, taxes, visa stamping, or statuses other than F-1. For those, talk to your DSO or an immigration attorney.',
+  },
+  {
+    q: 'Why does it sometimes say the model is busy?',
+    a: 'Niyam runs on a free model quota that is sometimes overloaded. Trying again in a minute usually works, and "Watch a recorded answer" always works.',
+  },
+]
+
+const OPTIONS = ['Email your DSO', 'Read 8 CFR yourself', 'A general chatbot', 'Niyam'] as const
+
+const ROWS: { label: string; cells: [string, string, string, string] }[] = [
+  { label: 'Answers right now', cells: ['Office hours', 'If you have an hour', 'Yes', 'Yes'] },
+  { label: 'Who does the date math', cells: ['Your DSO', 'You', 'The model', 'Tested code'] },
+  { label: 'Shows the exact paragraph', cells: ['Sometimes', 'Yes', 'Rarely', 'Yes'] },
+  { label: 'Hides an answer with an invented date', cells: ['Not needed', 'Not needed', 'No', 'Yes'] },
+  { label: 'Final word on your case', cells: ['Yes', 'No', 'No', 'No, ask your DSO'] },
+]
+
+export function Objections() {
+  return (
+    <section id="faq" className="beat beat-faq" aria-labelledby="faq-title">
+      <div className="wrap faq-grid">
+        <div className="beat-head">
+          <Chapter n={7}>Questions</Chapter>
+          <h2 id="faq-title" className="display beat-title">
+            Before you ask.
+          </h2>
+          <div className="faq-list">
+            {FAQ.map((item, i) => (
+              <details key={item.q} className="faq" open={i === 0}>
+                <summary>
+                  <span>{item.q}</span>
+                  <span className="faq-toggle" aria-hidden="true" />
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <div className="compare-table card">
+          <p className="label">Where to get a first answer</p>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Comparison of options">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className="sr-only">Question</span>
+                  </th>
+                  {OPTIONS.map((o) => (
+                    <th key={o} scope="col" className={o === 'Niyam' ? 'is-niyam' : undefined}>
+                      {o}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {ROWS.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row">{row.label}</th>
+                    {row.cells.map((cell, i) => (
+                      <td key={OPTIONS[i]} className={i === 3 ? 'is-niyam' : undefined}>
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">Niyam gets you a cited first answer fast. Your DSO has the final word.</p>
+        </div>
+      </div>
+    </section>
+  )
+}

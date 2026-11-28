@@ -1,71 +1,132 @@
-import { motion } from 'motion/react'
+/**
+ * HowItWorks: story beat 4. The six real pipeline stages (STAGES and STAGE_INFO, the same data
+ * the live tracker uses), each shown doing its job on the recorded answer. On wide screens the
+ * section pins and scroll walks through the stages; on phones and under reduced motion every
+ * stage is listed in order, so nothing depends on scrolling to be read.
+ */
+import { useMotionValueEvent, useScroll } from 'motion/react'
+import { useRef, useState, type ReactNode } from 'react'
 
-const PRINCIPLES = [
-  {
-    glyph: '∑',
-    title: 'The AI never does date maths',
-    body: 'A language model only reads your message and writes the explanation. Every deadline and day count comes from plain code written against the regulation.',
-  },
-  {
-    glyph: '§',
-    title: 'Every rule is quoted',
-    body: 'Answers come from 8 CFR 214.2(f), the F-1 student regulation. The exact paragraphs are shown so you can read them yourself.',
-  },
-  {
-    glyph: '✓',
-    title: 'Checked before you see it',
-    body: 'If the written answer cites a paragraph it was not given or states a date the code did not compute, it is hidden and you see only the computed dates.',
-  },
-]
+import { STAGE_INFO, factLabel, formatDate, formatValue, shortCitation } from '../lib/format'
+import { RECORDED } from '../lib/storyData'
+import { STAGES, type Stage } from '../lib/types'
+import { Icon } from './Icon'
+import { Chapter } from './story/Chapter'
+
+const window0 = RECORDED.findings.find((f) => f.rule === 'opt_filing_window')
+const facts = Object.entries(RECORDED.facts).filter(([, v]) => v !== null)
+const firstSentence = (RECORDED.explanation ?? '').split(/(?<=\.)\s/)[0]?.replace(/\s*\[[^\]]+\]/g, '') ?? ''
+
+const DEMO: Record<Stage, ReactNode> = {
+  extract: (
+    <dl className="how-facts">
+      {facts.map(([name, value]) => (
+        <div key={name}>
+          <dt>{factLabel(name)}</dt>
+          <dd className="mono">{formatValue(value)}</dd>
+        </div>
+      ))}
+    </dl>
+  ),
+  rules: window0?.opens && window0.closes && (
+    <p className="how-big">
+      <span className="label">OPT filing window</span>
+      <span className="mono">
+        {formatDate(window0.opens)} to {formatDate(window0.closes)}
+      </span>
+    </p>
+  ),
+  retrieve: (
+    <ul className="how-cites">
+      {RECORDED.provisions.map((p) => (
+        <li key={p.citation} className="cite mono">
+          {shortCitation(p.citation)}
+        </li>
+      ))}
+    </ul>
+  ),
+  rerank: (
+    <p className="how-big">
+      <span className="label">Paragraph the answer cites</span>
+      <span className="cite mono">{shortCitation(RECORDED.citations[0] ?? '')}</span>
+    </p>
+  ),
+  explain: <p className="how-quote">"{firstSentence}"</p>,
+  verify: (
+    <ul className="how-checks">
+      <li className="ok">
+        <Icon name="check" />
+        Every date in the text was computed by code
+      </li>
+      <li className="ok">
+        <Icon name="check" />
+        Every citation was one of the paragraphs given
+      </li>
+      <li className="bad">
+        <Icon name="cross" />
+        <span>
+          An invented date such as <s>July 14, 2026</s> would hide the explanation
+        </span>
+      </li>
+    </ul>
+  ),
+}
 
 export function HowItWorks() {
+  const pinRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+  const { scrollYProgress } = useScroll({ target: pinRef, offset: ['start start', 'end end'] })
+
+  useMotionValueEvent(scrollYProgress, 'change', (value) => {
+    setActive(Math.min(STAGES.length - 1, Math.max(0, Math.floor(value * STAGES.length))))
+  })
+
   return (
-    <section className="how" aria-labelledby="how-title">
-      <motion.h2
-        id="how-title"
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-      >
-        Built to be <em>wrong less often</em>
-      </motion.h2>
-      <div className="principles">
-        {PRINCIPLES.map((p, i) => (
-          <motion.article
-            key={p.title}
-            className="card principle"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.6, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -4 }}
-          >
-            <span className="glyph" aria-hidden="true">
-              {p.glyph}
-            </span>
-            <h3>{p.title}</h3>
-            <p>{p.body}</p>
-          </motion.article>
-        ))}
+    <section id="how" className="beat beat-how" aria-labelledby="how-title">
+      <div ref={pinRef} className="how-pin">
+        <div className="how-sticky">
+          <div className="wrap how-grid">
+            <div className="beat-head how-head">
+              <Chapter n={4}>How it works</Chapter>
+              <h2 id="how-title" className="display beat-title">
+                Two jobs for AI. Everything else is code.
+              </h2>
+              <p className="beat-lede">
+                A language model reads your words and writes the explanation. Plain code computes
+                every date and checks the answer before you see it.
+              </p>
+              <p className="how-legend small">
+                <span className="node-key ai" aria-hidden="true" /> AI
+                <span className="node-key code" aria-hidden="true" /> Code
+                <span className="node-key search" aria-hidden="true" /> Search
+              </p>
+            </div>
+            <ol className="how-stages">
+              {STAGES.map((stage, i) => {
+                const info = STAGE_INFO[stage]
+                return (
+                  <li
+                    key={stage}
+                    className={`how-stage who-${info.who.toLowerCase()}${i === active ? ' is-active' : ''}${i < active ? ' is-done' : ''}`}
+                  >
+                    <div className="how-stage-head">
+                      <span className="node" aria-hidden="true">
+                        <span className="mono">{i + 1}</span>
+                      </span>
+                      <span className="how-stage-label">{info.label}</span>
+                      <span className="label">{info.who}</span>
+                    </div>
+                    <div className="how-stage-body">
+                      <p className="how-note">{info.note}.</p>
+                      <div className="how-demo">{DEMO[stage]}</div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+        </div>
       </div>
-      <motion.div
-        className="card scope"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-      >
-        <h3>What it covers, and what it doesn't</h3>
-        <p>
-          <strong>Covers:</strong> post-completion OPT filing and start dates, unemployment days,
-          STEM OPT filing, reporting and evaluations, and the H-1B cap-gap extension for F-1
-          students.
-        </p>
-        <p>
-          <strong>Doesn't cover:</strong> the H-1B lottery or petition itself, green cards, taxes,
-          visa stamping, or statuses other than F-1. For those, and for any decision about your
-          status, talk to your DSO or an immigration attorney.
-        </p>
-      </motion.div>
     </section>
   )
 }
