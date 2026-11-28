@@ -1585,7 +1585,6 @@
 
 .compare-table table {
   width: 100%;
-  min-width: 520px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 14px;
@@ -1661,6 +1660,10 @@
 
   .faq-body {
     padding: 0 var(--s4) var(--s4);
+  }
+
+  .compare-table table {
+    min-width: 520px;
   }
 
   .compare-table th:first-child {
