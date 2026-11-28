@@ -1,0 +1,265 @@
+/*
+ * share.css: styles for the share feature, imported by ShareButton and SharedQuestion.
+ * .share*  : the "Share with your DSO" button in an answer's actions row, its "Link copied"
+ *            note and the manual copy fallback.
+ * .shared* : the "Shared question" banner at the top of the hero, a paper work record slip with
+ *            the faint guilloche, a mono label and the cobalt deadline square.
+ * Motion uses transform and opacity only and the --dur-* tokens, which become 0 under
+ * prefers-reduced-motion.
+ */
+
+/* Share button */
+
+/* Optional wrapper for an actions row holding Share and Download PDF; wraps on narrow phones. */
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.share {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.share-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+  gap: 6px;
+}
+
+/* Both faces sit in one grid cell, so the button keeps one width when its label swaps. */
+.share-btn-face {
+  display: inline-grid;
+  align-items: center;
+}
+
+.share-btn-state {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-soft);
+}
+
+.share-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.share-btn-done {
+  color: var(--blue);
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.share-btn.is-copied .share-btn-idle {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.share-btn.is-copied .share-btn-done {
+  opacity: 1;
+  transform: none;
+}
+
+.share-btn.is-copied {
+  border-color: var(--blue);
+}
+
+/* The small note under the button while "Link copied" shows. */
+.share-pop {
+  position: absolute;
+  top: calc(100% + var(--s2));
+  right: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 32px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  white-space: normal;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-soft);
+}
+
+.share-pop.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+/* Manual copy fallback: shown only when the clipboard cannot be written. */
+.share-manual {
+  width: min(340px, calc(100vw - 32px));
+  max-width: none;
+  padding: var(--s3);
+  pointer-events: auto;
+  display: grid;
+  gap: var(--s2);
+}
+
+.share-manual-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.share-manual-input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.share-manual-close {
+  width: 34px;
+  padding: 0;
+  flex: none;
+}
+
+.share-manual-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+/* Phones show the short label; the accessible name stays "Share with your DSO". */
+@media (max-width: 480px) {
+  .share-btn-long {
+    display: none;
+  }
+}
+
+/* Shared question banner */
+
+.shared {
+  position: relative;
+  width: 100%;
+  max-width: var(--ask-max);
+  margin: 0 auto var(--s4);
+  padding: var(--s4) var(--s5) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--guilloche), var(--paper);
+  background-size: 240px 96px, auto;
+  box-shadow: var(--lift);
+  text-align: left;
+  color: var(--ink);
+}
+
+.shared-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-bottom: var(--s2);
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.shared-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* The one cobalt day square, as on the answer's "You asked" label. */
+.shared-square {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--blue);
+  flex: none;
+}
+
+.shared-date {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.shared-quote {
+  margin: var(--s3) 0 0;
+  padding: 0 0 0 var(--s3);
+  border-left: 2px solid var(--blue-soft);
+}
+
+.shared-text {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.shared-text.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.shared-more {
+  margin-top: var(--s1);
+  padding: 2px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shared-more:hover {
+  color: var(--blue-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.shared-more:focus-visible {
+  box-shadow: var(--focus);
+}
+
+.shared-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.shared-note {
+  margin: var(--s3) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .shared {
+    padding: var(--s4);
+  }
+
+  .shared-actions .btn-primary {
+    flex: 1 1 auto;
+  }
+}
