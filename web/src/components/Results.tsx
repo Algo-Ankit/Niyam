@@ -326,14 +326,14 @@ function BoardingPass({
           {shortCitation(finding.citation)}
         </button>
         <motion.div
-          className="stamp"
+          className="pass-stamp"
           aria-hidden="true"
           initial={{ scale: 1.15, opacity: 0, rotate: -9 }}
           animate={{ scale: 1, opacity: 1, rotate: -9 }}
           transition={{ duration: 0.16, delay: 0.38, ease: 'easeOut' }}
         >
-          <span className="stamp-word">Deadline</span>
-          <span className="stamp-date">{formatDate(finding.closes)}</span>
+          <span className="pass-stamp-word">Deadline</span>
+          <span className="pass-stamp-date">{formatDate(finding.closes)}</span>
         </motion.div>
         <span className="pass-code" aria-hidden="true">
           {Array.from({ length: PASS_DAYS }, (_, i) => (

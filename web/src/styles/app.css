@@ -441,7 +441,7 @@ button.cite:hover {
 }
 
 /* The round DEADLINE stamp; motion presses it on (scale 1.15 to 1 in 160ms). */
-.stamp {
+.pass-stamp {
   grid-area: stamp;
   align-self: center;
   justify-self: center;
@@ -459,7 +459,7 @@ button.cite:hover {
   transform: rotate(-9deg);
 }
 
-.stamp::before {
+.pass-stamp::before {
   content: '';
   position: absolute;
   inset: 4px;
@@ -468,14 +468,14 @@ button.cite:hover {
   opacity: 0.7;
 }
 
-.stamp-word {
+.pass-stamp-word {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.stamp-date {
+.pass-stamp-date {
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.04em;
@@ -538,7 +538,7 @@ button.cite:hover {
     align-self: end;
   }
 
-  .stamp {
+  .pass-stamp {
     width: 80px;
     height: 80px;
   }
