@@ -120,9 +120,9 @@ export function ChecklistsPanel() {
         <div className="ckl-hero-photo" aria-hidden="true" />
         <div className="ckl-hero-text">
           <span className="ckl-hero-badge">F-1 / OPT / STEM</span>
-          <h2 id={headingId} className="ckl-hero-title">
+          <h3 id={headingId} className="ckl-hero-title">
             Checklists
-          </h2>
+          </h3>
           <p className="ckl-lede">Short lists from official pages. Your DSO has the final word.</p>
         </div>
       </div>

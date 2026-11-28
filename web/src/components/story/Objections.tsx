@@ -1,5 +1,5 @@
 /**
- * Objections: story beat 7. Answers the three reasons people leave (is it legal advice, can the
+ * Objections: story beat 8. Answers the three reasons people leave (is it legal advice, can the
  * AI invent a date, what happens to my message) plus scope and quota, then compares Niyam with
  * what students use today. Every answer is checked against the code (see docs/REVAMP_NOTES.md,
  * "Privacy facts"); the comparison admits where the DSO wins. Props: none.
@@ -11,6 +11,7 @@
  * option, holding the same claims; only one of the two is ever displayed, so assistive
  * technology never reads both.
  */
+import { Photo, STORY_PHOTOS } from '../media'
 import { BeatHead, rv, useReveal } from './Chapter'
 
 const FAQ = [
@@ -52,12 +53,14 @@ export function Objections() {
     <section id="faq" className="beat beat-faq" aria-labelledby="faq-title">
       <div className="wrap">
         <BeatHead
-          n={7}
+          n={8}
           chapter="Questions"
           id="faq-title"
           title="Before you ask."
           lede="What it is, what it is not, and what happens to what you type."
         />
+
+        <Photo {...STORY_PHOTOS.campus} className="beat-photo" />
 
         <div ref={bodyRef} className={`faq-stack reveal${bodyIn ? ' is-in' : ''}`}>
           <div className="faq-list">

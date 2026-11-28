@@ -1,20 +1,20 @@
 /**
  * Chapter, BeatHead and useReveal: the shared opening of every story beat.
- * Chapter is the numbered label ("02 / 08"); the numbers are real, the beats are a fixed
- * sequence of eight, so the counter tells a reader where they are and how much is left.
+ * Chapter is the numbered label ("02 / 09"); the numbers are real, the beats are a fixed
+ * sequence of nine, so the counter tells a reader where they are and how much is left.
  * BeatHead is the label, the display headline and one supporting line, revealed once in view.
  * useReveal returns a ref and a flag that turns true the first time the element is in view;
  * CSS (.rv items inside a container marked .is-in) does the actual fade and rise. The visual
- * counter is hidden from screen readers, which hear "Chapter 2 of 8: The problem" instead.
- * Story beat: shared by beats 2 to 8.
- * Props: Chapter takes `n` (1 to 8) and the chapter name. BeatHead takes `n`, `chapter`, the
+ * counter is hidden from screen readers, which hear "Chapter 2 of 9: The problem" instead.
+ * Story beat: shared by beats 2 to 9.
+ * Props: Chapter takes `n` (1 to 9) and the chapter name. BeatHead takes `n`, `chapter`, the
  * headline `id` and `title`, an optional `lede`, `align` ("center" for single column beats,
  * "start" for split layouts) and optional `children` (actions under the lede). No data.
  */
 import { useInView } from 'motion/react'
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 
-export const CHAPTER_COUNT = 8
+export const CHAPTER_COUNT = 9
 
 export function Chapter({ n, children }: { n: number; children: string }) {
   return (

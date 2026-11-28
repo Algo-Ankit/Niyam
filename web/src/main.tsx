@@ -11,6 +11,7 @@ import './styles/nav.css'
 import './styles/hero.css'
 import './styles/plane.css'
 import './styles/beats.css'
+import './styles/toolkit.css'
 import './styles/close.css'
 import './styles/footer.css'
 

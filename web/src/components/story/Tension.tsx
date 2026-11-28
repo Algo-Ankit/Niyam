@@ -18,6 +18,7 @@ import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type Pointer
 import { formatDate, shortCitation } from '../../lib/format'
 import { CLOCKS, RECORDED } from '../../lib/storyData'
 import { Icon } from '../Icon'
+import { Photo, STORY_PHOTOS } from '../media'
 import { Clouds } from './beats/Clouds'
 import { BeatHead, rv, useReveal } from './Chapter'
 
@@ -156,6 +157,11 @@ export function Tension() {
           title="One regulation. A dozen clocks."
           lede="Each clock starts from a different date, and some depend on each other. Miss one and your status can be at risk."
         />
+
+        <div className="beat-photo-duo">
+          <Photo {...STORY_PHOTOS.calendar} />
+          <Photo {...STORY_PHOTOS.departures} />
+        </div>
 
         <ul
           ref={clocksRef}

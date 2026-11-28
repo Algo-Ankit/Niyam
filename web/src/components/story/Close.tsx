@@ -1,5 +1,5 @@
 /**
- * Close: story beat 8, the finale. One message, two ways in, and the paper plane landing on the
+ * Close: story beat 9, the finale. One message, two ways in, and the paper plane landing on the
  * deadline square of a runway of days (ScrollPlane from 1320px wide, PlaneScene below that and
  * under reduced motion; close.css switches between them at the same width).
  * Props: `onAsk` focuses the live question box, `onSample` plays the recorded answer (null once a
@@ -12,6 +12,7 @@
  * plane always flies over it.
  */
 import { Icon } from '../Icon'
+import { Photo, STORY_PHOTOS } from '../media'
 import { Chapter } from './Chapter'
 import { PlaneScene } from './PlaneScene'
 
@@ -29,9 +30,12 @@ export function Close({
 }) {
   return (
     <section className="beat beat-close" aria-labelledby="close-title">
+      <div className="wrap">
+        <Photo {...STORY_PHOTOS.wing} className="beat-photo beat-photo-lead" />
+      </div>
       <div className="wrap close-grid">
         <div className="beat-head close-copy">
-          <Chapter n={8}>Your turn</Chapter>
+          <Chapter n={9}>Your turn</Chapter>
           <h2 id="close-title" className="display beat-title close-title">
             One message. No account. Your dates.
           </h2>
