@@ -66,7 +66,7 @@ anyone sees it.
 | Recorded answer | A real reply replayed, so the demo works even when the free quota is used up |
 
 <p align="center">
-  <img src="docs/revamp/screenshots/landing-mobile.jpg" alt="Niyam on a phone" width="280" />
+  <img src="docs/revamp/screenshots/landing-mobile.png" alt="Niyam on a phone" width="280" />
 </p>
 
 ## Measured, not promised

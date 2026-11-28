@@ -235,7 +235,7 @@ sent anywhere new: the calls below carry fixed queries only.
 
 | Feature | What it does | Data source | Limitations |
 |---|---|---|---|
-| Add to calendar | One .ics of every dated finding (opens and closes), reminders 7 days and 1 day before | The answer itself; file built in the browser | Not tested by importing into Google, Apple or Outlook calendars; past dates are included |
+| Add to calendar | One .ics of every dated finding (opens and closes), reminders 7 days and 1 day before | The answer itself; file built in the browser | Not tested by importing into Google, Apple or Outlook calendars; dates before the answer's as of date are left out |
 | Share with your DSO | Copies a link whose hash holds the facts and question; the link opens a Shared question banner that asks only on click | The answer itself | Clipboard can fail (a copy-by-hand field appears); the shared as of date is shown, but the check runs as of today |
 | Countdown chip | "Closes in 12 days" on the boarding pass and rule cards, tone by urgency | `closes`, `opens` and the answer's `as_of` | none |
 | Remind me | Per rule card: Google Calendar link, Outlook link, or a .ics | The finding | Only for live findings with a closing date on or after `as_of` |
