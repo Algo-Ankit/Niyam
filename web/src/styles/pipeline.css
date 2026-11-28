@@ -1,7 +1,8 @@
 /*
  * The six stage pipeline as passport stamps on a dotted route (StageStamps), used on the hero
  * card while the first question is scanned, and the scan strip (Pipeline) that shows them for
- * follow-ups and the recorded answer. A stamp lands with a 160 ms press only when the server
+ * follow-ups and the recorded answer. The strip matches the hero work record card: a navy band
+ * over a sky photo, then guilloche paper. A stamp lands with a 160 ms press only when the server
  * reports its stage finished. AI stages outlined, code stages filled, search dashed.
  */
 
@@ -11,54 +12,65 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: 14px;
-  padding: 14px 20px 16px;
   overflow: hidden;
-  background: var(--paper);
+  background: linear-gradient(165deg, var(--paper) 0%, #f8faff 60%, var(--sky-1) 100%);
   border: 1px solid var(--line-strong);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--lift);
 }
 
-.pipeline > .pp-guilloche {
-  z-index: -1;
-  opacity: 0.45;
-}
-
-.pipeline-head {
+.pipeline-band {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
+  gap: var(--s2) var(--s3);
+  min-height: 44px;
+  padding: 6px 12px 6px 20px;
+  background:
+    linear-gradient(90deg, rgb(10 22 48 / 0.94) 0%, rgb(10 22 48 / 0.78) 45%, rgb(23 52 184 / 0.72) 100%),
+    url('/images/story/sky-clouds.jpg') center 38% / cover no-repeat,
+    var(--ink);
+  color: var(--paper);
 }
 
 .pipeline-code {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   letter-spacing: 0.16em;
-  color: var(--ink);
 }
 
-.pipeline-head h2 {
+.pipeline-band h2 {
   flex: 1 1 auto;
   min-width: 0;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--text-md);
   font-weight: 650;
   line-height: 1.3;
   letter-spacing: -0.01em;
+  color: var(--paper);
+}
+
+.pipeline-body {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+}
+
+.pipeline-body > .pp-guilloche {
+  z-index: -1;
+  opacity: 0.5;
 }
 
 /* The elapsed readout is a status pill: cobalt while live, green when done, red when stopped. */
 .elapsed {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--s2);
   min-height: 26px;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--code-soft);
   color: var(--code);
   font-family: var(--font-mono);
@@ -82,17 +94,17 @@
 }
 
 .pipeline-note {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--muted);
 }
 
 .slow-note {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--warn);
   background: var(--warn-soft);
-  padding: 8px 12px;
+  padding: var(--s2) var(--s3);
   border-radius: 10px;
 }
 
@@ -279,8 +291,12 @@
 }
 
 @media (max-width: 560px) {
-  .pipeline {
-    padding: 12px 14px 14px;
+  .pipeline-band {
+    padding: 6px 10px 6px 14px;
+  }
+
+  .pipeline-body {
+    padding: 14px;
   }
 
   .pp-stages {

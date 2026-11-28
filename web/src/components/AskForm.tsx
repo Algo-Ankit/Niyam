@@ -1,39 +1,45 @@
 /**
  * AskForm: the question box.
- * - Hero (first question): a Niyam student work record card. The student picks one of four
- *   topics, fills one to three dates (and a yes box where the rule needs it), adds an optional
- *   short note and presses one button. The fields are composed into one plain English message
- *   (components/passport/record.ts). "Write it in your own words" swaps the fields for the free
- *   text box. After the first question is sent, the same card is scanned in place: it reads the
- *   scan state from HeroScanContext (set by App) and shows the six stage stamps as real server
- *   events arrive, then a Checked or Stopped stamp.
+ * - Hero (first question): a Niyam student work record card laid out like a travel visa foil
+ *   (components/passport/PassportCard). A segmented toggle at the top picks how to ask:
+ *   "Guided" (one of four topics plus one to three dates, a yes box where the rule needs it and an
+ *   optional note) or "Free text" (one text box). Guided fields are composed into one plain
+ *   English message (components/passport/record.ts). Helper text stays hidden until the student
+ *   tries to submit. After the first question is sent, the same card is scanned in place: it
+ *   reads the scan state from HeroScanContext (set by App) and shows the six stage stamps as real
+ *   server events arrive, then a Checked or Stopped stamp.
  * - Follow-up: a plain free text box under the latest answer, with the conversation reset.
  * Story beat 1 (Hook) for the first question; the follow-up variant sits under the latest answer.
  * Props: `busy` and `blockedSeconds` disable asking; `onAsk` receives the message (3 to 2000
  * characters); `onSample` plays the recorded answer titled `sampleMessage`; `followUp`,
  * `turnCount` and `onReset` switch to the follow-up variant (and, in the hero, `turnCount` and
- * `onReset` drive the conversation line once the card is checked).
+ * `onReset` drive the conversation line once the card is checked). Optional `initialFields`
+ * prefills the guided card (topic, dates, yes boxes as "yes", fiscal year) while the student has
+ * not edited it yet; `onFieldsChange` receives the same flat record after each edit (never the
+ * note or free text), for a saved profile.
  */
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 
 import { formatCountdown, formatDate, isIsoDate, localToday } from '../lib/format'
 import { MAX_HISTORY_TURNS } from '../lib/types'
 import { Icon } from './Icon'
 import { PassportCard } from './passport/PassportCard'
 import {
-  EMPTY_VALUES,
   NOTE_MAX,
   TOPICS,
   canCompose,
   composeMessage,
   datesInText,
   fieldErrors,
-  missingRequired,
+  fieldOrder,
+  fieldsFromValues,
   mrzLines,
   topicById,
   typedDates,
+  valuesFromFields,
   type DateKey,
   type FieldKey,
+  type Fields,
   type TopicId,
   type Values,
 } from './passport/record'
@@ -47,6 +53,8 @@ const SLOW_AFTER_MS = 15_000 // D74
 const DEADLINE_S = 50 // the server's ask deadline, ASK_DEADLINE_SECONDS (D71)
 const PRIVACY = 'Leave out your SEVIS ID, passport and A-number.'
 
+type Mode = 'guided' | 'free'
+
 interface Props {
   busy: boolean
   blockedSeconds: number // seconds until the question limit lifts; 0 when asking is allowed
@@ -56,6 +64,8 @@ interface Props {
   followUp?: boolean
   turnCount?: number
   onReset?: () => void
+  initialFields?: Record<string, string>
+  onFieldsChange?: (fields: Record<string, string>) => void
 }
 
 export function AskForm(props: Props) {
@@ -77,26 +87,80 @@ function SubmitLabel({ busy, blocked, seconds, idle }: { busy: boolean; blocked:
   return <>{blocked ? `Ask again in ${formatCountdown(seconds)}` : idle}</>
 }
 
-/* The hero card: guided fields by default, free text on request, scanned in place once sent. */
-function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turnCount = 0, onReset }: Props) {
+/*
+ * How to ask: a two option segmented control. Native radios give the arrow keys and the single
+ * tab stop; the white thumb slides under the chosen option with a transform only.
+ */
+function ModeToggle({ mode, disabled, onChange }: { mode: Mode; disabled: boolean; onChange: (mode: Mode) => void }) {
+  return (
+    <div className="pp-mode" role="radiogroup" aria-label="How to ask" data-mode={mode} aria-disabled={disabled || undefined}>
+      <span className="pp-mode-thumb" aria-hidden="true" />
+      {(['guided', 'free'] as const).map((m) => (
+        <label key={m} className={m === mode ? 'pp-mode-opt is-active' : 'pp-mode-opt'}>
+          <input
+            type="radio"
+            name="pp-mode"
+            className="sr-only"
+            value={m}
+            checked={m === mode}
+            disabled={disabled}
+            onChange={() => onChange(m)}
+          />
+          {m === 'guided' ? 'Guided' : 'Free text'}
+        </label>
+      ))}
+    </div>
+  )
+}
+
+/* The hero card: guided fields or free text, scanned in place once sent. */
+function RecordForm({
+  busy,
+  blockedSeconds,
+  sampleMessage,
+  onAsk,
+  onSample,
+  turnCount = 0,
+  onReset,
+  initialFields,
+  onFieldsChange,
+}: Props) {
   const scan = useHeroScan()
-  const [mode, setMode] = useState<'guided' | 'free'>('guided')
-  const [topicId, setTopicId] = useState<TopicId>('opt')
-  const [values, setValues] = useState<Values>(EMPTY_VALUES)
+  const [mode, setMode] = useState<Mode>('guided')
+  const [topicId, setTopicId] = useState<TopicId>(() => valuesFromFields(initialFields).topicId ?? 'opt')
+  const [values, setValues] = useState<Values>(() => valuesFromFields(initialFields).values)
   const [touched, setTouched] = useState<ReadonlySet<FieldKey>>(new Set())
+  const [attempted, setAttempted] = useState(false)
+  const [edited, setEdited] = useState(false)
   const [message, setMessage] = useState('')
-  const switched = useRef(false)
   const elapsed = useElapsed(scan.state === 'scanning' ? scan.startedAt : null)
 
-  // After a mode switch, the first control of the new mode takes focus (never on first render).
+  const locked = scan.state === 'scanning' || scan.state === 'checked'
+
+  // A saved profile may arrive after the first render: take it while the card is untouched.
+  const initialKey = initialFields ? JSON.stringify(initialFields) : ''
+  const [seenKey, setSeenKey] = useState(initialKey)
+  if (initialKey !== seenKey) {
+    setSeenKey(initialKey)
+    if (!edited && scan.state === 'idle') {
+      const next = valuesFromFields(initialFields)
+      setValues(next.values)
+      if (next.topicId) setTopicId(next.topicId)
+    }
+  }
+
+  // Report the card after each edit, never on mount, so an empty card never overwrites a profile.
+  const outKey = JSON.stringify(fieldsFromValues(topicId, values))
+  const onFieldsChangeRef = useRef(onFieldsChange)
   useEffect(() => {
-    if (!switched.current) return
-    document.getElementById('message')?.focus()
-  }, [mode])
+    onFieldsChangeRef.current = onFieldsChange
+  })
+  useEffect(() => {
+    if (edited) onFieldsChangeRef.current?.(JSON.parse(outKey) as Fields)
+  }, [outKey, edited])
 
   const topic = topicById(topicId)
   const today = localToday()
-  const locked = scan.state === 'scanning' || scan.state === 'checked'
   const disabled = busy || locked
   const blocked = blockedSeconds > 0
 
@@ -107,11 +171,19 @@ function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turn
     mode === 'guided'
       ? canCompose(topic, values) && composed.length >= 3 && composed.length <= MAX
       : trimmed.length >= 3 && message.length <= MAX
-  const canAsk = valid && !busy && !blocked && !locked
+  const canSubmit = !busy && !blocked && !locked
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (!canAsk) return
+    if (!canSubmit) return
+    if (!valid) {
+      // The first marked field takes focus, so its hint is read out and the fix is one step away.
+      setAttempted(true)
+      const first = mode === 'guided' ? fieldOrder(topic).find((key) => errors[key]) : undefined
+      const id = first === undefined || first === topic.dates[0]?.key ? 'message' : `pp-${first}`
+      document.getElementById(id)?.focus()
+      return
+    }
     onAsk(mode === 'guided' ? composed : trimmed)
   }
 
@@ -119,74 +191,130 @@ function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turn
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) submit(event)
   }
 
-  function switchMode(next: 'guided' | 'free') {
+  function switchMode(next: Mode) {
     // A complete guided card carries over as editable words, so nothing typed is lost.
     if (next === 'free' && canCompose(topic, values) && trimmed === '') setMessage(composed)
-    switched.current = true
+    setAttempted(false)
     setMode(next)
   }
 
-  const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }))
-  const touch = (key: FieldKey) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key)))
-  const errorFor = (key: FieldKey) => (touched.has(key) ? errors[key] : undefined)
+  function pickTopic(id: TopicId) {
+    setTopicId(id)
+    setAttempted(false)
+    setEdited(true)
+  }
 
-  const showScanRow = locked
+  const set = <K extends keyof Values>(key: K, value: Values[K]) => {
+    setValues((v) => ({ ...v, [key]: value }))
+    setEdited(true)
+  }
+  const touch = (key: FieldKey) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key)))
+  // Hints wait for a submit attempt; before that, only a filled field that was left can show one.
+  const errorFor = (key: FieldKey) =>
+    attempted || (touched.has(key) && values[key] !== '' && values[key] !== false) ? errors[key] : undefined
+
   const mrz =
     mode === 'guided'
       ? mrzLines(topic.code, typedDates(topic, values), topic.fiscalYear && /^\d{4}$/.test(values.fiscalYear) ? `FY${values.fiscalYear}` : '')
       : mrzLines('QUESTION', datesInText(message))
   const askedOn = formatDate(scan.asOf ?? today)
-  const missing = mode === 'guided' ? missingRequired(topic, values) : []
-  const hint =
-    mode === 'guided' && missing.length > 0 ? `Still needed: ${missing.join(', ')}.` : mode === 'free' ? `Use exact dates. ${PRIVACY}` : PRIVACY
 
+  // --n orders the one time highlight that runs across the fields while the card is scanned.
   let order = 0
-  const dateField = (key: DateKey, label: string, required: boolean, first: boolean) => {
+  const cell = (opts: {
+    key: string
+    id: string
+    label: string
+    optional?: boolean
+    wide?: boolean
+    error?: string | undefined
+    children: ReactNode
+  }) => (
+    <div
+      key={opts.key}
+      className={`pp-field${opts.wide ? ' pp-wide' : ''}${opts.error ? ' has-error' : ''}`}
+      style={{ '--n': order++ } as CSSProperties}
+    >
+      <label htmlFor={opts.id} className="pp-label">
+        <span>{opts.label}</span>
+        {opts.optional && <span className="pp-opt">optional</span>}
+      </label>
+      {opts.children}
+      {opts.error && (
+        <span className="pp-error" id={`${opts.id}-error`}>
+          {opts.error}
+        </span>
+      )}
+    </div>
+  )
+
+  const dateCell = (key: DateKey, label: string, required: boolean, first: boolean) => {
     const id = first ? 'message' : `pp-${key}`
     const error = errorFor(key)
-    return (
-      <div key={key} className={error ? 'pp-field has-error' : 'pp-field'} style={{ '--n': order++ } as CSSProperties}>
-        <label htmlFor={id} className="pp-label">
-          {label}
-          {!required && <span className="pp-opt"> (optional)</span>}
-        </label>
-        {locked ? (
-          <Printed id={id} value={values[key]} />
-        ) : (
-          <input
-            id={id}
-            className="pp-input"
-            type="date"
-            min="2000-01-01"
-            max="2100-12-31"
-            value={values[key]}
-            required={required}
-            disabled={disabled}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${id}-error` : undefined}
-            onChange={(e) => set(key, e.target.value)}
-            onBlur={() => touch(key)}
-          />
-        )}
-        {error && (
-          <span className="pp-error" id={`${id}-error`}>
-            {error}
-          </span>
-        )}
-      </div>
-    )
+    return cell({
+      key,
+      id,
+      label,
+      optional: !required,
+      error,
+      children: locked ? (
+        <Printed id={id} value={values[key]} />
+      ) : (
+        <input
+          id={id}
+          className="pp-input"
+          type="date"
+          min="2000-01-01"
+          max="2100-12-31"
+          value={values[key]}
+          required={required}
+          disabled={disabled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onChange={(e) => set(key, e.target.value)}
+          onBlur={() => touch(key)}
+        />
+      ),
+    })
   }
+
+  const check = topic.check
+  const checkError = check ? errorFor(check.key) : undefined
 
   const guidedFields = (
     <div className="pp-fields">
-      {topic.dates.map((d, i) => dateField(d.key, d.label, d.required, i === 0))}
+      <fieldset className="pp-field pp-wide pp-topics" style={{ '--n': order++ } as CSSProperties} disabled={disabled}>
+        <legend className="pp-label">Topic</legend>
+        <div className="pp-topic-row">
+          {TOPICS.map((t) => (
+            <label key={t.id} className={t.id === topicId ? 'pp-topic is-active' : 'pp-topic'}>
+              <input
+                type="radio"
+                name="pp-topic"
+                className="sr-only"
+                value={t.id}
+                checked={t.id === topicId}
+                onChange={() => pickTopic(t.id)}
+              />
+              {t.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
-      {topic.fiscalYear && (
-        <div className={errorFor('fiscalYear') ? 'pp-field has-error' : 'pp-field'} style={{ '--n': order++ } as CSSProperties}>
-          <label htmlFor="pp-fiscalYear" className="pp-label">
-            H-1B fiscal year<span className="pp-opt"> (optional)</span>
-          </label>
-          {locked ? (
+      {topic.dates.map((d, i) => dateCell(d.key, d.short, d.required, i === 0))}
+
+      {topic.jobPair && dateCell('jobStart', 'Job start', false, false)}
+      {topic.jobPair && dateCell('jobEnd', 'Job end', false, false)}
+
+      {topic.fiscalYear &&
+        cell({
+          key: 'fiscalYear',
+          id: 'pp-fiscalYear',
+          label: 'H-1B fiscal year',
+          optional: true,
+          error: errorFor('fiscalYear'),
+          children: locked ? (
             <Printed id="pp-fiscalYear" value={values.fiscalYear} />
           ) : (
             <input
@@ -204,93 +332,47 @@ function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turn
               onChange={(e) => set('fiscalYear', e.target.value.replace(/\D/g, ''))}
               onBlur={() => touch('fiscalYear')}
             />
-          )}
-          {errorFor('fiscalYear') && (
-            <span className="pp-error" id="pp-fiscalYear-error">
-              {errorFor('fiscalYear')}
-            </span>
-          )}
-        </div>
-      )}
+          ),
+        })}
 
-      {topic.jobPair && (
-        <fieldset
-          className={errorFor('jobStart') || errorFor('jobEnd') ? 'pp-field pp-wide has-error' : 'pp-field pp-wide'}
+      {check && (
+        <div
+          className={`pp-field${topic.fiscalYear ? '' : ' pp-wide'}${checkError ? ' has-error' : ''}`}
           style={{ '--n': order++ } as CSSProperties}
-          disabled={disabled}
         >
-          <legend className="pp-label">
-            One job<span className="pp-opt"> (optional)</span>
-          </legend>
-          <div className="pp-pair">
-            {(['jobStart', 'jobEnd'] as const).map((key) => (
-              <span key={key} className="pp-pair-item">
-                <label htmlFor={`pp-${key}`} className="pp-sublabel">
-                  {key === 'jobStart' ? 'Started' : 'Ended'}
-                </label>
-                {locked ? (
-                  <Printed id={`pp-${key}`} value={values[key]} />
-                ) : (
-                  <input
-                    id={`pp-${key}`}
-                    className="pp-input"
-                    type="date"
-                    min="2000-01-01"
-                    max="2100-12-31"
-                    value={values[key]}
-                    aria-invalid={errorFor(key) ? true : undefined}
-                    aria-describedby={errorFor(key) ? `pp-${key}-error` : undefined}
-                    onChange={(e) => set(key, e.target.value)}
-                    onBlur={() => touch(key)}
-                  />
-                )}
-              </span>
-            ))}
-          </div>
-          {(['jobStart', 'jobEnd'] as const).map(
-            (key) =>
-              errorFor(key) && (
-                <span key={key} className="pp-error" id={`pp-${key}-error`}>
-                  {errorFor(key)}
-                </span>
-              ),
-          )}
-        </fieldset>
-      )}
-
-      {topic.check && (
-        <div className={errorFor(topic.check.key) ? 'pp-field pp-wide has-error' : 'pp-field pp-wide'} style={{ '--n': order++ } as CSSProperties}>
+          <span className="pp-label" id="pp-check-title">
+            {check.title}
+          </span>
           <label className="pp-check">
             <input
+              id={`pp-${check.key}`}
               type="checkbox"
               className="pp-checkbox"
-              checked={values[topic.check.key]}
+              checked={values[check.key]}
               required
               disabled={disabled}
-              aria-invalid={errorFor(topic.check.key) ? true : undefined}
-              aria-describedby={errorFor(topic.check.key) ? 'pp-check-error' : undefined}
-              onChange={(e) => {
-                const key = topic.check?.key
-                if (!key) return
-                set(key, e.target.checked)
-                touch(key)
-              }}
+              aria-labelledby="pp-check-title pp-check-text"
+              aria-invalid={checkError ? true : undefined}
+              aria-describedby={checkError ? 'pp-check-error' : undefined}
+              onChange={(e) => set(check.key, e.target.checked)}
             />
-            <span>{topic.check.label}</span>
+            <span id="pp-check-text">{check.label}</span>
           </label>
-          {errorFor(topic.check.key) && (
+          {checkError && (
             <span className="pp-error" id="pp-check-error">
-              {errorFor(topic.check.key)}
+              {checkError}
             </span>
           )}
         </div>
       )}
 
-      <div className="pp-field pp-wide" style={{ '--n': order++ } as CSSProperties}>
-        <label htmlFor="pp-note" className="pp-label">
-          Note<span className="pp-opt"> (optional)</span>
-        </label>
-        {locked ? (
+      {cell({
+        key: 'note',
+        id: 'pp-note',
+        label: 'Note',
+        optional: true,
+        wide: true,
+        children: locked ? (
           <Printed id="pp-note" value={values.note.trim()} text />
         ) : (
           <input
@@ -299,20 +381,21 @@ function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turn
             type="text"
             autoComplete="off"
             maxLength={NOTE_MAX}
-            placeholder="Anything else, for example a job change"
+            placeholder="Anything else"
             value={values.note}
             disabled={disabled}
             onChange={(e) => set('note', e.target.value)}
           />
-        )}
-      </div>
+        ),
+      })}
     </div>
   )
 
+  const freeError = mode === 'free' && attempted && !valid ? 'Add your question, with exact dates.' : undefined
   const freeField = (
-    <div className="pp-field pp-free" style={{ '--n': 0 } as CSSProperties}>
+    <div className={freeError ? 'pp-field pp-free has-error' : 'pp-field pp-free'} style={{ '--n': 0 } as CSSProperties}>
       <label htmlFor="message" className="pp-label">
-        Your situation and question
+        Your question
       </label>
       <textarea
         id="message"
@@ -320,48 +403,30 @@ function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turn
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         onKeyDown={onKeyDown}
-        aria-describedby="message-hint"
+        aria-invalid={freeError ? true : undefined}
+        aria-describedby={freeError ? 'message-error message-hint' : 'message-hint'}
         placeholder="For example: I graduated 2026-05-15 and my DSO recommended OPT on 2026-05-20. When must I file?"
         rows={4}
         maxLength={MAX}
         disabled={disabled}
       />
+      {freeError && (
+        <span className="pp-error" id="message-error">
+          {freeError}
+        </span>
+      )}
+      <span className="pp-hint" id="message-hint">
+        Use exact dates. {PRIVACY}
+      </span>
     </div>
   )
 
-  const band =
-    mode === 'guided' ? (
-      <fieldset className="pp-topics" disabled={disabled}>
-        <legend className="sr-only">Topic</legend>
-        <div className="pp-topic-row">
-          {TOPICS.map((t) => (
-            <label key={t.id} className={t.id === topicId ? 'pp-topic is-active' : 'pp-topic'}>
-              <input
-                type="radio"
-                name="pp-topic"
-                className="sr-only"
-                value={t.id}
-                checked={t.id === topicId}
-                onChange={() => setTopicId(t.id)}
-              />
-              {t.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    ) : null
-
   const actions = (
-    <div className="pp-actions" inert={showScanRow}>
-      <div className="pp-actions-text">
-        <span className="pp-hint" id="message-hint">
-          {hint}
-        </span>
-        <button type="button" className="pp-link" disabled={disabled} onClick={() => switchMode(mode === 'guided' ? 'free' : 'guided')}>
-          {mode === 'guided' ? 'Write it in your own words' : 'Use the guided card'}
-        </button>
-      </div>
-      <button type="submit" className="btn btn-primary pp-submit" disabled={!canAsk}>
+    <div className="pp-actions" inert={locked}>
+      <span className="pp-attempt" aria-hidden="true">
+        {attempted && !valid && mode === 'guided' ? 'Fill the marked fields.' : ''}
+      </span>
+      <button type="submit" className="btn btn-primary pp-submit" disabled={!canSubmit}>
         <SubmitLabel busy={busy} blocked={blocked} seconds={blockedSeconds} idle="Check my deadlines" />
       </button>
     </div>
@@ -370,7 +435,7 @@ function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turn
   const slow = scan.state === 'scanning' && elapsed >= SLOW_AFTER_MS
   const note = currentStageNote(scan.times, scan.state === 'scanning')
   const scanRow = (
-    <div className="pp-scanrow" inert={!showScanRow}>
+    <div className="pp-scanrow" inert={!locked}>
       {scan.showStages || scan.state === 'scanning' ? (
         <StageStamps times={scan.times} running={scan.state === 'scanning'} failed={false} />
       ) : null}
@@ -407,7 +472,7 @@ function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turn
     <form className="ask ask-record" onSubmit={submit} noValidate>
       <PassportCard
         state={scan.state}
-        band={band}
+        toolbar={<ModeToggle mode={mode} disabled={disabled} onChange={switchMode} />}
         slot={
           <>
             {actions}
@@ -418,7 +483,9 @@ function RecordForm({ busy, blockedSeconds, sampleMessage, onAsk, onSample, turn
         mrz={mrz}
         askedOn={askedOn}
       >
-        {mode === 'guided' ? guidedFields : freeField}
+        <div className="pp-pane" key={mode}>
+          {mode === 'guided' ? guidedFields : freeField}
+        </div>
       </PassportCard>
 
       <p className="sr-only" aria-live="polite">

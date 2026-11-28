@@ -1,27 +1,29 @@
 /**
- * PassportCard: the "Niyam student work record", the shell of the hero question card. A landscape
- * paper card in the passport visual language (docs/DESIGN_SYSTEM.md): a top band with NIYAM and
- * the F-1 / OPT code over a hairline, a photo slot holding the Niyam mark on a sky tile (never a
- * person), mono labelled fields, an action or scan slot, a two line machine readable style strip
- * and the line "Niyam work record. Not an official document." It imitates no real document: no
- * seals, flags, government names, document numbers or security features.
+ * PassportCard: the "Niyam student work record", the shell of the hero question card. Its layout
+ * borrows the shape of a travel visa foil, as inspiration only: a colored header band over a sky
+ * photo, a toolbar row, a photo slot on the left holding the Niyam mark (never a person), a two
+ * column grid of mono labelled fields on the right, a faint guilloche, a small pale ghost of the
+ * mark under the photo, a two line machine readable style strip built from what the student typed, and the line
+ * "Niyam work record. Not an official document." It imitates no real document: no seals, eagles,
+ * flags, government or document names, control or document numbers, or security features.
  * Story beat: 1 (Hook). The same card is scanned in place after the first question is sent.
  *
- * Props: `state` drives the scan look (data-scan); `band` sits in the top band under the codes
- * (the topic tabs); `children` are the fields; `slot` is the bottom cell (actions or the scan
- * row), rendered with id="passport-scan" so App can glide to it; `stamps` are round stamps laid
- * over the photo corner; `mrz` is the two strip lines; `askedOn` is the formatted ask date.
+ * Props: `state` drives the scan look (data-scan); `toolbar` sits in the row under the band (the
+ * Guided or Free text toggle); `children` are the fields; `slot` is the bottom cell (actions or
+ * the scan row), rendered with id="passport-scan" so App can glide to it; `stamps` are round
+ * stamps laid over the photo corner; `mrz` is the two strip lines; `askedOn` is the formatted ask
+ * date, shown at the end of the toolbar row.
  */
 import { useRef, type ReactNode } from 'react'
 
-import { Mark } from '../Icon'
+import { Icon, Mark } from '../Icon'
 import { Guilloche } from './Guilloche'
 import type { ScanState } from './scan'
 import { useOffscreenPause } from './useOffscreenPause'
 
 interface Props {
   state: ScanState
-  band?: ReactNode
+  toolbar?: ReactNode
   children: ReactNode
   slot: ReactNode
   stamps?: ReactNode
@@ -29,7 +31,7 @@ interface Props {
   askedOn: string
 }
 
-export function PassportCard({ state, band, children, slot, stamps, mrz, askedOn }: Props) {
+export function PassportCard({ state, toolbar, children, slot, stamps, mrz, askedOn }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   useOffscreenPause(ref)
 
@@ -44,22 +46,31 @@ export function PassportCard({ state, band, children, slot, stamps, mrz, askedOn
       </span>
 
       <div className="pp-band">
-        <div className="pp-band-line">
-          <span className="pp-code">NIYAM</span>
-          <span className="pp-band-title">Student work record</span>
-          <span className="pp-code">F-1 / OPT</span>
-        </div>
-        {band}
+        <span className="pp-code">NIYAM</span>
+        <span className="pp-band-title">Student work record</span>
+        <span className="pp-code pp-band-end">
+          <Icon name="plane" />
+          F-1 / OPT
+        </span>
+      </div>
+
+      <div className="pp-bar">
+        {toolbar}
+        <span className="pp-asked">
+          <span className="pp-label">Asked on</span>
+          <span className="pp-value">{askedOn}</span>
+        </span>
       </div>
 
       <div className="pp-body">
-        <div className="pp-photo">
-          <span className="pp-photo-tile" aria-hidden="true">
-            <Mark size={34} />
+        <div className="pp-photo" aria-hidden="true">
+          <span className="pp-photo-tile">
+            <span className="pp-photo-mark">
+              <Mark size={30} />
+            </span>
           </span>
-          <span className="pp-asked">
-            <span className="pp-label">Asked on</span>
-            <span className="pp-value">{askedOn}</span>
+          <span className="pp-ghost">
+            <Mark size={40} />
           </span>
         </div>
         <div className="pp-main">{children}</div>
