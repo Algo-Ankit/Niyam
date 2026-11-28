@@ -2,9 +2,12 @@
  * Objections: story beat 7. Answers the three reasons people leave (is it legal advice, can the
  * AI invent a date, what happens to my message) plus scope and quota, then compares Niyam with
  * what students use today. Every answer is checked against the code (see docs/REVAMP_NOTES.md,
- * "Privacy facts"); the comparison admits where the DSO wins.
+ * "Privacy facts"); the comparison admits where the DSO wins. Props: none.
+ *
+ * The accordion is native details and summary, so it works without script and with the
+ * keyboard; opening fades and lifts the answer in (opacity and transform only, no height).
  */
-import { Chapter } from './Chapter'
+import { BeatHead, rv, useReveal } from './Chapter'
 
 const FAQ = [
   {
@@ -40,58 +43,69 @@ const ROWS: { label: string; cells: [string, string, string, string] }[] = [
 ]
 
 export function Objections() {
+  const [bodyRef, bodyIn] = useReveal<HTMLDivElement>(0.15)
   return (
     <section id="faq" className="beat beat-faq" aria-labelledby="faq-title">
-      <div className="wrap faq-grid">
-        <div className="beat-head">
-          <Chapter n={7}>Questions</Chapter>
-          <h2 id="faq-title" className="display beat-title">
-            Before you ask.
-          </h2>
-          <div className="faq-list">
+      <div className="wrap">
+        <BeatHead
+          n={7}
+          chapter="Questions"
+          id="faq-title"
+          title="Before you ask."
+          lede="What it is, what it is not, and what happens to what you type."
+        />
+
+        <div ref={bodyRef} className={`faq-grid reveal${bodyIn ? ' is-in' : ''}`}>
+          <div className="faq-list rv" style={rv(0)}>
             {FAQ.map((item, i) => (
               <details key={item.q} className="faq" open={i === 0}>
                 <summary>
                   <span>{item.q}</span>
                   <span className="faq-toggle" aria-hidden="true" />
                 </summary>
-                <p>{item.a}</p>
+                <div className="faq-body">
+                  <p>{item.a}</p>
+                </div>
               </details>
             ))}
           </div>
-        </div>
 
-        <div className="compare-table card">
-          <p className="label">Where to get a first answer</p>
-          <div className="table-scroll" tabIndex={0} role="region" aria-label="Comparison of options">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span className="sr-only">Question</span>
-                  </th>
-                  {OPTIONS.map((o) => (
-                    <th key={o} scope="col" className={o === 'Niyam' ? 'is-niyam' : undefined}>
-                      {o}
+          <div className="compare-table rv" style={rv(1)}>
+            <div className="compare-table-head">
+              <p className="label">Where to get a first answer</p>
+            </div>
+            <div className="table-scroll" tabIndex={0} role="region" aria-label="Comparison of options">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <span className="sr-only">Question</span>
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {ROWS.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row">{row.label}</th>
-                    {row.cells.map((cell, i) => (
-                      <td key={OPTIONS[i]} className={i === 3 ? 'is-niyam' : undefined}>
-                        {cell}
-                      </td>
+                    {OPTIONS.map((o) => (
+                      <th key={o} scope="col" className={o === 'Niyam' ? 'is-niyam' : undefined}>
+                        {o}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {ROWS.map((row) => (
+                    <tr key={row.label}>
+                      <th scope="row">{row.label}</th>
+                      {row.cells.map((cell, i) => (
+                        <td key={OPTIONS[i]} className={i === 3 ? 'is-niyam' : undefined}>
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="small muted compare-table-foot">
+              Niyam gets you a cited first answer fast. Your DSO has the final word.
+            </p>
           </div>
-          <p className="small muted">Niyam gets you a cited first answer fast. Your DSO has the final word.</p>
         </div>
       </div>
     </section>

@@ -1,17 +1,24 @@
 /**
  * HowItWorks: story beat 4. The six real pipeline stages (STAGES and STAGE_INFO, the same data
- * the live tracker uses), each shown doing its job on the recorded answer. On wide screens the
- * section pins and scroll walks through the stages; on phones and under reduced motion every
- * stage is listed in order, so nothing depends on scrolling to be read.
+ * the live tracker uses), each shown doing its job on the recorded answer. On wide, tall screens
+ * the section pins and scroll walks through the stages; on phones, short screens and under
+ * reduced motion every stage is listed in order, so nothing depends on scrolling to be read.
+ * Data: RECORDED (lib/storyData), STAGES, STAGE_INFO. Props: none.
+ *
+ * Pinned layout: the stage list sits on the left with a progress rail filled straight from the
+ * scroll position, and every stage's demo is stacked in one panel on the right. Switching stage
+ * only cross-fades opacity and transform and slides one highlight, so nothing reflows while
+ * pinned. The list and its items use display: contents there, which keeps a single ordered list
+ * in the markup for the stacked layout and for screen readers.
  */
-import { useMotionValueEvent, useScroll } from 'motion/react'
-import { useRef, useState, type ReactNode } from 'react'
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { STAGE_INFO, factLabel, formatDate, formatValue, shortCitation } from '../lib/format'
 import { RECORDED } from '../lib/storyData'
 import { STAGES, type Stage } from '../lib/types'
 import { Icon } from './Icon'
-import { Chapter } from './story/Chapter'
+import { BeatHead, rv, useReveal } from './story/Chapter'
 
 const window0 = RECORDED.findings.find((f) => f.rule === 'opt_filing_window')
 const facts = Object.entries(RECORDED.facts).filter(([, v]) => v !== null)
@@ -76,45 +83,68 @@ export function HowItWorks() {
   const pinRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const { scrollYProgress } = useScroll({ target: pinRef, offset: ['start start', 'end end'] })
+  // The rail reaches a stage's node in the middle of that stage's share of the scroll.
+  const railFill = useTransform(scrollYProgress, (v) =>
+    Math.min(1, Math.max(0, (v * STAGES.length - 0.5) / (STAGES.length - 1))),
+  )
+  const [listRef, listIn] = useReveal<HTMLOListElement>(0.1)
 
   useMotionValueEvent(scrollYProgress, 'change', (value) => {
     setActive(Math.min(STAGES.length - 1, Math.max(0, Math.floor(value * STAGES.length))))
   })
 
   return (
-    <section id="how" className="beat beat-how" aria-labelledby="how-title">
+    <section id="how" className="beat beat-how beat-panel" aria-labelledby="how-title">
       <div ref={pinRef} className="how-pin">
         <div className="how-sticky">
-          <div className="wrap how-grid">
-            <div className="beat-head how-head">
-              <Chapter n={4}>How it works</Chapter>
-              <h2 id="how-title" className="display beat-title">
-                Two jobs for AI. Everything else is code.
-              </h2>
-              <p className="beat-lede">
-                A language model reads your words and writes the explanation. Plain code computes
-                every date and checks the answer before you see it.
-              </p>
+          <div className="wrap how-grid" style={{ ['--active' as string]: active } as CSSProperties}>
+            <div className="how-head">
+              <BeatHead
+                n={4}
+                chapter="How it works"
+                id="how-title"
+                title="Two jobs for AI. Everything else is code."
+                lede="A language model reads your words and writes the explanation. Plain code computes every date and checks the answer before you see it."
+                align="start"
+              />
               <p className="how-legend small">
-                <span className="node-key ai" aria-hidden="true" /> AI
-                <span className="node-key code" aria-hidden="true" /> Code
-                <span className="node-key search" aria-hidden="true" /> Search
+                <span className="how-legend-item">
+                  <span className="node-key ai" aria-hidden="true" /> AI
+                </span>
+                <span className="how-legend-item">
+                  <span className="node-key code" aria-hidden="true" /> Code
+                </span>
+                <span className="how-legend-item">
+                  <span className="node-key search" aria-hidden="true" /> Search
+                </span>
               </p>
             </div>
-            <ol className="how-stages">
+
+            <div className="how-rail" aria-hidden="true">
+              <motion.span className="how-rail-fill" style={{ scaleY: railFill }} />
+            </div>
+            <span className="how-spot" aria-hidden="true" />
+            <div className="how-panel" aria-hidden="true">
+              <span className="how-panel-step mono">
+                Stage {String(active + 1).padStart(2, '0')} / {String(STAGES.length).padStart(2, '0')}
+              </span>
+            </div>
+
+            <ol ref={listRef} className={`how-stages reveal${listIn ? ' is-in' : ''}`}>
               {STAGES.map((stage, i) => {
                 const info = STAGE_INFO[stage]
                 return (
                   <li
                     key={stage}
-                    className={`how-stage who-${info.who.toLowerCase()}${i === active ? ' is-active' : ''}${i < active ? ' is-done' : ''}`}
+                    className={`how-stage rv who-${info.who.toLowerCase()}${i === active ? ' is-active' : ''}${i < active ? ' is-done' : ''}`}
+                    style={rv(i)}
                   >
                     <div className="how-stage-head">
                       <span className="node" aria-hidden="true">
                         <span className="mono">{i + 1}</span>
                       </span>
                       <span className="how-stage-label">{info.label}</span>
-                      <span className="label">{info.who}</span>
+                      <span className="label how-stage-who">{info.who}</span>
                     </div>
                     <div className="how-stage-body">
                       <p className="how-note">{info.note}.</p>

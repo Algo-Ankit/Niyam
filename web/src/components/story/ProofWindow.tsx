@@ -1,7 +1,8 @@
 /**
  * ProofWindow: story beat 6. The real answer screen, not a mockup: the recorded reply rendered
- * by the same Results component live answers use, inside a window frame. The question types
- * itself in when the window scrolls into view, then the answer appears.
+ * by the same Results component live answers use, inside a window frame. The window rises into
+ * place when it scrolls into view, the question types itself in as a message, then the answer
+ * appears.
  * Props: `onSample` replays the recorded answer through the live pipeline tracker above (null
  * once a conversation exists, matching the hero), `busy` disables it while an answer runs;
  * `onAsk` focuses the question box. Data: RECORDED and DEMO_AS_OF.
@@ -13,7 +14,7 @@ import { DEMO_AS_OF, DEMO_MESSAGE } from '../../lib/demo'
 import { RECORDED } from '../../lib/storyData'
 import { Icon } from '../Icon'
 import { Results } from '../Results'
-import { Chapter } from './Chapter'
+import { BeatHead } from './Chapter'
 
 const CHAR_MS = 22
 
@@ -43,51 +44,49 @@ export function ProofWindow({
   }, [inView, done, reduce])
 
   return (
-    <section id="proof" className="beat beat-window" aria-labelledby="proof-title">
+    <section id="proof" className="beat beat-window beat-panel" aria-labelledby="proof-title">
       <div className="wrap">
-        <div className="beat-head-row">
-          <div className="beat-head">
-            <Chapter n={6}>The real thing</Chapter>
-            <h2 id="proof-title" className="display beat-title">
-              This is the answer screen.
-            </h2>
-            <p className="beat-lede">
-              A real answer from the live pipeline, recorded so you can read it without using the
-              free quota.
-            </p>
-          </div>
-          <div className="beat-actions">
-            <button type="button" className="btn btn-primary" onClick={onAsk}>
-              Check my deadlines
+        <BeatHead
+          n={6}
+          chapter="The real thing"
+          id="proof-title"
+          title="This is the answer screen."
+          lede="A real answer from the live pipeline, recorded so you can read it without using the free quota."
+        >
+          <button type="button" className="btn btn-primary" onClick={onAsk}>
+            Check my deadlines
+          </button>
+          {onSample && (
+            <button type="button" className="btn btn-secondary" disabled={busy} onClick={onSample}>
+              <Icon name="play" />
+              Replay with live stages
             </button>
-            {onSample && (
-              <button type="button" className="btn btn-secondary" disabled={busy} onClick={onSample}>
-                <Icon name="play" />
-                Replay with live stages
-              </button>
-            )}
-          </div>
-        </div>
+          )}
+        </BeatHead>
 
-        <div ref={frameRef} className="window">
-          <div className="window-bar" aria-hidden="true">
-            <span className="window-squares">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className="mono">niyam / recorded answer</span>
-          </div>
-          <div className="window-body" tabIndex={0} aria-label="Recorded answer, scrollable">
-            <div className="window-ask">
-              <span className="label">Question</span>
-              <p className="window-typed">
-                <span aria-hidden="true">{DEMO_MESSAGE.slice(0, typed)}</span>
-                {!done && <span className="caret" aria-hidden="true" />}
-                <span className="sr-only">{DEMO_MESSAGE}</span>
-              </p>
+        <div className="window-stage">
+          <div ref={frameRef} className={`window${inView ? ' is-in' : ''}`}>
+            <div className="window-bar" aria-hidden="true">
+              <span className="window-dots">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="window-address mono">niyam / recorded answer</span>
+              <span className="window-tag mono">Recorded</span>
             </div>
-            {done && <Results reply={RECORDED} asOf={DEMO_AS_OF} sample={true} turnPrefix="proof-" />}
+            {/* data-lenis-prevent: the wheel scrolls this panel natively instead of the smoothed page. */}
+            <div className="window-body" tabIndex={0} aria-label="Recorded answer, scrollable" data-lenis-prevent>
+              <div className="window-ask">
+                <span className="label">Question</span>
+                <p className="window-typed">
+                  <span aria-hidden="true">{DEMO_MESSAGE.slice(0, typed)}</span>
+                  {!done && <span className="caret" aria-hidden="true" />}
+                  <span className="sr-only">{DEMO_MESSAGE}</span>
+                </p>
+              </div>
+              {done && <Results reply={RECORDED} asOf={DEMO_AS_OF} sample={true} turnPrefix="proof-" />}
+            </div>
           </div>
         </div>
       </div>

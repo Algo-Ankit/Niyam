@@ -4,15 +4,19 @@
  * snapshot date that GET /api/health returns (`snapshot`, null until it answers). The imperfect
  * in-scope correctness figure is shown on purpose: selective numbers would undercut the beat.
  * The activity strip follows LIVE_ACTIVITY_SOURCE (src/config.ts) and is off by default.
+ * Props: `snapshot`, an ISO date or null.
+ *
+ * Each number counts up once with an ease out, written straight to the DOM from one rAF loop so
+ * React does not re-render per frame; its bar fills with a scaleX transform to the same ratio.
  */
-import { useInView, useReducedMotion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'motion/react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 
 import { LIVE_ACTIVITY_SOURCE, REPO_URL } from '../../config'
 import { formatDate } from '../../lib/format'
 import { useLiveActivity } from '../../lib/liveActivity'
 import { Icon } from '../Icon'
-import { Chapter } from './Chapter'
+import { BeatHead, rv, useReveal } from './Chapter'
 
 // Values copied from RESULTS.md, never computed here; the R number is shown beside each one.
 const MEASURED = [
@@ -21,37 +25,64 @@ const MEASURED = [
   { value: 35, of: 35, what: 'held out questions where the right paragraph ranked first', ref: 'R12' },
 ]
 
-function useCountUp(target: number, run: boolean): number {
+const COUNT_MS = 1400
+const STAGGER_MS = 160
+
+function useCountUp(target: number, run: boolean, delay: number) {
   const reduce = useReducedMotion()
-  const [value, setValue] = useState(reduce ? target : 0)
+  const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    if (!run || reduce) {
-      if (reduce) setValue(target)
+    // Writes to the text node React rendered, so React's own copy of it stays in the document.
+    const node = ref.current?.firstChild
+    if (!node) return
+    if (reduce) {
+      node.nodeValue = String(target)
       return
     }
-    // Counts in whole steps on a fixed cadence, like a tally, rather than an eased blur of digits.
-    let current = 0
-    const step = Math.max(1, Math.round(target / 12))
-    const timer = window.setInterval(() => {
-      current = Math.min(target, current + step)
-      setValue(current)
-      if (current >= target) window.clearInterval(timer)
-    }, 55)
-    return () => window.clearInterval(timer)
-  }, [run, reduce, target])
-  return value
+    if (!run) return
+    let frame = 0
+    let start = 0
+    const tick = (now: number) => {
+      if (!start) start = now + delay
+      const t = Math.min(1, Math.max(0, (now - start) / COUNT_MS))
+      const eased = 1 - Math.pow(1 - t, 4)
+      node.nodeValue = String(Math.round(eased * target))
+      if (t < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [run, reduce, target, delay])
+  return ref
 }
 
-function Measured({ value, of, what, refId, run }: { value: number; of: number; what: string; refId: string; run: boolean }) {
-  const shown = useCountUp(value, run)
+function Measured({
+  value,
+  of,
+  what,
+  refId,
+  run,
+  index,
+}: {
+  value: number
+  of: number
+  what: string
+  refId: string
+  run: boolean
+  index: number
+}) {
+  const reduce = useReducedMotion()
+  const numberRef = useCountUp(value, run, index * STAGGER_MS)
   return (
-    <li className="proof-stat">
+    <li className="proof-stat rv" style={{ ...rv(index), ['--ratio' as string]: value / of } as CSSProperties}>
       <span className="proof-number" aria-hidden="true">
-        {shown}
+        <span ref={numberRef}>{reduce ? value : 0}</span>
         <span className="proof-of"> of {of}</span>
       </span>
       <span className="sr-only">
         {value} of {of}
+      </span>
+      <span className="proof-bar" aria-hidden="true">
+        <span />
       </span>
       <span className="proof-what">{what}</span>
       <span className="label proof-ref">{refId} in RESULTS.md</span>
@@ -60,45 +91,43 @@ function Measured({ value, of, what, refId, run }: { value: number; of: number; 
 }
 
 export function LiveProof({ snapshot }: { snapshot: string | null }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, amount: 0.4 })
+  const [ref, inView] = useReveal<HTMLDivElement>(0.3)
   const activity = useLiveActivity(LIVE_ACTIVITY_SOURCE, snapshot !== null)
 
   return (
     <section className="beat beat-proof-live" aria-labelledby="live-title">
       <div className="wrap">
-        <div className="beat-head">
-          <Chapter n={5}>Measured</Chapter>
-          <h2 id="live-title" className="display beat-title">
-            Measured, not promised.
-          </h2>
-          <p className="beat-lede">
-            Niyam is tested stage by stage. These are the results as recorded, misses included, each
-            with its entry in the repository's results log.
-          </p>
-        </div>
+        <BeatHead
+          n={5}
+          chapter="Measured"
+          id="live-title"
+          title="Measured, not promised."
+          lede="Niyam is tested stage by stage. These are the results as recorded, misses included, each with its entry in the repository's results log."
+        />
 
-        <div ref={ref} className="proof-grid">
+        <div ref={ref} className={`proof-grid reveal${inView ? ' is-in' : ''}`}>
           <ul className="proof-stats">
-            {MEASURED.map((m) => (
-              <Measured key={m.what} value={m.value} of={m.of} what={m.what} refId={m.ref} run={inView} />
+            {MEASURED.map((m, i) => (
+              <Measured key={m.what} value={m.value} of={m.of} what={m.what} refId={m.ref} run={inView} index={i} />
             ))}
           </ul>
 
-          <aside className="proof-side card">
-            <p className="label">Regulation text</p>
-            {snapshot ? (
-              <p className="proof-snapshot">
-                <span className="live-dot" aria-hidden="true" />
-                <span>
-                  As of <strong className="mono">{formatDate(snapshot)}</strong>, read live from the
-                  API
-                </span>
-              </p>
-            ) : (
-              <p className="proof-snapshot muted">8 CFR 214.2(f), from the official eCFR text.</p>
-            )}
-            <p className="small muted">
+          <aside className="proof-side rv" style={rv(3)}>
+            <div className="proof-side-item">
+              <p className="label">Regulation text</p>
+              {snapshot ? (
+                <p className="proof-snapshot">
+                  <span className="live-dot" aria-hidden="true" />
+                  <span>
+                    As of <strong className="mono">{formatDate(snapshot)}</strong>, read live from
+                    the API
+                  </span>
+                </p>
+              ) : (
+                <p className="proof-snapshot">8 CFR 214.2(f), from the official eCFR text.</p>
+              )}
+            </div>
+            <p className="small muted proof-caveat">
               Measured on test sets written by the builder; the answer judge is not yet calibrated
               against human labels.
             </p>
