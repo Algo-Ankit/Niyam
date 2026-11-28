@@ -6,6 +6,10 @@
  *
  * The accordion is native details and summary, so it works without script and with the
  * keyboard; opening fades and lifts the answer in (opacity and transform only, no height).
+ * The comparison gets the full content width under the questions, with fixed column widths so
+ * no cell collapses into a stack of words. On phones the table is swapped for one card per
+ * option, holding the same claims; only one of the two is ever displayed, so assistive
+ * technology never reads both.
  */
 import { BeatHead, rv, useReveal } from './Chapter'
 
@@ -55,10 +59,10 @@ export function Objections() {
           lede="What it is, what it is not, and what happens to what you type."
         />
 
-        <div ref={bodyRef} className={`faq-grid reveal${bodyIn ? ' is-in' : ''}`}>
-          <div className="faq-list rv" style={rv(0)}>
+        <div ref={bodyRef} className={`faq-stack reveal${bodyIn ? ' is-in' : ''}`}>
+          <div className="faq-list">
             {FAQ.map((item, i) => (
-              <details key={item.q} className="faq" open={i === 0}>
+              <details key={item.q} className="faq rv" style={rv(i)} open={i === 0}>
                 <summary>
                   <span>{item.q}</span>
                   <span className="faq-toggle" aria-hidden="true" />
@@ -70,12 +74,20 @@ export function Objections() {
             ))}
           </div>
 
-          <div className="compare-table rv" style={rv(1)}>
+          <section className="compare-table rv" style={rv(FAQ.length)} aria-labelledby="compare-table-title">
             <div className="compare-table-head">
-              <p className="label">Where to get a first answer</p>
+              <h3 id="compare-table-title" className="label">
+                Where to get a first answer
+              </h3>
             </div>
-            <div className="table-scroll" tabIndex={0} role="region" aria-label="Comparison of options">
+            <div className="table-wide">
               <table>
+                <colgroup>
+                  <col className="col-label" />
+                  {OPTIONS.map((o) => (
+                    <col key={o} className="col-option" />
+                  ))}
+                </colgroup>
                 <thead>
                   <tr>
                     <th scope="col">
@@ -102,10 +114,25 @@ export function Objections() {
                 </tbody>
               </table>
             </div>
+            <ul className="option-cards">
+              {OPTIONS.map((option, i) => (
+                <li key={option} className={`option-card${option === 'Niyam' ? ' is-niyam' : ''}`}>
+                  <h4 className="option-name">{option}</h4>
+                  <dl>
+                    {ROWS.map((row) => (
+                      <div key={row.label}>
+                        <dt>{row.label}</dt>
+                        <dd>{row.cells[i]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
             <p className="small muted compare-table-foot">
               Niyam gets you a cited first answer fast. Your DSO has the final word.
             </p>
-          </div>
+          </section>
         </div>
       </div>
     </section>
