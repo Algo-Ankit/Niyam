@@ -4,7 +4,8 @@
  * sequence of eight, so the counter tells a reader where they are and how much is left.
  * BeatHead is the label, the display headline and one supporting line, revealed once in view.
  * useReveal returns a ref and a flag that turns true the first time the element is in view;
- * CSS (.rv items inside a container marked .is-in) does the actual fade and rise.
+ * CSS (.rv items inside a container marked .is-in) does the actual fade and rise. The visual
+ * counter is hidden from screen readers, which hear "Chapter 2 of 8: The problem" instead.
  * Story beat: shared by beats 2 to 8.
  * Props: Chapter takes `n` (1 to 8) and the chapter name. BeatHead takes `n`, `chapter`, the
  * headline `id` and `title`, an optional `lede`, `align` ("center" for single column beats,
@@ -19,8 +20,11 @@ export function Chapter({ n, children }: { n: number; children: string }) {
   return (
     <p className="chapter label">
       <span className="chapter-square" aria-hidden="true" />
-      <span className="chapter-count">
+      <span className="chapter-count" aria-hidden="true">
         {String(n).padStart(2, '0')} / {String(CHAPTER_COUNT).padStart(2, '0')}
+      </span>
+      <span className="sr-only">
+        Chapter {n} of {CHAPTER_COUNT}:{' '}
       </span>
       <span className="chapter-sep" aria-hidden="true" />
       <span className="chapter-name">{children}</span>
