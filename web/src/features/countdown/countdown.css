@@ -1,0 +1,111 @@
+/*
+ * The countdown chip (features/countdown/Countdown.tsx), shown beside status pills on the
+ * boarding pass and the rule cards. Same metrics as .pill so the two sit side by side; tones use
+ * the status colors only. The mount tick animates transform and opacity, and every duration is a
+ * --dur-* token, so it rests in its final state under prefers-reduced-motion.
+ */
+
+.cd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.cd-square {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: cd-tick var(--dur-slow) var(--ease-soft) both;
+}
+
+.cd-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-num {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  animation: cd-settle var(--dur-base) var(--ease-out) both;
+  animation-delay: var(--dur-instant);
+}
+
+.cd.tone-ok {
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.cd.tone-info {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.cd.tone-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.cd.tone-bad {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+.cd.tone-mute {
+  background: var(--paper-2);
+  color: var(--muted);
+}
+
+/* A hollow square once the window has passed: the day is gone, only its outline remains. */
+.cd.is-closed .cd-square {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.25px currentColor;
+}
+
+/* One clock tick: a quarter turn in two short steps, then rest. */
+@keyframes cd-tick {
+  0% {
+    transform: scale(0.4) rotate(-90deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1.25) rotate(-20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* The number drops in like a split flap digit settling. */
+@keyframes cd-settle {
+  from {
+    transform: translateY(-45%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-square,
+  .cd-num {
+    animation: none;
+  }
+}
