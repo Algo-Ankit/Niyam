@@ -1,0 +1,445 @@
+/* Reset, type scale and the shared component vocabulary: buttons, chips, cards, pills, notices. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* Caslon Display carries the headline voice; it is only used at 28px and up where it stays crisp. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.04;
+}
+
+h3,
+h4 {
+  font-family: var(--font-body);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 18px;
+}
+
+h4 {
+  font-size: 16px;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--blue-deep);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s4);
+  top: -48px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--s2) var(--s4);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  top: var(--s3);
+  color: var(--paper);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 14px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  letter-spacing: 0;
+}
+
+/* Uppercase mono labels: chapter marks, stage owners, table heads. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Layout */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--s6));
+  margin: 0 auto;
+  padding-left: max(var(--s5), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--s5), env(safe-area-inset-right, 0px));
+}
+
+.narrow {
+  max-width: 760px;
+}
+
+/* Buttons. Press moves 1px down so the click has weight without a bouncy spring. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 46px;
+  padding: 0 var(--s5);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 80ms var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: var(--paper);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 8px 20px -12px rgb(31 69 229 / 0.7);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--blue-deep);
+  color: var(--paper);
+}
+
+.btn-primary:disabled {
+  background: var(--line-strong);
+  color: var(--paper);
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn-secondary:disabled {
+  color: var(--muted);
+}
+
+.btn-small {
+  min-height: 38px;
+  padding: 0 var(--s4);
+  font-size: 15px;
+}
+
+.btn .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* Chips: small secondary actions such as example questions and feedback votes. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 var(--s3);
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.chip:disabled {
+  opacity: 0.55;
+}
+
+.chip[aria-pressed='true'].active-good {
+  border-color: var(--code);
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.chip[aria-pressed='true'].active-bad {
+  border-color: var(--alert);
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+/* Cards */
+
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--s6);
+  box-shadow: var(--lift);
+}
+
+.card h3 {
+  margin-bottom: var(--s3);
+}
+
+/* Status pills share their tone names with format.ts STATUS_INFO. */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.pill.tone-ok {
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.pill.tone-info {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.pill.tone-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.pill.tone-bad {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+.pill.tone-mute {
+  background: var(--paper-2);
+  color: var(--muted);
+}
+
+/* Notices */
+
+.notice {
+  border-left-width: 1px;
+}
+
+.notice h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.notice p + p {
+  margin-top: var(--s2);
+}
+
+.notice.bad {
+  border-color: rgb(194 58 46 / 0.35);
+  background: linear-gradient(180deg, var(--alert-soft), var(--paper) 70%);
+}
+
+.notice.warn {
+  border-color: rgb(154 91 0 / 0.3);
+  background: linear-gradient(180deg, var(--warn-soft), var(--paper) 70%);
+}
+
+.notice .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* Loader: three day squares lighting in turn, the mark used as the waiting signal. */
+
+.loader {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.loader i {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.25;
+  animation: loader-step 900ms steps(1, end) infinite;
+}
+
+.loader i:nth-child(2) {
+  animation-delay: 300ms;
+}
+
+.loader i:nth-child(3) {
+  animation-delay: 600ms;
+}
+
+@keyframes loader-step {
+  0%,
+  33% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+/* Live dot: a hard on and off blink, a machine signal rather than a soft pulse. */
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--code);
+  animation: live-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes live-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader i,
+  .live-dot {
+    animation: none;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,60 @@
+/*
+ * Design tokens for the Niyam frontend (see docs/DESIGN_SYSTEM.md).
+ * One light theme by design. Cobalt is reserved for primary actions and the single "deadline"
+ * square, so it always reads as "this matters"; everything else is navy on cool white.
+ */
+:root {
+  color-scheme: light;
+
+  --paper: #ffffff;
+  --paper-2: #f6f8fc;
+  --sky-1: #eef3ff;
+  --sky-2: #d9e6ff;
+  --line: #e3e8f2;
+  --line-strong: #c9d3e6;
+  --ink: #0a1630;
+  --ink-2: #2a3654;
+  --muted: #5b6785;
+  --blue: #1f45e5;
+  --blue-deep: #1734b8;
+  --blue-soft: #e8eeff;
+  --code: #0e7a5a;
+  --code-soft: #e3f4ee;
+  --alert: #c23a2e;
+  --alert-soft: #fbeceb;
+  --warn: #9a5b00;
+  --warn-soft: #fdf3e3;
+
+  /* The sky gradient only sits behind headings and illustrations, never behind running text. */
+  --sky: linear-gradient(180deg, var(--paper) 0%, var(--sky-1) 46%, var(--sky-2) 100%);
+  --sky-up: linear-gradient(0deg, var(--paper) 0%, var(--sky-1) 46%, var(--sky-2) 100%);
+
+  --font-display: 'Libre Caslon Display', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Fragment Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* 4px base; every spacing value is a multiple of it. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --s16: 64px;
+  --s24: 96px;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  --lift: 0 1px 0 rgb(10 22 48 / 0.04), 0 12px 32px -18px rgb(10 22 48 / 0.22);
+  --lift-strong: 0 1px 0 rgb(10 22 48 / 0.05), 0 22px 48px -24px rgb(10 22 48 / 0.32);
+  --focus: 0 0 0 3px var(--paper), 0 0 0 5px var(--blue);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --page: 1120px;
+  --gutter: max(var(--s4), env(safe-area-inset-left, 0px));
+}

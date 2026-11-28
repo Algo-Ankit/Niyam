@@ -788,3 +788,20 @@ relaxation of Niyam's deterministic date/citation guardrails. *Tradeoff:* all co
 disappears on reload/navigation, follow-up fact carry-forward depends on `extract()` accuracy
 (kept transparent via `"What I understood"`), and every follow-up counts as 1 ask against the
 existing hourly/daily rate limits.
+
+**D79. Revamp the web frontend as a light, white to blue product story with a paper plane hero.**
+Owner-approved on 2026-11-28 (Checkpoint 1, revision 3). Frontend only: `src/`, the API contract
+and `vercel.json` are unchanged; notes and the contract table live in `docs/REVAMP_NOTES.md`.
+- **Direction:** one light theme; navy ink on cool white, a white to sky blue gradient only on the
+  hero and closing bands, one cobalt accent reserved for primary actions and the "deadline" square.
+  Pixel motifs are kept to squares that mean a calendar day (logo, loader, live dot, day cells).
+- **Type:** Libre Caslon Display (headings), Hanken Grotesk (body), Fragment Mono (dates,
+  citations, labels), self hosted via @fontsource. Replaces Fraunces and Inter.
+- **Story:** eight beats (hook, tension, turn, how it works, live proof, proof, objections, close).
+  The hero is a hand drawn sheet of dates that folds into a paper plane and flies; the closing band
+  lands it on the deadline square. Logo direction B, "Locked day".
+- **Motion:** `motion` (already a dependency) instead of adding GSAP; transform and opacity only,
+  off screen scenes paused, a still frame under `prefers-reduced-motion`.
+*Why:* the page must make a student understand in seconds that dates come from code and cited
+rules, and look like a product with care behind it rather than a generic AI template.
+*Tradeoff:* the dark theme is dropped, and three new font files add weight to the first load.
