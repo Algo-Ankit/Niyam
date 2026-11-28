@@ -57,7 +57,7 @@ export const STORY_PHOTOS = {
     height: 1200,
     alt: 'An airplane wing above a layer of clouds under a deep blue sky.',
     caption: 'Know your dates before you go',
-    position: '50% 35%',
+    position: '50% 6%',
   },
 } as const satisfies Record<string, PhotoAsset>
 

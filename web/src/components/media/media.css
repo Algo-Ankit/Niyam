@@ -4,8 +4,12 @@
 
 .photo {
   position: relative;
-  margin: 0;
   min-width: 0;
+}
+
+/* Zero specificity, so placement classes (beats.css) can set the margins whatever the CSS order. */
+:where(.photo) {
+  margin: 0;
 }
 
 .photo-frame {
