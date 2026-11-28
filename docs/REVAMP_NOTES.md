@@ -134,10 +134,21 @@ source, not from watching it run. nuehealth.in was observed at 1280 and 375 px.
 - Repeat one identical CTA wherever a visitor might be convinced: same words, same shape.
 - Pause off screen animation, ship a designed still frame for reduced motion, simplify on phones.
 
-### Where Niyam departs on purpose
-- The brief asks for a pixel display font, hard offset shadows and square stepped borders, so Niyam
-  is more literally pixel than buildonto. To stay approachable for a stressed student, body text
-  stays in Inter and the pixel type is kept to headings, labels and numbers.
+### Direction after Checkpoint 1 feedback
+- Much less pixel: no pixel font, no hard offset shadows, no graph paper. Squares appear only where
+  they mean a calendar day (day cells, the logo, the loader, the live dot).
+- One light theme, white to pure blue. The sky gradient is used on the hero and closing bands only,
+  never behind body text. No purple.
+- Fonts: Schibsted Grotesk (headings), Public Sans (body, made for the US government's design
+  system), JetBrains Mono (dates, citations, labels). Inter and Fraunces are removed.
+- Tokens: white #FFFFFF, mist #F3F7FF, sky #D7E5FF, line #D9E2F0, ink #0B1B3A, muted #4A5A78,
+  blue #1747E6 (actions only), code #0F7A5C, alert #C2362B. 1px borders, 6px panel corners.
+
+### AI slop check
+Common tells (purple to blue gradients, Inter as display face, centered hero plus three rounded
+cards, one large radius everywhere, emoji icons, vague copy, invented stats, stock images) and the
+Niyam answer to each are listed in the Checkpoint 1 review page. Sources: Laith0003/ux-skill anti
+AI slop list, MindStudio, Search Engine Journal, UX Planet, SuperDesign.
 
 ## 4.4 First principles
 
@@ -191,14 +202,14 @@ separate decision (see Needs Backend).
 
 | Beat | Goal | Copy (one line) | Visual | Motion |
 |---|---|---|---|---|
-| 1 Hook | Name the stakes, put the CTA above the fold | "Your OPT clock is already running." | 90 day cells, some filled, beside the question box | Cells fill in steps on load, static when reduced motion |
-| 2 Tension | Show the chaos | "One regulation. A dozen clocks." | Day pixels scattered as loose deadlines (30, 60, 90, 150 days, 6 and 12 months); a before and after slider: a confident wrong date vs a computed one | Pixels drift; the wrong date glitches in steps |
-| 3 Turn | Niyam enters, order appears | "Niyam puts every date on one line." | The scattered pixels snap into the real timeline bars of the recorded answer | Scroll linked snap, stepped |
-| 4 How it works | Explain AI vs code | "Two jobs for AI. Everything else is code." | Six stage pixel machine: AI stations hollow, code stations solid, the Check gate rejecting an invented date | Pinned scroll, each stage lights as you scroll |
-| 5 Live proof | Momentum and evidence, honest | "Measured, not promised." | Regulation snapshot date (live from `/api/health`), R14 and R12 numbers with caveat, a looping stage ticker | Stepped count ups, blinking LIVE dot only on the live snapshot |
-| 6 Proof | Show the real product | "This is the answer screen." | The real `Results` view inside a pixel window, replaying the recorded answer | Typewriter explanation, timeline bars build |
-| 7 Objections | Kill the 3 objections | "Before you ask." | FAQ plus a comparison against DSO email, reading 8 CFR, chatbots | Accordion opens in steps |
-| 8 Close | One CTA with a fresh reason | "One message. No account. Your dates." | Day grid locks into the Niyam mark | Final snap, CTA focuses the question box |
+| 1 Hook | Name the stakes, put the CTA above the fold | "Your OPT clock is already running." | 90 day cells, some filled, beside the question box | Squares fill in on load, static when reduced motion |
+| 2 Tension | Show the chaos | "One regulation. A dozen clocks." | Day squares scattered as loose deadlines (30, 60, 90, 150 days, 6 and 12 months); a before and after slider: a confident wrong date vs a computed one | Squares drift; the wrong date is struck out |
+| 3 Turn | Niyam enters, order appears | "Niyam puts every date on one line." | The loose squares settle into the real timeline bars of the recorded answer | Scroll linked snap, stepped |
+| 4 How it works | Explain AI vs code | "Two jobs for AI. Everything else is code." | Six stages in a row: AI stages outlined, code stages filled, the Check stage striking out an invented date | Pinned scroll, each stage lights as you scroll |
+| 5 Live proof | Momentum and evidence, honest | "Measured, not promised." | Regulation snapshot date (live from `/api/health`), R14 and R12 numbers with caveat, a looping stage ticker | Count ups, a blinking live dot only on the live snapshot |
+| 6 Proof | Show the real product | "This is the answer screen." | The real `Results` view inside a browser frame, replaying the recorded answer | Typewriter explanation, timeline bars build |
+| 7 Objections | Kill the 3 objections | "Before you ask." | FAQ plus a comparison against DSO email, reading 8 CFR, chatbots | Accordion opens smoothly |
+| 8 Close | One CTA with a fresh reason | "One message. No account. Your dates." | Day squares lock into the Niyam mark | Final snap, CTA focuses the question box |
 
 ## Needs Backend (Not Done)
 
