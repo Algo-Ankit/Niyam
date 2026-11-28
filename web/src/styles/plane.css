@@ -1,65 +1,135 @@
 /* Paper plane: the scroll driven flight layer and the self contained PlaneScene. */
 
-/* Scroll plane: one layer behind every beat's content, as tall as the page. */
+/* Shared paper drawing: crisp vector strokes that keep one weight at any drawn size. */
 
-/* Fixed and viewport sized: the plane is redrawn in a small layer, never a page tall one. */
+.scroll-plane,
+.plane-scene {
+  --plane-stroke: 1.75px;
+  --plane-crease: #7fa0e6;
+  --plane-flap: var(--sky-1);
+  --plane-shadow: rgb(10 22 48 / 0.09);
+}
+
+.scroll-plane svg,
+.plane-scene svg {
+  shape-rendering: geometricPrecision;
+}
+
+.scroll-plane .paper,
+.plane-scene .paper {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: var(--plane-stroke);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-plane .flap,
+.plane-scene .flap {
+  fill: var(--plane-flap);
+  stroke: var(--ink);
+  stroke-width: var(--plane-stroke);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-plane .ink,
+.plane-scene .ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--plane-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-plane .ink.thin,
+.plane-scene .ink.thin {
+  stroke-width: 1.25px;
+  stroke: var(--ink-2);
+}
+
+.scroll-plane .crease,
+.plane-scene .crease {
+  fill: none;
+  stroke: var(--plane-crease);
+  stroke-width: 1.25px;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-plane .sheet-day,
+.plane-scene .sheet-day {
+  fill: var(--ink);
+}
+
+.scroll-plane .sheet-deadline,
+.plane-scene .sheet-deadline {
+  fill: var(--blue);
+}
+
+/*
+ * Scroll plane. A fixed, viewport sized layer: the trail is redrawn in it, while the plane and its
+ * shadow are two small boxes of their own that only ever move by transform.
+ */
 .scroll-plane {
   position: fixed;
   inset: 0;
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
+  opacity: 0;
+  transition: opacity 480ms var(--ease-soft);
 }
 
-.scroll-plane svg {
+.scroll-plane.is-ready {
+  opacity: 1;
+}
+
+.scroll-plane-trail {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.scroll-plane-trail polyline {
+  fill: none;
+  stroke-width: 2.5;
+  /* Zero length dashes with round caps draw clean dots; the 12px period is two path samples. */
+  stroke-dasharray: 0 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scroll-plane-fade {
+  stop-color: var(--blue);
+}
+
+/* 240px boxes centred on the plane by the transform written from script. */
+.scroll-plane-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 240px;
+  transform: translate3d(-480px, -480px, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.scroll-plane-box svg {
   display: block;
   overflow: visible;
 }
 
-.scroll-plane-trail {
-  fill: none;
-  stroke: var(--blue);
-  stroke-width: 2;
-  stroke-dasharray: 2 10;
-  stroke-linecap: round;
-  opacity: 0.7;
+.scroll-plane-shadow path {
+  fill: var(--plane-shadow);
+  stroke: none;
 }
 
-.scroll-plane .paper {
-  fill: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-.scroll-plane .ink {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.scroll-plane .ink.thin {
-  stroke-width: 1.5;
-}
-
-.scroll-plane .crease {
-  fill: none;
-  stroke: #7fa0e6;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 5;
-}
-
-.scroll-plane .sheet-day {
-  fill: var(--ink);
-}
-
-.scroll-plane .sheet-deadline {
-  fill: var(--blue);
-}
-
-/* Paper plane */
+/* PlaneScene: the self contained fold and landing, used on phones and under reduced motion. */
 
 .plane-scene {
   position: relative;
@@ -72,46 +142,15 @@
   overflow: visible;
 }
 
-.plane-scene .paper {
-  fill: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-.plane-scene .ink {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.plane-scene .ink.thin {
-  stroke-width: 1.5;
-}
-
-.plane-scene .crease {
-  fill: none;
-  stroke: #7fa0e6;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 5;
-}
-
 .plane-scene .trail {
   fill: none;
   stroke: var(--blue);
-  stroke-width: 2;
-  stroke-dasharray: 2 9;
+  stroke-width: 2.25px;
+  stroke-dasharray: 0 9;
   stroke-linecap: round;
-}
-
-.plane-scene .sheet-day {
-  fill: var(--ink);
-}
-
-.plane-scene .sheet-deadline {
-  fill: var(--blue);
+  stroke-linejoin: round;
+  opacity: 0.8;
+  vector-effect: non-scaling-stroke;
 }
 
 .plane-note {
@@ -123,14 +162,15 @@
 .plane-scene .day {
   fill: var(--paper);
   stroke: var(--line-strong);
-  stroke-width: 1.5;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
 }
 
 .plane-scene .day-deadline {
   fill: var(--blue);
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 260ms var(--ease-out);
+  transition: transform 420ms var(--ease-soft);
 }
 
 .plane-scene .day-deadline.landed {
@@ -141,10 +181,14 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  background: rgb(255 255 255 / 0.9);
+  background: rgb(255 255 255 / 0.92);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scroll-plane {
+    transition: none;
+  }
+
   .plane-replay {
     display: none;
   }
