@@ -1,21 +1,25 @@
 /**
- * Hero: story beat 1 (Hook). A centered stage under a soft sky glow and a faint field of day
- * squares: a status pill with the regulation date, a two tone headline whose words rise out of
- * their own masks, a strip of days ticking under it, and the question box (the primary CTA,
- * passed in as children) above the fold with trust notes beneath it.
- * On wide screens the paper plane is drawn by ScrollPlane at the right of the lower hero and folds
- * as the page scrolls, so the lower content is capped to stay clear of it; on phones and under
- * reduced motion the self contained PlaneScene shows below the form instead.
- * Props: `children` is the ask form or the conversation bar; `snapshot` is the corpus date from
- * GET /api/health, or null.
+ * Hero: story beat 1 (Hook). A centered, calm stage under a soft sky glow with two light clouds
+ * and a faint field of day squares: a status pill with the regulation date and an "Open source"
+ * badge linking to the repository, a two tone headline whose words rise out of their own masks,
+ * a strip of days ticking under it, and the question card (the primary CTA, passed in as
+ * children) with trust notes beneath it. After the first question the card is scanned in place,
+ * so the trust notes and the plane fallback step aside (CSS, keyed on the card's data-scan) and
+ * the answer starts right under the card.
+ * On wide screens the paper plane is drawn by ScrollPlane beside the lower hero; on phones and
+ * under reduced motion the self contained PlaneScene shows below the card instead.
+ * Props: `children` is the question card; `snapshot` is the corpus date from GET /api/health, or
+ * null.
  */
-import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useRef, type CSSProperties, type ReactNode } from 'react'
 
 import { formatDate } from '../lib/format'
 import { Icon } from './Icon'
+import { useOffscreenPause } from './passport/useOffscreenPause'
 import { ClockStrip } from './story/ClockStrip'
 import { PlaneScene } from './story/PlaneScene'
 
+const REPO = 'https://github.com/Algo-Ankit/Niyam'
 const TRUST = ['No account, nothing to install', 'Every date computed by code', 'Not legal advice: confirm with your DSO']
 
 // Each word carries its order so the rise staggers across both lines from one counter.
@@ -26,21 +30,38 @@ const LINES = [
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
+// One soft cloud outline on a 120 by 48 box, drawn twice at different sizes.
+const CLOUD = 'M18 44a14 14 0 0 1 0-28 20 20 0 0 1 37-6 16 16 0 0 1 28 4 13 13 0 0 1 21 11 12 12 0 0 1-2 19z'
+
 export function Hero({ children, snapshot }: { children: ReactNode; snapshot: string | null }) {
+  const ref = useRef<HTMLElement>(null)
+  useOffscreenPause(ref)
   let order = 0
   return (
-    <header className="hero" id="top">
+    <header ref={ref} className="hero" id="top">
       <div className="hero-glow" aria-hidden="true" />
       <div className="hero-days" aria-hidden="true" />
+      <svg className="hero-cloud hero-cloud-a" viewBox="0 0 120 48" aria-hidden="true" focusable="false">
+        <path d={CLOUD} />
+      </svg>
+      <svg className="hero-cloud hero-cloud-b" viewBox="0 0 120 48" aria-hidden="true" focusable="false">
+        <path d={CLOUD} />
+      </svg>
+
       <div className="wrap hero-stage">
-        <p className="hero-pill hero-rise" style={delay(0)}>
+        <div className="hero-pill hero-rise" style={delay(0)}>
           <span className={snapshot ? 'live-dot' : 'hero-pill-square'} aria-hidden="true" />
           <span>OPT, STEM OPT and cap-gap</span>
           <span className="hero-pill-sep" aria-hidden="true" />
-          <span className="mono">
+          <span className="hero-pill-cfr mono">
             8 CFR 214.2(f){snapshot ? `, as of ${formatDate(snapshot)}` : ''}
           </span>
-        </p>
+          <a className="hero-oss" href={REPO} target="_blank" rel="noopener noreferrer">
+            <Icon name="github" />
+            Open source
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
 
         <h1 className="display hero-title">
           {LINES.map((line, l) => (
@@ -67,20 +88,20 @@ export function Hero({ children, snapshot }: { children: ReactNode; snapshot: st
           ))}
         </h1>
 
-        <div className="hero-clock hero-rise" style={delay(300)}>
+        <div className="hero-clock hero-rise" style={delay(180)}>
           <ClockStrip />
         </div>
 
-        <p className="hero-lede hero-rise" style={delay(400)}>
+        <p className="hero-lede hero-rise" style={delay(220)}>
           Tell Niyam your dates. Code works out every F-1 work deadline, and each one comes with the
           paragraph of the regulation it rests on.
         </p>
 
-        <div className="hero-ask hero-rise" id="ask" style={delay(480)}>
+        <div className="hero-ask hero-rise" id="ask" style={delay(260)}>
           {children}
         </div>
 
-        <ul className="trust-row hero-rise" style={delay(600)}>
+        <ul className="trust-row hero-rise" style={delay(320)}>
           {TRUST.map((item) => (
             <li key={item}>
               <Icon name="check" />

@@ -1,4 +1,4 @@
-/* Hero (story beat 1): centered stage, headline, clock strip, mobile plane fallback. */
+/* Hero (story beat 1): centered stage, headline, clock strip, clouds, mobile plane fallback. */
 
 .page {
   position: relative;
@@ -11,17 +11,11 @@
   z-index: 2;
 }
 
-/*
- * The stage. --hero-safe caps the lower content (lede, question box, trust notes). From 1200px
- * the ScrollPlane draws its sheet of dates at 84% of the width in the lower hero, so the cap
- * shrinks with the viewport to keep a clear lane on the right for it.
- */
 .hero {
   --hero-soft: #76829b;
-  --hero-safe: 820px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--paper) 0%, var(--paper) 58%, var(--sky-1) 100%);
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper) 62%, var(--sky-1) 100%);
   border-bottom: 1px solid var(--line);
 }
 
@@ -29,9 +23,9 @@
 .hero-glow {
   position: absolute;
   inset: 0 0 auto;
-  height: min(78%, 760px);
+  height: min(64%, 620px);
   background:
-    radial-gradient(ellipse 46% 62% at 50% 0%, var(--sky-2) 0%, rgb(217 230 255 / 0.55) 38%, rgb(238 243 255 / 0) 72%),
+    radial-gradient(ellipse 44% 60% at 50% 0%, var(--sky-2) 0%, rgb(217 230 255 / 0.5) 38%, rgb(238 243 255 / 0) 72%),
     radial-gradient(ellipse 30% 40% at 18% 8%, rgb(238 243 255 / 0.9) 0%, rgb(238 243 255 / 0) 70%),
     radial-gradient(ellipse 30% 40% at 82% 8%, rgb(238 243 255 / 0.9) 0%, rgb(238 243 255 / 0) 70%);
   pointer-events: none;
@@ -45,33 +39,78 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' fill='%23b9c5dc'/%3E%3C/svg%3E");
   background-size: 24px 24px;
   background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 64% 54% at 50% 34%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
-  mask-image: radial-gradient(ellipse 64% 54% at 50% 34%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
-  opacity: 0.75;
+  -webkit-mask-image: radial-gradient(ellipse 60% 44% at 50% 26%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
+  mask-image: radial-gradient(ellipse 60% 44% at 50% 26%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
+  opacity: 0.7;
   pointer-events: none;
+}
+
+/* Two light clouds in the margins beside the headline, drifting a few pixels: transform only,
+   paused while the hero is off screen, still under reduced motion. */
+.hero-cloud {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  pointer-events: none;
+  animation: hero-cloud 16s ease-in-out infinite alternate;
+}
+
+.hero-cloud path {
+  fill: var(--paper);
+  stroke: var(--sky-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.hero-cloud-a {
+  top: 128px;
+  left: max(24px, calc(50% - 600px));
+  width: 140px;
+}
+
+.hero-cloud-b {
+  top: 236px;
+  right: max(24px, calc(50% - 620px));
+  width: 104px;
+  opacity: 0.85;
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+
+.hero[data-paused='true'] .hero-cloud {
+  animation-play-state: paused;
+}
+
+@keyframes hero-cloud {
+  from {
+    transform: translateX(-10px);
+  }
+  to {
+    transform: translateX(14px);
+  }
 }
 
 .hero-stage {
   display: grid;
   justify-items: center;
-  align-content: center;
+  align-content: start;
+  gap: 16px;
+  max-width: calc(880px + 2 * var(--s5));
   text-align: center;
-  gap: clamp(20px, 1.6vw + 8px, 32px);
-  min-height: min(100svh, 1080px);
-  padding-block: calc(88px + clamp(28px, 4.2vw, 88px)) clamp(48px, 5vw, 104px);
+  padding-block: calc(56px + 72px) 80px;
 }
 
 /* Load sequence: each block rises a few pixels and fades in, transform and opacity only. The
    final state is "transform: none", so nothing keeps a stacking context after it lands. */
 .hero-rise {
-  animation: hero-rise 900ms var(--ease-soft) both;
+  animation: hero-rise 420ms var(--ease-soft) both;
   animation-delay: var(--d, 0ms);
 }
 
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -79,28 +118,30 @@
   }
 }
 
-/* Status pill */
+/* Status pill, with the Open source badge as its last segment. */
 
 .hero-pill {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--s2) var(--s3);
-  padding: 7px var(--s4) 7px var(--s3);
+  gap: 6px 10px;
+  min-height: 32px;
+  padding: 4px 4px 4px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.9);
-  font-size: 14px;
+  background: rgb(255 255 255 / 0.92);
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
   color: var(--ink-2);
   box-shadow:
     0 1px 0 rgb(10 22 48 / 0.03),
-    0 8px 22px -16px rgb(10 22 48 / 0.4);
+    0 8px 20px -16px rgb(10 22 48 / 0.4);
 }
 
 .hero-pill .mono {
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -113,8 +154,44 @@
 
 .hero-pill-sep {
   width: 1px;
-  height: 14px;
+  height: 12px;
   background: var(--line-strong);
+}
+
+.hero-oss {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 140ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.hero-oss .icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.hero-oss:hover {
+  background: var(--ink-2);
+  color: var(--paper);
+}
+
+.hero-oss:active {
+  transform: translateY(1px);
+}
+
+.hero-oss:focus-visible {
+  border-radius: 999px;
 }
 
 /* Headline: two tones, each word rising out of its own mask so wrapped lines still reveal cleanly. */
@@ -122,10 +199,11 @@
 .hero-title {
   display: grid;
   justify-items: center;
-  font-size: clamp(40px, 6.4vw + 12px, 116px);
+  margin-top: 4px;
+  font-size: clamp(38px, 5vw, 68px);
   font-weight: 680;
-  line-height: 0.98;
-  letter-spacing: -0.048em;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
   font-kerning: normal;
 }
 
@@ -149,8 +227,8 @@
 
 .hero-word > span {
   display: inline-block;
-  animation: word-rise 1100ms var(--ease-soft) both;
-  animation-delay: calc(80ms + var(--w, 0) * 70ms);
+  animation: word-rise 450ms var(--ease-soft) both;
+  animation-delay: calc(40ms + var(--w, 0) * 40ms);
 }
 
 @keyframes word-rise {
@@ -176,18 +254,19 @@
 }
 
 .hero-lede {
-  max-width: min(54ch, var(--hero-safe));
-  font-size: clamp(17px, 0.45vw + 14px, 22px);
-  line-height: 1.6;
+  max-width: 54ch;
+  font-size: clamp(15px, 0.25vw + 12.5px, 17px);
+  line-height: 1.55;
   color: var(--ink-2);
   text-wrap: pretty;
 }
 
 .hero-ask {
   width: 100%;
-  max-width: var(--hero-safe);
+  max-width: 640px;
+  margin-top: 8px;
   text-align: left;
-  scroll-margin-top: 110px;
+  scroll-margin-top: 80px;
 }
 
 /* Trust notes */
@@ -196,12 +275,12 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: var(--hero-safe);
+  max-width: 640px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--s2) var(--s6);
-  font-size: 14px;
+  gap: 6px 20px;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
@@ -212,10 +291,24 @@
 }
 
 .trust-row .icon {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   flex: none;
   color: var(--muted);
+}
+
+/*
+ * Once the first question is sent, the card is scanned where it stands. Everything under it steps
+ * aside so the answer starts right below the card; nothing above the card changes, so the card
+ * itself never moves.
+ */
+.hero:has(.pp-card:not([data-scan='idle'])) .trust-row,
+.hero:has(.pp-card:not([data-scan='idle'])) .hero-art-fallback {
+  display: none;
+}
+
+.hero:has(.pp-card:not([data-scan='idle'])) .hero-stage {
+  padding-bottom: 32px;
 }
 
 /*
@@ -224,19 +317,15 @@
  * 72 tick cycle to come round. Keyframe percentages below are those ticks over 72.
  */
 
-.hero-clock {
-  margin-top: calc(-1 * var(--s1));
-}
-
 .clock-strip {
   --tick: 140ms;
   --cycle: calc(var(--tick) * 72);
-  --start: 1000ms;
-  --day: 10px;
-  --day-gap: 4px;
+  --start: 600ms;
+  --day: 8px;
+  --day-gap: 3px;
   display: flex;
   align-items: center;
-  gap: var(--s3);
+  gap: 10px;
 }
 
 .clock-strip-days {
@@ -245,7 +334,8 @@
 }
 
 .clock-strip-label {
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -262,7 +352,7 @@
   position: relative;
   width: var(--day);
   height: var(--day);
-  border-radius: 2px;
+  border-radius: 1.5px;
   background: var(--paper);
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
@@ -389,7 +479,7 @@
 .hero-art-fallback {
   display: none;
   width: 100%;
-  max-width: 420px;
+  max-width: 360px;
 }
 
 @media (max-width: 1199px), (prefers-reduced-motion: reduce) {
@@ -398,31 +488,36 @@
   }
 }
 
-@media (min-width: 1200px) {
-  .hero {
-    --hero-safe: min(820px, 68vw - 240px);
+@media (min-width: 1800px) {
+  .clock-strip {
+    --day: 9px;
   }
 }
 
-@media (min-width: 1800px) {
-  .clock-strip {
-    --day: 12px;
-    --day-gap: 5px;
+@media (max-width: 1023px) {
+  .hero-cloud-b {
+    display: none;
   }
 
-  .clock-strip-label {
-    font-size: 13px;
+  .hero-cloud-a {
+    top: 92px;
+    width: 96px;
+    opacity: 0.8;
   }
 }
 
 @media (max-width: 760px) {
   .hero-stage {
-    min-height: 0;
-    padding-block: calc(72px + var(--s10)) var(--s12);
+    gap: 14px;
+    padding-block: calc(56px + 40px) 56px;
+  }
+
+  .hero-cloud {
+    display: none;
   }
 
   .clock-strip {
-    --day: 8px;
+    --day: 7px;
     --day-gap: 3px;
   }
 
@@ -431,30 +526,36 @@
   }
 
   .hero-pill .hero-pill-sep,
-  .hero-pill .mono {
+  .hero-pill .hero-pill-cfr {
     display: none;
   }
 
   .trust-row {
     flex-direction: column;
     align-items: center;
-    gap: var(--s2);
+    gap: 6px;
   }
 }
 
 @media (max-width: 400px) {
   .clock-strip {
-    --day: 7px;
+    --day: 6px;
+    --day-gap: 2.5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-rise,
   .hero-word > span,
+  .hero-cloud,
   .clock-day::before,
   .clock-day::after,
   .clock-strip-due {
     animation: none;
+  }
+
+  .hero-oss {
+    transition: none;
   }
 
   .clock-day.is-rest::before {

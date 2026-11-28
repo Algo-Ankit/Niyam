@@ -1,9 +1,19 @@
-import { motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+/**
+ * Pipeline: the six real pipeline stages for follow-up questions and the recorded answer, drawn
+ * as a compact scan strip in the passport language: a paper band with the NIYAM code and the
+ * elapsed readout, then the stage stamps landing on a dotted route as the server reports each
+ * stage finished. The first question is scanned on the hero card instead (see AskForm).
+ * Story beat: the answer flow under the hero.
+ * Props: `times` (server stage timings, ms), `running`, `startedAt` (performance.now() at start,
+ * while running), `failed`.
+ */
+import { useRef } from 'react'
 
-import { STAGE_INFO, formatMs } from '../lib/format'
-import { STAGES, type StageTimes } from '../lib/types'
-import { Icon } from './Icon'
+import type { StageTimes } from '../lib/types'
+import { Guilloche } from './passport/Guilloche'
+import { StageStamps, currentStageNote } from './passport/StageStamps'
+import { useElapsed } from './passport/useElapsed'
+import { useOffscreenPause } from './passport/useOffscreenPause'
 
 const SLOW_AFTER_MS = 15_000 // D74
 const DEADLINE_S = 50 // the server's ask deadline, ASK_DEADLINE_SECONDS (D71)
@@ -15,22 +25,22 @@ interface Props {
   failed: boolean
 }
 
-/**
- * The six real pipeline stages, lighting up as the server reports each one finished.
- * AI stages are drawn outlined and code stages filled, the same visual rule as the How it works
- * beat, so the live tracker and the story teach one idea.
- */
 export function Pipeline({ times, running, startedAt, failed }: Props) {
+  const ref = useRef<HTMLElement>(null)
+  useOffscreenPause(ref)
   const elapsed = useElapsed(running ? startedAt : null)
-  const doneCount = STAGES.filter((s) => times[s] !== undefined).length
-  const current = running ? STAGES[doneCount] : undefined
   const slow = running && elapsed >= SLOW_AFTER_MS
+  const note = currentStageNote(times, running)
 
   return (
-    <section className="pipeline card" aria-labelledby="pipeline-title">
+    <section ref={ref} className="pipeline" aria-labelledby="pipeline-title">
+      <Guilloche />
       <div className="pipeline-head">
+        <span className="pipeline-code" aria-hidden="true">
+          NIYAM
+        </span>
         <h2 id="pipeline-title">How this answer is being made</h2>
-        <span className={`elapsed mono${running ? ' live' : ''}${failed ? ' failed' : ''}`} aria-live="off">
+        <span className={`elapsed${running ? ' live' : ''}${failed ? ' failed' : ''}`} aria-live="off">
           {running ? (
             <>
               <span className="loader" aria-hidden="true">
@@ -47,53 +57,14 @@ export function Pipeline({ times, running, startedAt, failed }: Props) {
           )}
         </span>
       </div>
-      {slow && (
+      <StageStamps times={times} running={running} failed={failed} />
+      {slow ? (
         <p className="slow-note" role="status">
           The model is slow right now. Still working; it stops at {DEADLINE_S} s.
         </p>
+      ) : (
+        note && <p className="pipeline-note">{note}</p>
       )}
-      <div className="track" aria-hidden="true">
-        <motion.div
-          className={`track-fill${failed ? ' failed' : ''}`}
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: doneCount / STAGES.length }}
-          transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
-        />
-      </div>
-      <ol className="stages">
-        {STAGES.map((stage, i) => {
-          const info = STAGE_INFO[stage]
-          const ms = times[stage]
-          const state = ms !== undefined ? 'done' : stage === current ? 'active' : 'idle'
-          return (
-            <li key={stage} className={`stage ${state} who-${info.who.toLowerCase()}`}>
-              <div className="node" aria-hidden="true">
-                {state === 'done' ? <Icon name="check" /> : <span className="mono">{i + 1}</span>}
-              </div>
-              <div className="stage-text">
-                <div className="stage-label">
-                  {info.label} <span className="who label">{info.who}</span>
-                </div>
-                <div className="stage-note">{info.note}</div>
-                <div className="stage-ms mono">{ms !== undefined ? formatMs(ms) : ' '}</div>
-              </div>
-            </li>
-          )
-        })}
-      </ol>
-      <p className="sr-only" aria-live="polite">
-        {current ? `${STAGE_INFO[current].label} in progress` : ''}
-      </p>
     </section>
   )
-}
-
-function useElapsed(startedAt: number | null): number {
-  const [now, setNow] = useState(() => performance.now())
-  useEffect(() => {
-    if (startedAt === null) return
-    const timer = setInterval(() => setNow(performance.now()), 100)
-    return () => clearInterval(timer)
-  }, [startedAt])
-  return startedAt === null ? 0 : Math.max(0, now - startedAt)
 }
