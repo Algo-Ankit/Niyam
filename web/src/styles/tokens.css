@@ -1,7 +1,8 @@
 /*
  * Design tokens for the Niyam frontend (see docs/DESIGN_SYSTEM.md).
  * One light theme by design. Cobalt is reserved for primary actions and the single "deadline"
- * square, so it always reads as "this matters"; everything else is navy on cool white.
+ * element, so it always reads as "this matters"; everything else is navy on cool white.
+ * Sizes follow a dense SaaS scale meant to look right at 100 percent browser zoom.
  */
 :root {
   color-scheme: light;
@@ -29,9 +30,30 @@
   --sky: linear-gradient(180deg, var(--paper) 0%, var(--sky-1) 46%, var(--sky-2) 100%);
   --sky-up: linear-gradient(0deg, var(--paper) 0%, var(--sky-1) 46%, var(--sky-2) 100%);
 
+  /*
+   * Guilloche for the student work record card (hero card, scan, plane sheet, PDF): thin
+   * overlapping sine waves in sky-2 and line, drawn as crisp 1px strokes, never blurred. It tiles
+   * every 240 by 96 px. Use it as a background-image over --paper.
+   */
+  --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='96' viewBox='0 0 240 96'%3E%3Cg fill='none' stroke-width='1'%3E%3Cpath d='M0 24C30 10 90 10 120 24S210 38 240 24' stroke='%23d9e6ff'/%3E%3Cpath d='M0 24C30 38 90 38 120 24S210 10 240 24' stroke='%23e3e8f2'/%3E%3Cpath d='M0 72C30 58 90 58 120 72S210 86 240 72' stroke='%23d9e6ff'/%3E%3Cpath d='M0 72C30 86 90 86 120 72S210 58 240 72' stroke='%23e3e8f2'/%3E%3Cpath d='M0 48C40 30 80 66 120 48S200 30 240 48' stroke='%23d9e6ff' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+
   --font-display: 'Funnel Display Variable', 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-body: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Fragment Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Type scale. Body is 15px; mono labels are 11px uppercase at 0.08em. */
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-card: 16px;
+  --leading: 1.55;
+  --leading-tight: 1.3;
+  --tracking-label: 0.08em;
+  --display-hero: clamp(38px, 5vw, 68px);
+  --display-section: clamp(28px, 3.2vw, 42px);
+  --display-answer: clamp(22px, 2.4vw, 28px);
 
   /* 4px base; every spacing value is a multiple of it. */
   --s1: 4px;
@@ -43,21 +65,72 @@
   --s8: 32px;
   --s10: 40px;
   --s12: 48px;
+  --s14: 56px;
   --s16: 64px;
+  --s20: 80px;
   --s24: 96px;
 
-  /* Soft, generous corners; nested shapes step down so inner corners stay concentric. */
+  /* Layout. Section padding drops from 80 to 56 on phones (see the media query below). */
+  --page: 1120px;
+  --stage: 880px;
+  --ask-max: 640px;
+  --gutter: max(var(--s4), env(safe-area-inset-left, 0px));
+  --section-y: var(--s20);
+  --card-pad: var(--s6);
+  --nav-h: 56px;
+
+  /* Control heights: buttons 40 (small 34), chips 30, text inputs 40. */
+  --btn-h: 40px;
+  --btn-h-sm: 34px;
+  --chip-h: 30px;
+  --input-h: 40px;
+
+  /*
+   * Corners. Pills for buttons and chips; cards 16 (answer cards may use 20); big panels 24 to 28.
+   * Nested shapes step down so inner corners stay concentric.
+   */
   --radius-sm: 8px;
   --radius: 12px;
+  --radius-md: 16px;
   --radius-lg: 20px;
+  --radius-panel: 24px;
   --radius-xl: 28px;
+  --radius-pill: 999px;
 
-  --lift: 0 1px 0 rgb(10 22 48 / 0.04), 0 12px 32px -18px rgb(10 22 48 / 0.22);
-  --lift-strong: 0 1px 0 rgb(10 22 48 / 0.05), 0 22px 48px -24px rgb(10 22 48 / 0.32);
+  --lift: 0 1px 0 rgb(10 22 48 / 0.04), 0 10px 28px -18px rgb(10 22 48 / 0.22);
+  --lift-strong: 0 1px 0 rgb(10 22 48 / 0.05), 0 20px 44px -24px rgb(10 22 48 / 0.32);
   --focus: 0 0 0 3px var(--paper), 0 0 0 5px var(--blue);
 
+  /*
+   * Motion. Micro interactions use --dur-fast (hover, focus, press), reveals --dur-base to
+   * --dur-slow, staggers --stagger. Animate transform and opacity only.
+   */
+  --dur-instant: 120ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --stagger: 40ms;
+  --press-scale: 0.97;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
-  --page: 1120px;
-  --gutter: max(var(--s4), env(safe-area-inset-left, 0px));
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --section-y: var(--s14);
+    --card-pad: var(--s5);
+  }
+}
+
+/* Under reduced motion every duration collapses, so components rest in their final state. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms;
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --stagger: 0ms;
+    --press-scale: 1;
+  }
 }
