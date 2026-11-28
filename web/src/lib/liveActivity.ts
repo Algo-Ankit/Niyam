@@ -23,14 +23,14 @@ export interface LiveActivity {
   events: ActivityEvent[]
 }
 
-// MOCK: replaced by API when LIVE_ACTIVITY_SOURCE is "api". Values are fixed samples, not usage.
+// MOCK: sample values, shown only when LIVE_ACTIVITY_SOURCE is "mock"; the backend has no usage endpoint (D80).
 const MOCK_COUNTERS: ActivityCounter[] = [
   { label: 'Questions answered today', value: 128 },
   { label: 'Deadlines computed today', value: 412 },
   { label: 'Paragraphs cited today', value: 377 },
 ]
 
-// MOCK: replaced by API when LIVE_ACTIVITY_SOURCE is "api". Anonymous, invented sample events.
+// MOCK: invented, anonymous sample events, shown only when LIVE_ACTIVITY_SOURCE is "mock" (D80).
 const MOCK_EVENTS = [
   'Someone checked an OPT filing window',
   'Someone counted unemployment days on STEM OPT',

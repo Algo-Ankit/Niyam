@@ -1,7 +1,8 @@
 /**
  * LiveProof: story beat 5. Evidence instead of claims. Shows measured results, each with its
  * RESULTS.md entry (R14, R12) and the caveat the repo states for them, plus the regulation
- * snapshot date that GET /api/health returns (`snapshot`, null until it answers).
+ * snapshot date that GET /api/health returns (`snapshot`, null until it answers). The imperfect
+ * in-scope correctness figure is shown on purpose: selective numbers would undercut the beat.
  * The activity strip follows LIVE_ACTIVITY_SOURCE (src/config.ts) and is off by default.
  */
 import { useInView, useReducedMotion } from 'motion/react'
@@ -16,7 +17,7 @@ import { Chapter } from './Chapter'
 // Values copied from RESULTS.md, never computed here; the R number is shown beside each one.
 const MEASURED = [
   { value: 40, of: 40, what: 'test scenarios kept to the right scope, in or out of what Niyam covers', ref: 'R14' },
-  { value: 4, of: 4, what: 'questions with no answer in the regulation correctly declined', ref: 'R14' },
+  { value: 27, of: 30, what: 'in-scope answers judged correct by a second model, not yet calibrated against people', ref: 'R14' },
   { value: 35, of: 35, what: 'held out questions where the right paragraph ranked first', ref: 'R12' },
 ]
 
@@ -72,8 +73,8 @@ export function LiveProof({ snapshot }: { snapshot: string | null }) {
             Measured, not promised.
           </h2>
           <p className="beat-lede">
-            Niyam is tested stage by stage, and every number here links back to the run that
-            produced it.
+            Niyam is tested stage by stage. These are the results as recorded, misses included, each
+            with its entry in the repository's results log.
           </p>
         </div>
 

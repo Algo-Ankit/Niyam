@@ -1,7 +1,8 @@
 /**
  * Content shared by the landing story beats. Everything here is either the recorded live answer
  * (the same fixture "Watch a recorded answer" replays) or a rule taken from src/niyam/rules/opt.py,
- * so the story never shows a number the product does not compute.
+ * so the story never shows a number the product does not compute. The one exception is the
+ * guess in Tension, labelled as a guess and shown struck out.
  */
 import recorded from '../fixtures/opt-filing-window.json'
 import type { Reply } from './types'
@@ -22,5 +23,5 @@ export const CLOCKS = [
   { value: '24 months', what: 'of STEM OPT' },
   { value: '6 months', what: 'between STEM validation reports' },
   { value: '10 days', what: 'to report a new STEM employer' },
-  { value: '12 months', what: 'until the STEM self evaluation' },
+  { value: '12 months', what: 'until the STEM self evaluation, plus 10 days to submit' },
 ] as const

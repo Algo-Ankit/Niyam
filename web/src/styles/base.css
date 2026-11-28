@@ -229,6 +229,11 @@ button:disabled {
   color: var(--muted);
 }
 
+/* Declared after the variants so their shadows cannot replace the keyboard focus ring. */
+.btn:focus-visible {
+  box-shadow: var(--focus);
+}
+
 .btn-small {
   min-height: 38px;
   padding: 0 var(--s4);

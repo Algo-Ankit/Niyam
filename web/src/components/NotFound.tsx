@@ -2,6 +2,7 @@
  * NotFound: shown for any path other than "/". The app has a single route, so this is decided in
  * main.tsx from location.pathname rather than with a router. Reuses the landing plane so even a
  * wrong link feels like the same product.
+ * Story beat: none (error state). No props and no API calls.
  */
 import { useEffect } from 'react'
 

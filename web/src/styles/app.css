@@ -388,7 +388,9 @@
   color: var(--muted);
 }
 
+/* Reserves the line before a timing arrives, so rows do not grow as stages finish. */
 .stage-ms {
+  min-height: 1.5em;
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -426,7 +428,7 @@
 
 .sample-banner {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--s2);
   font-size: 14px;
   color: var(--blue-deep);
@@ -438,6 +440,8 @@
 .sample-banner .icon {
   width: 12px;
   height: 12px;
+  flex: none;
+  margin-top: 5px;
 }
 
 .answer {

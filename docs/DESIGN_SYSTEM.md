@@ -28,8 +28,8 @@ in `landing.css`.
 | `--blue`, `--blue-deep`, `--blue-soft` | `#1f45e5`, `#1734b8`, `#e8eeff` | Actions, hover, citation chips |
 | `--code`, `--alert`, `--warn` (+ `-soft`) | `#0e7a5a`, `#c23a2e`, `#9a5b00` | Status only |
 
-Contrast on white: ink 17.9:1, ink-2 12.0:1, muted 5.6:1, white on blue 6.9:1. Muted on the
-deepest sky stop is 4.5:1, so text on the gradient uses `--ink-2`.
+Every text pair is chosen to meet WCAG AA (4.5:1 for body text). `--muted` is only used on white
+or `--paper-2`; text that sits on the gradient uses `--ink-2`.
 
 ## Type
 

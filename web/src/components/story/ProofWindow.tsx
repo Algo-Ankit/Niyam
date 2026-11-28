@@ -2,7 +2,8 @@
  * ProofWindow: story beat 6. The real answer screen, not a mockup: the recorded reply rendered
  * by the same Results component live answers use, inside a window frame. The question types
  * itself in when the window scrolls into view, then the answer appears.
- * Props: `onSample` replays the recorded answer through the live pipeline tracker above;
+ * Props: `onSample` replays the recorded answer through the live pipeline tracker above (null
+ * once a conversation exists, matching the hero), `busy` disables it while an answer runs;
  * `onAsk` focuses the question box. Data: RECORDED and DEMO_AS_OF.
  */
 import { useInView, useReducedMotion } from 'motion/react'
@@ -16,7 +17,15 @@ import { Chapter } from './Chapter'
 
 const CHAR_MS = 22
 
-export function ProofWindow({ onSample, onAsk }: { onSample: () => void; onAsk: () => void }) {
+export function ProofWindow({
+  onSample,
+  onAsk,
+  busy,
+}: {
+  onSample: (() => void) | null
+  onAsk: () => void
+  busy: boolean
+}) {
   const reduce = useReducedMotion()
   const frameRef = useRef<HTMLDivElement>(null)
   const inView = useInView(frameRef, { once: true, amount: 0.3 })
@@ -36,8 +45,8 @@ export function ProofWindow({ onSample, onAsk }: { onSample: () => void; onAsk: 
   return (
     <section id="proof" className="beat beat-window" aria-labelledby="proof-title">
       <div className="wrap">
-        <div className="beat-head beat-head-row">
-          <div>
+        <div className="beat-head-row">
+          <div className="beat-head">
             <Chapter n={6}>The real thing</Chapter>
             <h2 id="proof-title" className="display beat-title">
               This is the answer screen.
@@ -51,10 +60,12 @@ export function ProofWindow({ onSample, onAsk }: { onSample: () => void; onAsk: 
             <button type="button" className="btn btn-primary" onClick={onAsk}>
               Check my deadlines
             </button>
-            <button type="button" className="btn btn-secondary" onClick={onSample}>
-              <Icon name="play" />
-              Replay with live stages
-            </button>
+            {onSample && (
+              <button type="button" className="btn btn-secondary" disabled={busy} onClick={onSample}>
+                <Icon name="play" />
+                Replay with live stages
+              </button>
+            )}
           </div>
         </div>
 

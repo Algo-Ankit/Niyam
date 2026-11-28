@@ -1,13 +1,21 @@
 /**
  * Close: story beat 8. One CTA with a fresh reason to act, and the paper plane landing on the
  * deadline square of the mark. Props: `onAsk` focuses the live question box, `onSample` plays
- * the recorded answer.
+ * the recorded answer (null once a conversation exists), `busy` disables it while one runs.
  */
 import { Icon } from '../Icon'
 import { Chapter } from './Chapter'
 import { PlaneScene } from './PlaneScene'
 
-export function Close({ onAsk, onSample }: { onAsk: () => void; onSample: () => void }) {
+export function Close({
+  onAsk,
+  onSample,
+  busy,
+}: {
+  onAsk: () => void
+  onSample: (() => void) | null
+  busy: boolean
+}) {
   return (
     <section className="beat beat-close" aria-labelledby="close-title">
       <div className="wrap close-grid">
@@ -24,10 +32,12 @@ export function Close({ onAsk, onSample }: { onAsk: () => void; onSample: () => 
             <button type="button" className="btn btn-primary" onClick={onAsk}>
               Check my deadlines
             </button>
-            <button type="button" className="btn btn-secondary" onClick={onSample}>
-              <Icon name="play" />
-              Watch a recorded answer
-            </button>
+            {onSample && (
+              <button type="button" className="btn btn-secondary" disabled={busy} onClick={onSample}>
+                <Icon name="play" />
+                Watch a recorded answer
+              </button>
+            )}
           </div>
         </div>
         <div className="close-art">

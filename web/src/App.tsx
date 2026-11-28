@@ -149,6 +149,9 @@ export function App() {
     ['busy', 'internal', 'network'].includes(phase.error.kind) &&
     lastMessage.current !== null
 
+  // Story replay buttons follow the hero's rule: no recorded replay once a real conversation exists.
+  const storySample = hasConversation ? null : () => void run(DEMO_MESSAGE, true)
+
   // Every "Check my deadlines" CTA lands in the live question box: the hero box before the first
   // answer, the follow-up box once a conversation exists.
   function focusAsk() {
@@ -290,9 +293,9 @@ export function App() {
         <Turn />
         <HowItWorks />
         <LiveProof snapshot={snapshot} />
-        <ProofWindow onAsk={focusAsk} onSample={() => void run(DEMO_MESSAGE, true)} />
+        <ProofWindow onAsk={focusAsk} onSample={storySample} busy={running} />
         <Objections />
-        <Close onAsk={focusAsk} onSample={() => void run(DEMO_MESSAGE, true)} />
+        <Close onAsk={focusAsk} onSample={storySample} busy={running} />
       </main>
       <Footer snapshot={snapshot} />
     </MotionConfig>

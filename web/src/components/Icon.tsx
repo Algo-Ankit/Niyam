@@ -2,6 +2,7 @@
  * Icon: the small set of custom SVG icons used across the site, drawn on the same 16 unit grid as
  * the logo so they share its weight. Replaces the Unicode glyphs the old UI used as icons.
  * Props: `name` picks the glyph; icons are decorative (aria-hidden) unless `title` is given.
+ * Story beat: none, shared by every screen. No data contract.
  */
 
 const PATHS = {

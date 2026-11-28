@@ -1,6 +1,7 @@
 /**
  * Chapter: the numbered label that opens each story beat. The numbers are real: the beats are a
  * fixed sequence of eight, and the counter tells a reader where they are and how much is left.
+ * Story beat: shared by beats 2 to 8. Props: `n` (1 to 8) and the chapter name; no data.
  */
 export const CHAPTER_COUNT = 8
 

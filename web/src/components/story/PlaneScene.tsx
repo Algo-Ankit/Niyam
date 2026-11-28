@@ -158,7 +158,9 @@ export function PlaneScene({ variant }: { variant: 'fold' | 'land' }) {
     setFrame(startFrame(variant))
     const t0 = performance.now()
     const tick = (now: number) => {
-      const next = variant === 'fold' ? foldFrame(now - t0) : landFrame(now - t0)
+      // The frame timestamp can be slightly earlier than t0, so clamp to keep the fold index valid.
+      const elapsed = Math.max(0, now - t0)
+      const next = variant === 'fold' ? foldFrame(elapsed) : landFrame(elapsed)
       if (next === null) {
         rafRef.current = null
         // The fold flight leaves the frame; park it back on the path so the scene never ends empty.
