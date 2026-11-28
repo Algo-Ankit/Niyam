@@ -19,7 +19,7 @@
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { useRef, useState, type CSSProperties } from 'react'
 
-import { STAGE_INFO } from '../lib/format'
+import { OWNER_LABEL, STAGE_INFO } from '../lib/format'
 import { STAGES } from '../lib/types'
 import { Icon } from './Icon'
 import { Clouds } from './story/beats/Clouds'
@@ -65,14 +65,14 @@ export function HowItWorks() {
                 n={4}
                 chapter="How it works"
                 id="how-title"
-                title="Two jobs for AI. Everything else is code."
-                lede="A language model reads your words and writes the explanation. Plain code computes every date and checks the answer before you see it."
+                title="Two jobs for Niyam Intelligence. Everything else is code."
+                lede="Niyam Intelligence reads your words and writes the explanation. Plain code computes every date and checks the answer before you see it."
                 align="start"
               />
               <div className="how-meta">
                 <p className="how-legend">
                   <span className="how-legend-item">
-                    <span className="gate-key ai" aria-hidden="true" /> AI
+                    <span className="gate-key ai" aria-hidden="true" /> Niyam Intelligence
                   </span>
                   <span className="how-legend-item">
                     <span className="gate-key code" aria-hidden="true" /> Code
@@ -119,7 +119,7 @@ export function HowItWorks() {
                             <span className="sr-only">,</span>
                           </span>{' '}
                           <span className="how-stage-who">
-                            {info.who}
+                            {OWNER_LABEL[info.who]}
                             <span className="sr-only"> stage</span>
                           </span>
                         </span>

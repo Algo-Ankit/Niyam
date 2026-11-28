@@ -1,5 +1,15 @@
 import type { Stage, Status } from './types'
 
+/**
+ * What each stage owner is called on screen. The product name for the model-backed stages is
+ * "Niyam Intelligence"; the internal key stays 'AI' so class names like who-ai keep working.
+ */
+export const OWNER_LABEL: Record<'AI' | 'Code' | 'Search', string> = {
+  AI: 'Niyam Intelligence',
+  Code: 'Code',
+  Search: 'Search',
+}
+
 export const STAGE_INFO: Record<Stage, { label: string; who: 'AI' | 'Code' | 'Search'; note: string }> = {
   extract: { label: 'Read', who: 'AI', note: 'Pulls your dates and facts out of your words' },
   rules: { label: 'Compute', who: 'Code', note: 'Plain code works out every date and day count' },

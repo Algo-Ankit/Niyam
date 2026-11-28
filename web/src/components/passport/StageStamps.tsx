@@ -10,7 +10,7 @@
  */
 import type { CSSProperties } from 'react'
 
-import { STAGE_INFO, formatMs } from '../../lib/format'
+import { OWNER_LABEL, STAGE_INFO, formatMs } from '../../lib/format'
 import { STAGES, type StageTimes } from '../../lib/types'
 import { Icon } from '../Icon'
 
@@ -58,12 +58,12 @@ export function StageStamps({ times, running, failed }: Props) {
               <span className="pp-stage-label">
                 {info.label}
                 <span className="sr-only">
-                  {`, ${info.who}, `}
+                  {`, ${OWNER_LABEL[info.who]}, `}
                   {state === 'done' ? 'done' : state === 'active' ? 'in progress' : state === 'stopped' ? 'stopped' : 'waiting'}
                 </span>
               </span>
               <span className="pp-stage-ms mono" aria-hidden="true">
-                {ms !== undefined ? formatMs(ms) : info.who}
+                {ms !== undefined ? formatMs(ms) : OWNER_LABEL[info.who]}
               </span>
             </li>
           )

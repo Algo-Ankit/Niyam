@@ -19,12 +19,12 @@ const FAQ = [
     a: 'No. Niyam explains 8 CFR 214.2(f) and computes dates from what you type. Confirm every deadline with your DSO, and bring the cited paragraph with you.',
   },
   {
-    q: 'Can the AI make up a date?',
-    a: 'The language model never computes a date. It only reads your message and writes the explanation. Plain code computes every date, and if the written answer mentions a date the code did not compute, or a paragraph it was not given, the explanation is hidden and you see only the computed dates.',
+    q: 'Can Niyam Intelligence make up a date?',
+    a: 'Niyam Intelligence never computes a date. It only reads your message and writes the explanation. Plain code computes every date, and if the written answer mentions a date the code did not compute, or a paragraph it was not given, the explanation is hidden and you see only the computed dates.',
   },
   {
     q: 'What happens to what I type?',
-    a: "Your message is sent to Google's Gemini model to read your dates and write the explanation. Quality tracing records the restated question and the structured result, not your original words. There are no accounts, and follow-up questions live only in this tab. Leave out your SEVIS ID, passport and A-number.",
+    a: "Your message is read by Niyam Intelligence, which runs on Google's Gemini model, to pick out your dates and write the explanation. Quality tracing records the restated question and the structured result, not your original words. There are no accounts, and follow-up questions live only in this tab. Leave out your SEVIS ID, passport and A-number.",
   },
   {
     q: 'What does it cover?',
