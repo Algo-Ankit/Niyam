@@ -1,0 +1,86 @@
+/*
+ * AddToCalendar styles (features/calendar). Sits in the answer actions row beside "Download PDF"
+ * and reuses .btn .btn-secondary .btn-small from base.css. The only motion is the quick swap from
+ * "Add to calendar" to "Saved" (opacity and transform), which rests in place under reduced motion
+ * because the --dur-* tokens collapse to 0.
+ */
+
+.cal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+/* Both labels share one grid cell, so the button keeps the width of the longer one. */
+.cal-label {
+  display: inline-grid;
+}
+
+.cal-label > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.cal-label-done {
+  justify-self: start;
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.cal-icon {
+  display: inline-grid;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.cal-icon > .icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.cal-icon-done {
+  color: var(--code);
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.cal-btn[data-saved] .cal-label-idle {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.cal-btn[data-saved] .cal-label-done {
+  opacity: 1;
+  transform: none;
+}
+
+.cal-btn[data-saved] .cal-icon-idle {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.cal-btn[data-saved] .cal-icon-done {
+  opacity: 1;
+  transform: none;
+}
+
+.cal-reason {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* On phones the reason sits under the disabled button instead of beside it. */
+@media (max-width: 480px) {
+  .cal:has(.cal-reason) {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s1);
+  }
+}

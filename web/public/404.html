@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found | Niyam</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Static fallback for hosts that serve 404.html directly; the app renders the same message in-app. -->
+    <style>
+      :root { color-scheme: light; }
+      body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center;
+        background: linear-gradient(180deg, #ffffff 0%, #eef3ff 46%, #d9e6ff 100%);
+        color: #0a1630; font: 17px/1.6 'Helvetica Neue', Arial, sans-serif;
+        padding: 24px max(20px, env(safe-area-inset-left, 0px));
+      }
+      main { max-width: 560px; display: grid; gap: 20px; justify-items: start; }
+      img { display: block; }
+      .label { font: 12px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #5b6785; }
+      h1 { margin: 0; font: 700 clamp(36px, 7vw, 56px)/1.04 'Helvetica Neue', Arial, sans-serif; letter-spacing: -0.03em; }
+      p { margin: 0; color: #2a3654; }
+      a.btn {
+        display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px;
+        background: #1f45e5; color: #fff; font-weight: 600; text-decoration: none;
+      }
+      a.btn:hover { background: #1734b8; }
+      a.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1f45e5; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/"><img src="/brand/logo.svg" alt="Niyam" width="162" height="40" /></a>
+      <p class="label">Error 404</p>
+      <h1>This page flew off.</h1>
+      <p>The link may be old or mistyped. Your deadlines are still one question away.</p>
+      <a class="btn" href="/#ask">Check my deadlines</a>
+    </main>
+  </body>
+</html>

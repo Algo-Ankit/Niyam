@@ -1,0 +1,596 @@
+/* Top navigation: the floating pill bar ("the dock"). Owner: nav. */
+
+/*
+ * A 56px rounded pill that floats a few pixels below the top of the window, inset from the page
+ * edges, at most 1100px wide. It overlays the top of the hero (it takes no layout height). Corners
+ * are concentric: the pill is 56 tall and every control inside it is 40, so the 8px inset is the
+ * same on all sides. Every state change (scrolled shadow, menu open, current link) animates only
+ * opacity or transform, in 120 to 240ms.
+ */
+
+/* Marks the top of the document; once it scrolls out of view the bar takes its scrolled look. */
+.site-nav-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.site-nav {
+  --nav-top: 12px;
+  --nav-max: 1100px;
+  --nav-inset: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: calc(var(--nav-top) + var(--nav-h));
+  margin-bottom: calc(-1 * (var(--nav-top) + var(--nav-h)));
+  padding: var(--nav-top) max(var(--s3), env(safe-area-inset-right, 0px)) 0 max(var(--s3), env(safe-area-inset-left, 0px));
+  /* The strip around the pill lets clicks through to the page; the pill itself takes them. */
+  pointer-events: none;
+}
+
+.site-nav-shell {
+  position: relative;
+  max-width: var(--nav-max);
+  margin: 0 auto;
+  pointer-events: auto;
+}
+
+.site-nav-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s4);
+  height: var(--nav-h);
+  padding: 0 var(--nav-inset);
+  background: rgb(255 255 255 / 0.96);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    0 1px 0 rgb(10 22 48 / 0.03),
+    0 10px 28px -20px rgb(10 22 48 / 0.3);
+}
+
+/* The deeper scrolled shadow is drawn once and fades in, so no shadow is repainted per frame. */
+.site-nav-bar::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 18px 40px -22px rgb(10 22 48 / 0.42);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+
+.site-nav.is-scrolled .site-nav-bar::before,
+.site-nav.is-open .site-nav-bar::before {
+  opacity: 1;
+}
+
+/* Brand lockup: the day grid in a round sky tile, concentric with the pill's end cap, then the wordmark. */
+
+.site-nav-brand {
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  padding-right: 6px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+}
+
+.brand-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: radial-gradient(circle at 32% 24%, var(--paper) 0%, var(--sky-1) 70%, var(--sky-2) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 -6px 10px -8px rgb(31 69 229 / 0.35);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* 24px keeps the 16 unit grid on whole pixels, so the squares stay sharp on 1x screens. */
+.brand-tile svg {
+  display: block;
+}
+
+/* The wordmark is outlined type (Wordmark in Icon.tsx), so it never waits on the web font. */
+.brand-word {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand-word svg {
+  display: block;
+}
+
+/* The logo's days turn cobalt as chapters pass; the change is eased so it reads as progress. */
+.mark-day {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 240ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.site-nav-brand:hover .brand-tile {
+  transform: scale(1.04);
+}
+
+.site-nav-brand:hover .mark-deadline {
+  transform: scale(1.12);
+}
+
+.site-nav-brand:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+/* Centered links with a quick sliding indicator under the section in view. */
+
+.site-nav-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 2px;
+}
+
+.site-nav-links a {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.site-nav-links a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--paper-2);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.site-nav-links a:hover,
+.site-nav-links a.is-current {
+  color: var(--ink);
+}
+
+.site-nav-links a:hover::before {
+  opacity: 1;
+}
+
+.site-nav-links a:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.site-nav-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sky-1);
+  box-shadow: inset 0 0 0 1px var(--sky-2);
+}
+
+.site-nav-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* GitHub: a quiet outlined pill with the GitHub mark; icon only where space is short. */
+.nav-gh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.nav-gh:hover {
+  border-color: var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.nav-gh:active {
+  transform: scale(var(--press-scale));
+}
+
+.nav-gh .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.nav-gh:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.nav-cta {
+  min-height: 40px;
+  padding: 0 16px 0 18px;
+  font-size: 14px;
+  gap: 6px;
+}
+
+.nav-cta .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.nav-cta:hover .icon {
+  transform: translateX(2px);
+}
+
+/* Menu button: two bars that turn into a cross, transform only. */
+
+.nav-menu-button {
+  display: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.nav-menu-button:hover {
+  background: var(--paper-2);
+}
+
+.nav-menu-button:active {
+  transform: scale(var(--press-scale));
+}
+
+.nav-menu-button:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.nav-menu-icon {
+  position: relative;
+  width: 14px;
+  height: 10px;
+}
+
+.nav-menu-icon i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--ink);
+  transition: transform 200ms var(--ease-out);
+}
+
+.nav-menu-icon i:first-child {
+  transform: translateY(-3px);
+}
+
+.nav-menu-icon i:last-child {
+  transform: translateY(3px);
+}
+
+.site-nav.is-open .nav-menu-icon i:first-child {
+  transform: rotate(45deg);
+}
+
+.site-nav.is-open .nav-menu-icon i:last-child {
+  transform: rotate(-45deg);
+}
+
+/* Drop down menu: a card that drops from the pill; closed, it is invisible and inert. */
+
+.site-nav-scrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(10 22 48 / 0.18);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+  pointer-events: none;
+}
+
+.site-nav-menu {
+  position: absolute;
+  top: calc(100% + var(--s2));
+  left: 0;
+  right: 0;
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    0 1px 0 rgb(10 22 48 / 0.04),
+    0 24px 48px -28px rgb(10 22 48 / 0.5);
+  transform-origin: top center;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  visibility: hidden;
+  transition:
+    opacity 140ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    visibility 0s linear 160ms;
+}
+
+.site-nav.is-open .site-nav-menu {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 240ms var(--ease-soft),
+    visibility 0s;
+}
+
+.site-nav-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.site-nav-menu li {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.site-nav.is-open .site-nav-menu li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease-out) calc(40ms + var(--n, 0) * var(--stagger)),
+    transform 260ms var(--ease-soft) calc(40ms + var(--n, 0) * var(--stagger));
+}
+
+.site-nav-menu .site-nav-menu-rule {
+  height: 1px;
+  margin: 4px var(--s4);
+  background: var(--line);
+}
+
+.site-nav-menu a,
+.site-nav-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--s3) 0 var(--s4);
+  border: 0;
+  border-radius: calc(var(--radius-panel) - 6px);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.site-nav-menu a:hover,
+.site-nav-menu button:hover:not(:disabled),
+.site-nav-menu a.is-current {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.site-nav-menu a.is-current {
+  background: var(--sky-1);
+}
+
+.site-nav-menu button:disabled {
+  opacity: 0.5;
+}
+
+.site-nav-menu-go {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.site-nav-menu-go .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.site-nav-menu a:hover .site-nav-menu-go {
+  transform: translateX(2px);
+}
+
+.site-nav-menu a.is-current .site-nav-menu-go {
+  color: var(--blue);
+}
+
+.site-nav-menu-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.site-nav-menu-icon.is-plain {
+  background: transparent;
+  color: var(--ink);
+}
+
+.site-nav-menu-icon .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.site-nav-menu-icon.is-plain .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Breakpoints. */
+
+/* Between the menu breakpoint and roomy desktops, GitHub drops its label to keep the links centered. */
+@media (max-width: 1199px) {
+  .nav-gh {
+    padding: 0;
+  }
+
+  .nav-gh-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1023px) {
+  .site-nav-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s2);
+  }
+
+  .site-nav-links {
+    display: none;
+  }
+
+  .nav-menu-button {
+    display: grid;
+  }
+
+  .site-nav-scrim {
+    display: block;
+  }
+
+  .site-nav.is-open .site-nav-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .site-nav-end {
+    gap: 6px;
+  }
+}
+
+/* Phones: logo, CTA and menu; GitHub lives in the menu. */
+@media (max-width: 640px) {
+  .site-nav {
+    --nav-top: 10px;
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+
+  .site-nav-bar {
+    padding: 0 7px;
+  }
+
+  .nav-gh {
+    display: none;
+  }
+
+  .nav-cta {
+    padding: 0 14px;
+  }
+
+  .nav-cta .icon {
+    display: none;
+  }
+}
+
+/* On small phones the tile alone carries the brand, so the CTA keeps its full label. */
+@media (max-width: 374px) {
+  .brand-word {
+    display: none;
+  }
+}
+
+/* Large screens: a little more air at the top, same compact bar. */
+@media (min-width: 1440px) {
+  .site-nav {
+    --nav-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-bar::before,
+  .site-nav-menu,
+  .site-nav.is-open .site-nav-menu,
+  .site-nav-menu li,
+  .site-nav.is-open .site-nav-menu li,
+  .site-nav-scrim,
+  .nav-menu-icon i,
+  .brand-tile,
+  .site-nav-menu-go,
+  .mark-day {
+    transition: none;
+  }
+
+  .site-nav-menu,
+  .site-nav-menu li {
+    transform: none;
+  }
+
+  .site-nav-brand:hover .brand-tile,
+  .site-nav-brand:hover .mark-deadline,
+  .site-nav-menu a:hover .site-nav-menu-go {
+    transform: none;
+  }
+}

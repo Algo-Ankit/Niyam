@@ -1,0 +1,327 @@
+/*
+ * The six stage pipeline as passport stamps on a dotted route (StageStamps), used on the hero
+ * card while the first question is scanned, and the scan strip (Pipeline) that shows them for
+ * follow-ups and the recorded answer. The strip matches the hero work record card: a navy band
+ * over a sky photo, then guilloche paper. A stamp lands with a 160 ms press only when the server
+ * reports its stage finished. AI stages outlined, code stages filled, search dashed.
+ */
+
+/* Scan strip */
+
+.pipeline {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--paper) 0%, #f8faff 60%, var(--sky-1) 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift);
+}
+
+.pipeline-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  min-height: 44px;
+  padding: 6px 12px 6px 20px;
+  background:
+    linear-gradient(90deg, rgb(10 22 48 / 0.94) 0%, rgb(10 22 48 / 0.78) 45%, rgb(23 52 184 / 0.72) 100%),
+    url('/images/story/sky-clouds.jpg') center 38% / cover no-repeat,
+    var(--ink);
+  color: var(--paper);
+}
+
+.pipeline-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+}
+
+.pipeline-band h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+}
+
+.pipeline-body {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+}
+
+.pipeline-body > .pp-guilloche {
+  z-index: -1;
+  opacity: 0.5;
+}
+
+/* The elapsed readout is a status pill: cobalt while live, green when done, red when stopped. */
+.elapsed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--code-soft);
+  color: var(--code);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.elapsed.live {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.elapsed.failed {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+.elapsed .loader i {
+  width: 5px;
+  height: 5px;
+}
+
+.pipeline-note {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.slow-note {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--warn);
+  background: var(--warn-soft);
+  padding: var(--s2) var(--s3);
+  border-radius: 10px;
+}
+
+/* Stage stamps on a dotted route */
+
+.pp-stages {
+  --mark: 34px;
+  position: relative;
+}
+
+/* The route runs from the first stamp's center to the last; square dots, like days. The cobalt
+   part is revealed by two opposite translations, so it never scales or repaints its dots. */
+.pp-route {
+  position: absolute;
+  top: calc(var(--mark) / 2 - 1px);
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 2px, transparent 2px 6px);
+}
+
+.pp-route-fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateX(calc((var(--p, 0) - 1) * 100%));
+  transition: transform 420ms var(--ease-out);
+}
+
+.pp-route-fill > i {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, var(--blue) 0 2px, transparent 2px 6px);
+  transform: translateX(calc((1 - var(--p, 0)) * 100%));
+  transition: transform 420ms var(--ease-out);
+}
+
+.pp-stage-row {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.pp-stage {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+
+.pp-stage-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--muted);
+  transform: rotate(var(--rot, 0deg));
+  transition:
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.pp-stage-mark .mono {
+  font-size: 12px;
+}
+
+.pp-stage-mark .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.who-search .pp-stage-mark {
+  border-style: dashed;
+}
+
+.pp-stage-label {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pp-stage-ms {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Working: cobalt, with a ring that scales out and fades (compositor only). */
+.pp-stage.is-active .pp-stage-mark {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.pp-stage.is-active .pp-stage-mark::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--blue-soft);
+  animation: pp-ring 1.4s var(--ease-out) infinite;
+}
+
+.pp-stage.is-active .pp-stage-label {
+  color: var(--blue);
+}
+
+.pipeline[data-paused='true'] .pp-stage.is-active .pp-stage-mark::after {
+  animation-play-state: paused;
+}
+
+@keyframes pp-ring {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* Done: the stamp lands. Ink green with a double ring, like a real entry stamp. */
+.pp-stage.is-done .pp-stage-mark {
+  border-color: var(--code);
+  background: var(--code-soft);
+  color: var(--code);
+  box-shadow:
+    inset 0 0 0 2px var(--paper),
+    inset 0 0 0 3px rgb(14 122 90 / 0.4);
+  animation: pp-press 160ms var(--ease-out) both;
+}
+
+.pp-stage.is-done.who-code .pp-stage-mark {
+  background: var(--code);
+  color: var(--paper);
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.9),
+    inset 0 0 0 3px var(--code);
+}
+
+.pp-stage.is-done .pp-stage-label {
+  color: var(--ink);
+}
+
+.pp-stage.is-done .pp-stage-ms {
+  color: var(--code);
+}
+
+.pp-stage.is-stopped .pp-stage-mark {
+  border-color: var(--alert);
+  background: var(--alert-soft);
+  color: var(--alert);
+  animation: pp-press 160ms var(--ease-out) both;
+}
+
+.pp-stage.is-stopped .pp-stage-label {
+  color: var(--alert);
+}
+
+@keyframes pp-press {
+  from {
+    opacity: 0.4;
+    transform: rotate(var(--rot, 0deg)) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg)) scale(1);
+  }
+}
+
+@media (max-width: 560px) {
+  .pipeline-band {
+    padding: 6px 10px 6px 14px;
+  }
+
+  .pipeline-body {
+    padding: 14px;
+  }
+
+  .pp-stages {
+    --mark: 30px;
+  }
+
+  .pp-stage-label {
+    font-size: 11px;
+  }
+
+  .pp-stage-ms {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-route-fill,
+  .pp-route-fill > i,
+  .pp-stage-mark {
+    transition: none;
+  }
+
+  .pp-stage.is-active .pp-stage-mark::after,
+  .pp-stage.is-done .pp-stage-mark,
+  .pp-stage.is-stopped .pp-stage-mark {
+    animation: none;
+  }
+}

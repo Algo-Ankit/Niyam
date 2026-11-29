@@ -1,0 +1,391 @@
+/* Story beat 8 (Close), its landing runway, and the 404 view. */
+
+/* Beat 8: Close. The finale sits on a large rounded sky panel inset from the page edges. */
+
+.beat-close {
+  --close-inset: clamp(8px, 1vw, 16px);
+  --close-radius: 28px;
+  position: relative;
+  background: var(--paper);
+  border-bottom: 0;
+  padding-block: 80px;
+}
+
+/*
+ * The panel is a pseudo element of the section with no z-index of its own, so it paints below the
+ * fixed ScrollPlane layer (z-index 1) while the content wrap (z-index 2) stays above the plane.
+ * An opaque box inside the wrap would hide the plane at touchdown.
+ */
+.beat-close::before {
+  content: '';
+  position: absolute;
+  inset: var(--s2) var(--close-inset) 0;
+  border-radius: var(--close-radius);
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(31 69 229 / 0.16) 1.5px, transparent 1.6px) 0 0 / 24px 24px,
+    linear-gradient(180deg, var(--sky-2) 0%, var(--sky-1) 48%, var(--paper) 100%);
+  box-shadow: inset 0 0 0 1px rgb(31 69 229 / 0.08);
+  pointer-events: none;
+}
+
+.close-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(var(--s10), 5vw, 72px);
+  align-items: center;
+}
+
+.close-copy {
+  gap: var(--s4);
+  max-width: 560px;
+}
+
+.close-title {
+  max-width: 14ch;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.close-lede {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.close-actions {
+  margin-top: var(--s1);
+}
+
+.close-actions .btn {
+  min-height: 40px;
+  padding-inline: 18px;
+  font-size: 15px;
+}
+
+.close-cta .icon {
+  width: 15px;
+  height: 15px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.close-cta:hover .icon {
+  transform: translateX(2px);
+}
+
+.close-promises {
+  list-style: none;
+  margin: var(--s2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.close-promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* Each promise is ticked off with a day square, the same unit as the logo. */
+.close-promises li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--ink);
+  flex: none;
+}
+
+.close-art {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .close-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .close-art {
+    width: 100%;
+    max-width: 460px;
+  }
+}
+
+@media (max-width: 600px) {
+  .beat-close {
+    padding-block: 56px;
+  }
+}
+
+@media (max-width: 560px) {
+  .close-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Close landing target: a runway of days; ScrollPlane touches down on the deadline square. */
+
+.close-target {
+  --day: clamp(26px, 2vw, 32px);
+  --day-gap: clamp(7px, 0.6vw, 9px);
+  display: grid;
+  gap: var(--s3);
+  justify-content: center;
+  padding-block: var(--s12) var(--s6);
+}
+
+.close-target-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.close-target-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+
+/* The dashed line under the days reads as the runway the plane rolls along. */
+.close-runway {
+  position: relative;
+  display: flex;
+  gap: var(--day-gap);
+  padding-bottom: var(--s3);
+  background: linear-gradient(90deg, var(--line-strong) 50%, transparent 0) 0 100% / 10px 1.5px repeat-x;
+}
+
+.close-runway i {
+  position: relative;
+  width: var(--day);
+  height: var(--day);
+  border-radius: calc(var(--day) * 0.2);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line-strong),
+    0 6px 14px -12px rgb(10 22 48 / 0.5);
+}
+
+/* Days light up toward the deadline when the plane lands: an opacity overlay, staggered. */
+.close-runway i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--blue-soft);
+  box-shadow: inset 0 0 0 1.5px #b9c8fb;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.close-runway i:nth-child(2)::before { transition-delay: 30ms; }
+.close-runway i:nth-child(3)::before { transition-delay: 60ms; }
+.close-runway i:nth-child(4)::before { transition-delay: 90ms; }
+.close-runway i:nth-child(5)::before { transition-delay: 120ms; }
+.close-runway i:nth-child(6)::before { transition-delay: 150ms; }
+.close-runway i:nth-child(7)::before { transition-delay: 180ms; }
+.close-runway i:nth-child(8)::before { transition-delay: 210ms; }
+
+.close-target.landed .close-runway i::before {
+  opacity: 1;
+}
+
+.close-runway i.is-deadline {
+  background: var(--blue);
+  box-shadow: 0 10px 22px -10px rgb(31 69 229 / 0.75);
+  transition: transform 360ms var(--ease-soft);
+}
+
+.close-runway i.is-deadline::before {
+  display: none;
+}
+
+/* The touchdown ring scales out from the deadline square; transform and opacity only. */
+.close-runway i.is-deadline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 8px var(--blue-soft);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 360ms var(--ease-out),
+    transform 360ms var(--ease-soft);
+}
+
+.close-target.landed .close-runway i.is-deadline {
+  transform: scale(1.12);
+}
+
+.close-target.landed .close-runway i.is-deadline::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.close-target-note {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.close-target-deadline {
+  color: var(--blue-deep);
+}
+
+.close-art-fallback {
+  display: none;
+}
+
+/* 1320px matches ScrollPlane: from there up the plane lands on the runway, below it the scene does. */
+@media (max-width: 1319px), (prefers-reduced-motion: reduce) {
+  .close-target {
+    display: none;
+  }
+
+  .close-art-fallback {
+    display: block;
+  }
+}
+
+/* 404: the same inset sky panel as the finale, with a faded 404 set behind the plane. */
+
+.not-found {
+  --nf-inset: clamp(8px, 1vw, 16px);
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  padding: var(--nf-inset);
+  background: var(--paper);
+}
+
+.not-found-panel {
+  position: relative;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(31 69 229 / 0.14) 1.5px, transparent 1.6px) 0 0 / 24px 24px,
+    var(--sky);
+  box-shadow: inset 0 0 0 1px rgb(31 69 229 / 0.08);
+}
+
+.not-found-code {
+  position: absolute;
+  right: -0.04em;
+  bottom: -0.2em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: clamp(140px, 24vw, 380px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: transparent;
+  background: linear-gradient(180deg, rgb(31 69 229 / 0.16), rgb(31 69 229 / 0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+  pointer-events: none;
+}
+
+.not-found-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(var(--s8), 5vw, 72px);
+  align-items: center;
+  padding-block: 80px;
+}
+
+.not-found-copy {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+
+.not-found-copy .brand {
+  margin-bottom: var(--s8);
+}
+
+.not-found-copy .beat-lede {
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 44ch;
+}
+
+.not-found-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.8);
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.not-found-tag::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  border: 1.5px solid var(--blue);
+}
+
+.not-found-title {
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  max-width: 11ch;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s1);
+}
+
+.not-found-actions .btn {
+  min-height: 40px;
+  padding-inline: 18px;
+  font-size: 15px;
+}
+
+.not-found-art {
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .not-found-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .not-found-art {
+    max-width: 420px;
+  }
+
+  .not-found-grid {
+    padding-block: 56px;
+  }
+}
+
+@media (max-width: 560px) {
+  .not-found-actions .btn {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,661 @@
+/*
+ * The printed answer ("Download PDF"). Contract (see components/print/printing.ts): every answer
+ * renders an article.print-sheet in place, hidden on screen. In print, only the sheet carrying
+ * data-print-target is shown, or the data-print-default sheet when none is marked; everything
+ * else on the page is removed and the chosen sheet's ancestors are flattened to plain blocks, so
+ * no nav, story, button or panel styling leaks onto the paper. Sizes are in pt and mm for paper,
+ * except the work record fields, which follow the passport language in px (11px labels, 15px values).
+ */
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 16mm 15mm 12mm;
+
+    @bottom-right {
+      content: counter(page) ' / ' counter(pages);
+      font-family: 'Fragment Mono', ui-monospace, monospace;
+      font-size: 7.5pt;
+      color: #5b6785;
+    }
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Remove everything that neither is, contains, nor sits inside the sheet being printed. */
+  html:has(.print-sheet[data-print-target])
+    body
+    :not(:has(.print-sheet[data-print-target])):not(.print-sheet[data-print-target]):not(
+      .print-sheet[data-print-target] *
+    ),
+  html:not(:has(.print-sheet[data-print-target])):has(.print-sheet[data-print-default])
+    body
+    :not(:has(.print-sheet[data-print-default])):not(.print-sheet[data-print-default]):not(
+      .print-sheet[data-print-default] *
+    ) {
+    display: none !important;
+  }
+
+  /* Ancestors of the sheet become plain blocks: no boxes, offsets, effects or clipping. */
+  html:has(.print-sheet[data-print-target]) body :has(.print-sheet[data-print-target]),
+  html:not(:has(.print-sheet[data-print-target])) body :has(.print-sheet[data-print-default]) {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    clip-path: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    contain: none !important;
+    will-change: auto !important;
+    overflow: visible !important;
+  }
+
+  html:has(.print-sheet[data-print-target]) body :has(.print-sheet[data-print-target])::before,
+  html:has(.print-sheet[data-print-target]) body :has(.print-sheet[data-print-target])::after,
+  html:not(:has(.print-sheet[data-print-target])) body :has(.print-sheet[data-print-default])::before,
+  html:not(:has(.print-sheet[data-print-target])) body :has(.print-sheet[data-print-default])::after {
+    display: none !important;
+  }
+
+  .print-sheet[data-print-target],
+  html:not(:has(.print-sheet[data-print-target])) .print-sheet[data-print-default] {
+    display: block !important;
+  }
+}
+
+/* The document itself. These rules only ever apply in print, the one place a sheet is shown. */
+
+.print-sheet {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 10pt;
+  line-height: 1.5;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.print-sheet h1,
+.print-sheet h2,
+.print-sheet p,
+.print-sheet ol,
+.print-sheet dl,
+.print-sheet blockquote {
+  margin: 0;
+}
+
+/* A one cell table, so the tfoot spacer repeats on every page under the fixed page footer. */
+.ps-frame {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ps-frame > tbody > tr > td,
+.ps-frame > tfoot > tr > td {
+  padding: 0;
+}
+
+.ps-foot-space {
+  height: 11mm;
+}
+
+.ps-page-foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-top: 2.5mm;
+  border-top: 0.5pt solid var(--line-strong);
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 7.5pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ps-page-foot span:first-child {
+  color: var(--ink);
+}
+
+/* Header */
+
+.ps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-bottom: 3.5mm;
+  border-bottom: 0.75pt solid var(--ink);
+}
+
+.ps-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.4mm;
+  color: var(--ink);
+}
+
+.ps-brand svg {
+  display: block;
+}
+
+.ps-generated {
+  font-family: var(--font-mono);
+  font-size: 7.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ps-title-block {
+  margin: 7mm 0 6mm;
+  break-inside: avoid;
+}
+
+.ps-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26pt;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.ps-question {
+  margin-top: 4mm !important;
+  font-size: 12pt;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.ps-label {
+  display: block;
+  margin-bottom: 1mm;
+  font-family: var(--font-mono);
+  font-size: 7.5pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ps-asof {
+  margin-top: 1.5mm !important;
+  font-size: 9pt;
+  color: var(--muted);
+}
+
+/* Work record: the passport style data page that opens the document. */
+
+.wr {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  width: 100%;
+  max-width: 165mm;
+  aspect-ratio: 1.42;
+  padding: 0 6mm 4.5mm;
+  border: 0.75pt solid var(--line-strong);
+  border-radius: 20px;
+  background: #fff;
+  break-inside: avoid;
+}
+
+.wr-guilloche {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wr > :not(.wr-guilloche) {
+  position: relative;
+}
+
+.wr-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4mm;
+  padding: 4mm 0 2.5mm;
+  border-bottom: 0.5pt solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.wr-band-title {
+  color: var(--muted);
+}
+
+.wr-body {
+  display: grid;
+  grid-template-columns: 30mm minmax(0, 1fr);
+  gap: 6mm;
+  align-items: start;
+  padding-top: 5mm;
+}
+
+.wr-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--sky-1), var(--sky-2));
+  box-shadow: inset 0 0 0 0.75pt var(--line-strong);
+  color: var(--ink);
+}
+
+.wr-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.5mm 6mm;
+}
+
+.wr-fields dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wr-fields dd {
+  margin: 0.6mm 0 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+/* The round DEADLINE stamp, slightly rotated, with an inner ring. */
+.wr-stamp {
+  position: absolute !important;
+  right: 9mm;
+  bottom: 24mm;
+  display: grid;
+  place-content: center;
+  gap: 0.6mm;
+  width: 30mm;
+  height: 30mm;
+  border: 1.4pt solid var(--blue);
+  border-radius: 50%;
+  background: rgb(232 238 255 / 0.55);
+  color: var(--blue);
+  text-align: center;
+  transform: rotate(-9deg);
+}
+
+.wr-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 1.4mm;
+  border: 0.6pt solid var(--blue);
+  border-radius: 50%;
+}
+
+.wr-stamp-word {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.wr-stamp-date {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wr-mrz {
+  display: grid;
+  gap: 0.6mm;
+  margin-top: 4mm;
+  padding-top: 3mm;
+  border-top: 0.5pt dashed var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--ink);
+  white-space: pre;
+  overflow: hidden;
+}
+
+.wr-note {
+  margin-top: 2mm !important;
+  font-size: 7pt;
+  color: var(--muted);
+}
+
+/* Sections */
+
+.ps-section {
+  margin-top: 8mm;
+}
+
+.ps-keep {
+  break-inside: avoid;
+}
+
+.ps-h2 {
+  margin-bottom: 3mm !important;
+  padding-bottom: 1.5mm;
+  border-bottom: 0.5pt solid var(--line);
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 13pt;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  break-after: avoid;
+}
+
+.ps-plain {
+  font-size: 10pt;
+  color: var(--ink-2);
+}
+
+.ps-plain + .ps-plain {
+  margin-top: 1.5mm !important;
+}
+
+.ps-muted {
+  color: var(--muted);
+}
+
+/* Deadlines table */
+
+.ps-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+
+.ps-table thead {
+  display: table-header-group;
+}
+
+.ps-table th {
+  padding: 0 3mm 2mm 0;
+  border-bottom: 0.75pt solid var(--ink);
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 7.5pt;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ps-table td {
+  padding: 2.5mm 3mm 2.5mm 0;
+  border-bottom: 0.5pt solid var(--line);
+  vertical-align: top;
+}
+
+.ps-table tr {
+  break-inside: avoid;
+}
+
+.ps-table td:last-child,
+.ps-table th:last-child {
+  padding-right: 0;
+}
+
+.ps-row-summary {
+  display: block;
+  margin-top: 0.8mm;
+  font-size: 8.5pt;
+  color: var(--ink-2);
+}
+
+.ps-nowrap {
+  white-space: nowrap;
+}
+
+.ps-cite {
+  font-family: var(--font-mono);
+  font-size: 8.5pt;
+  white-space: nowrap;
+}
+
+.ps-status {
+  display: inline-block;
+  padding: 0.3mm 2mm;
+  border-radius: 99px;
+  font-size: 8pt;
+  font-weight: 600;
+}
+
+.ps-status.tone-ok {
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.ps-status.tone-info {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.ps-status.tone-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.ps-status.tone-bad {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+.ps-status.tone-mute {
+  background: var(--paper-2);
+  color: var(--muted);
+}
+
+.ps-fn {
+  margin-left: 0.4mm;
+  font-family: var(--font-mono);
+  font-size: 7pt;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--blue-deep);
+}
+
+/* Timeline */
+
+.ps-tl-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5mm;
+  font-family: var(--font-mono);
+  font-size: 7.5pt;
+  color: var(--muted);
+}
+
+.ps-tl-body {
+  position: relative;
+  display: grid;
+  gap: 3.5mm;
+  padding-top: 5mm;
+}
+
+.ps-tl-today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 0.75pt dashed var(--ink);
+}
+
+.ps-tl-today span {
+  position: absolute;
+  top: 0;
+  left: 1.2mm;
+  font-family: var(--font-mono);
+  font-size: 7pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.ps-tl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1mm 4mm;
+  break-inside: avoid;
+}
+
+.ps-tl-label {
+  font-size: 9pt;
+  font-weight: 600;
+}
+
+.ps-tl-date {
+  font-family: var(--font-mono);
+  font-size: 8pt;
+  color: var(--ink-2);
+}
+
+.ps-tl-lane {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 2.6mm;
+  border-radius: 99px;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 0.5pt var(--line-strong);
+}
+
+.ps-tl-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 99px;
+}
+
+.ps-tl-dot {
+  position: absolute;
+  top: -0.4mm;
+  width: 3.4mm;
+  height: 3.4mm;
+  margin-left: -1.7mm;
+  border-radius: 0.8mm;
+}
+
+.ps-tl-bar.tone-ok,
+.ps-tl-dot.tone-ok {
+  background: var(--code);
+}
+
+.ps-tl-bar.tone-info,
+.ps-tl-dot.tone-info {
+  background: var(--blue);
+}
+
+.ps-tl-bar.tone-warn,
+.ps-tl-dot.tone-warn {
+  background: var(--warn);
+}
+
+.ps-tl-bar.tone-bad,
+.ps-tl-dot.tone-bad {
+  background: var(--alert);
+}
+
+.ps-tl-bar.tone-mute,
+.ps-tl-dot.tone-mute {
+  background: var(--line-strong);
+}
+
+/* Explanation and sources */
+
+.ps-explanation {
+  max-width: 165mm;
+  font-size: 11pt;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.ps-withheld {
+  padding: 2.5mm 3.5mm;
+  border: 0.5pt solid rgb(154 91 0 / 0.35);
+  border-radius: 6px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.ps-sources {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4.5mm;
+}
+
+.ps-source {
+  break-inside: avoid;
+}
+
+.ps-source-head {
+  display: flex;
+  gap: 2mm;
+  font-family: var(--font-mono);
+  font-size: 9pt;
+  color: var(--ink);
+}
+
+.ps-source-num {
+  color: var(--blue-deep);
+}
+
+.ps-source-path {
+  margin: 0.5mm 0 1.5mm !important;
+  font-size: 8.5pt;
+  color: var(--muted);
+}
+
+.ps-source-body {
+  padding-left: 3.5mm;
+  border-left: 1.2pt solid var(--blue);
+  font-size: 9.5pt;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.ps-disclaimer {
+  margin-top: 8mm !important;
+  padding-top: 3mm;
+  border-top: 0.5pt solid var(--line);
+  font-size: 8.5pt;
+  color: var(--muted);
+  break-inside: avoid;
+}

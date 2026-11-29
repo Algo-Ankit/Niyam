@@ -1,0 +1,373 @@
+/* Paper plane: the scroll driven flight layer, its clouds, and the self contained PlaneScene. */
+
+/* Shared paper drawing: crisp vector strokes that keep one weight at any drawn size. */
+
+.scroll-plane,
+.plane-scene {
+  --plane-stroke: 1.5px;
+  --plane-crease: #7fa0e6;
+  --plane-flap: var(--sky-2);
+  --plane-shadow: rgb(10 22 48 / 0.08);
+}
+
+.scroll-plane svg,
+.plane-scene svg {
+  shape-rendering: geometricPrecision;
+}
+
+.scroll-plane .paper,
+.plane-scene .paper {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: var(--plane-stroke);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-plane .flap,
+.plane-scene .flap {
+  fill: var(--plane-flap);
+  stroke: var(--ink);
+  stroke-width: var(--plane-stroke);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-plane .ink,
+.plane-scene .ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--plane-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-plane .crease,
+.plane-scene .crease {
+  fill: none;
+  stroke: var(--plane-crease);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-plane .wing-mark,
+.plane-scene .wing-mark {
+  fill: var(--blue);
+}
+
+/*
+ * The work record card face, in miniature: the same language as the question box card (mono
+ * band, mark tile, field lines, machine readable strip, cobalt stamp).
+ */
+.craft-guilloche {
+  fill: none;
+  stroke: var(--sky-2);
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+}
+
+.craft-guilloche.alt {
+  stroke: var(--line);
+}
+
+.craft-mono {
+  font-family: var(--font-mono);
+  fill: var(--ink-2);
+}
+
+.craft-band {
+  font-size: 6.8px;
+  letter-spacing: 0.08em;
+}
+
+.craft-fine {
+  font-size: 3.6px;
+  fill: var(--muted);
+}
+
+.craft-mrz-text {
+  font-size: 6.4px;
+  fill: var(--ink-2);
+}
+
+.craft-hair {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
+}
+
+.craft-photo {
+  fill: var(--sky-1);
+  stroke: var(--sky-2);
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
+}
+
+.craft-day {
+  fill: var(--ink);
+}
+
+.craft-deadline {
+  fill: var(--blue);
+}
+
+.craft-label {
+  fill: var(--line-strong);
+}
+
+.craft-value {
+  fill: var(--ink-2);
+}
+
+.craft-value.is-deadline {
+  fill: var(--blue);
+}
+
+.craft-mrz {
+  fill: var(--paper-2);
+}
+
+.craft-stamp-ring {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The inner ring is dashed so it reads as the stamp's lettering at this size. */
+.craft-stamp-ring.inner {
+  stroke-width: 0.75px;
+  stroke-dasharray: 1.5 1.2;
+}
+
+/*
+ * Scroll plane. A fixed, viewport sized layer: the trail is redrawn in it, while the plane and its
+ * shadow are two small boxes of their own that only ever move by transform.
+ */
+.scroll-plane {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-soft);
+}
+
+.scroll-plane.is-ready {
+  opacity: 1;
+}
+
+/* The card's deadline stamp presses on once, shortly after the layer appears. */
+.scroll-plane .craft-stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.scroll-plane.is-ready .craft-stamp {
+  animation: plane-press 160ms var(--ease-out) 280ms both;
+}
+
+.scroll-plane-trail {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.scroll-plane-trail polyline {
+  fill: none;
+  stroke-width: 2.5;
+  /* Zero length dashes with round caps draw clean dots; the 12px period is two path samples. */
+  stroke-dasharray: 0 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scroll-plane-fade {
+  stop-color: var(--blue);
+}
+
+/* 240px boxes centred on the plane by the transform written from script. */
+.scroll-plane-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 240px;
+  transform: translate3d(-480px, -480px, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.scroll-plane-box svg {
+  display: block;
+  overflow: visible;
+}
+
+.scroll-plane-shadow path {
+  fill: var(--plane-shadow);
+  stroke: none;
+}
+
+/*
+ * Clouds: in the margins beside the 880px hero stage, placed against the first screen (capped at
+ * the hero's 1080px), behind the trail and the plane. The group is moved by script; each cloud
+ * drifts sideways on its own slow loop.
+ */
+.plane-clouds {
+  --hero-h: min(100vh, 1080px);
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.plane-clouds.is-off {
+  visibility: hidden;
+}
+
+.plane-cloud {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  animation: plane-cloud-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.plane-clouds.is-off .plane-cloud {
+  animation-play-state: paused;
+}
+
+.plane-cloud-body {
+  fill: rgb(255 255 255 / 0.9);
+  stroke: var(--sky-2);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.plane-cloud-fold {
+  fill: none;
+  stroke: var(--sky-2);
+  stroke-width: 1.25px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.plane-cloud-1 {
+  left: calc(50% - 440px - 172px);
+  top: calc(var(--hero-h) * 0.2);
+  animation-duration: 24s;
+  animation-delay: -6s;
+}
+
+.plane-cloud-2 {
+  left: calc(50% + 440px + 36px);
+  top: calc(var(--hero-h) * 0.15);
+  animation-duration: 19s;
+  animation-delay: -11s;
+}
+
+.plane-cloud-3 {
+  left: calc(50% - 440px - 112px);
+  top: calc(var(--hero-h) * 0.64);
+  animation-duration: 21s;
+  animation-delay: -3s;
+}
+
+.plane-cloud-4 {
+  left: calc(50% + 440px + 64px);
+  top: calc(var(--hero-h) * 0.78);
+  animation-duration: 26s;
+  animation-delay: -15s;
+}
+
+@keyframes plane-cloud-drift {
+  from {
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    transform: translate3d(14px, 0, 0);
+  }
+}
+
+@keyframes plane-press {
+  from {
+    transform: scale(1.15);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* PlaneScene: the self contained fold and landing, used on phones and under reduced motion. */
+
+.plane-scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+}
+
+.plane-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.plane-scene .trail {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2px;
+  stroke-dasharray: 0 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+/* One line, always the same height, so swapping the caption never moves the layout. */
+.plane-note {
+  margin: 0;
+  min-height: 1.55em;
+  font-size: 11px;
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.plane-scene .day {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.plane-scene .day-deadline {
+  fill: var(--blue);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Touchdown presses the deadline square like a stamp. */
+.plane-scene .day-deadline.landed {
+  animation: plane-press 160ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-plane {
+    transition: none;
+  }
+
+  .scroll-plane.is-ready .craft-stamp,
+  .plane-scene .day-deadline.landed,
+  .plane-cloud {
+    animation: none;
+  }
+}

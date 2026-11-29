@@ -1,0 +1,635 @@
+/*
+ * Reset, type scale and the shared component vocabulary: buttons, chips, badges, inputs, cards,
+ * pills, notices. Sizes come from tokens.css (body 15px, buttons 40px, chips 30px); hover, focus and
+ * press respond within --dur-fast so the interface feels immediate.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--leading);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* Funnel Display carries the headline voice: heavy, tightly tracked, used at 22px and up. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+/* The three headline sizes of the scale; areas may also set font-size from the same tokens. */
+.display-hero {
+  font-size: var(--display-hero);
+  line-height: 1.02;
+}
+
+.display-section {
+  font-size: var(--display-section);
+}
+
+.display-answer {
+  font-size: var(--display-answer);
+  line-height: 1.15;
+}
+
+h3,
+h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: var(--leading-tight);
+}
+
+/* Card titles: 16px semibold. */
+h3 {
+  font-size: var(--text-card);
+}
+
+h4 {
+  font-size: var(--text-md);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+a:hover {
+  color: var(--blue-deep);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* The focus ring appears at once; it is never transitioned. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s4);
+  top: var(--s3);
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--s2) var(--s4);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transform: translateY(-64px);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  color: var(--paper);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: var(--text-sm);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  letter-spacing: 0;
+}
+
+/* Uppercase mono labels: chapter marks, stage owners, table heads, record fields. */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Layout */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--s6));
+  margin: 0 auto;
+  padding-left: max(var(--s6), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--s6), env(safe-area-inset-right, 0px));
+}
+
+/* Phones keep a 16px side gutter. */
+@media (max-width: 480px) {
+  .wrap {
+    padding-left: max(var(--s4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--s4), env(safe-area-inset-right, 0px));
+  }
+}
+
+.narrow {
+  max-width: 720px;
+}
+
+/*
+ * Buttons. 40px pills (34px small). Hover and focus answer within --dur-fast; press scales to
+ * --press-scale and releases at the same speed, so a click has weight without a bouncy spring.
+ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--btn-h);
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: var(--paper);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 16px -10px rgb(31 69 229 / 0.65);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--blue-deep);
+  color: var(--paper);
+}
+
+/* Disabled keeps the cobalt identity, faded, so the main CTA never looks broken above the fold. */
+.btn-primary:disabled {
+  background: #9fb1f3;
+  color: var(--paper);
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn-secondary:disabled {
+  color: var(--muted);
+}
+
+/* Quiet button for tertiary actions on white. */
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+/* Declared after the variants so their shadows cannot replace the keyboard focus ring. */
+.btn:focus-visible {
+  box-shadow: var(--focus);
+}
+
+.btn-small {
+  min-height: var(--btn-h-sm);
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.btn .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.btn-small .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Chips: small secondary actions such as topics, example questions and feedback votes. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--chip-h);
+  padding: 0 var(--s3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-2);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.chip:disabled {
+  opacity: 0.55;
+}
+
+.chip .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* A selected chip (a picked topic, for example): cobalt outline on blue-soft. */
+.chip.is-selected,
+.chip[aria-checked='true'] {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.chip[aria-pressed='true'].active-good {
+  border-color: var(--code);
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.chip[aria-pressed='true'].active-bad {
+  border-color: var(--alert);
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+/*
+ * Badges: small static labels such as "Open source": a 24px pill with a mono uppercase label and an
+ * optional 14px icon. Not interactive on their own; wrap one in a link when it leads somewhere.
+ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.badge .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/*
+ * Inputs: 40px fields with a 10px corner and a strong hairline; hover darkens the border, focus
+ * turns it cobalt with the ring. Native date inputs keep the browser picker and set digits in mono.
+ */
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--input-h);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-md);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+.input:focus-visible {
+  border-color: var(--blue);
+  border-radius: 10px;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.input:disabled {
+  background: var(--paper-2);
+  color: var(--muted);
+}
+
+.input[type='date'] {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.input[type='date']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.input[type='date']:hover::-webkit-calendar-picker-indicator {
+  opacity: 1;
+}
+
+textarea.input {
+  min-height: 72px;
+  padding: 10px var(--s3);
+  line-height: var(--leading);
+  resize: vertical;
+}
+
+/* Cards: 16px corners and 24px padding (20px on phones). */
+
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--card-pad);
+  box-shadow: var(--lift);
+}
+
+.card h3 {
+  margin-bottom: var(--s2);
+}
+
+/* Status pills share their tone names with format.ts STATUS_INFO. */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.pill.tone-ok {
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.pill.tone-info {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.pill.tone-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.pill.tone-bad {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+.pill.tone-mute {
+  background: var(--paper-2);
+  color: var(--muted);
+}
+
+/* Notices */
+
+.notice {
+  border-left-width: 1px;
+}
+
+.notice h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.notice p + p {
+  margin-top: var(--s2);
+}
+
+.notice.bad {
+  border-color: rgb(194 58 46 / 0.35);
+  background: linear-gradient(180deg, var(--alert-soft), var(--paper) 70%);
+}
+
+.notice.warn {
+  border-color: rgb(154 91 0 / 0.3);
+  background: linear-gradient(180deg, var(--warn-soft), var(--paper) 70%);
+}
+
+.notice .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Loader: three day squares lighting in turn, the mark used as the waiting signal. */
+
+.loader {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.loader i {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.25;
+  animation: loader-step 900ms steps(1, end) infinite;
+}
+
+.loader i:nth-child(2) {
+  animation-delay: 300ms;
+}
+
+.loader i:nth-child(3) {
+  animation-delay: 600ms;
+}
+
+@keyframes loader-step {
+  0%,
+  33% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+/* Live dot: a hard on and off blink, a machine signal rather than a soft pulse. */
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--code);
+  animation: live-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes live-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader i,
+  .live-dot {
+    animation: none;
+    opacity: 1;
+  }
+
+  .btn:active:not(:disabled),
+  .chip:active:not(:disabled) {
+    transform: none;
+  }
+}

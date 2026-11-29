@@ -1,0 +1,171 @@
+/*
+ * RemindMe: the "Remind me" chip on a rule card and its small calendar menu.
+ * Imported by RemindMe.tsx. Uses tokens from styles/tokens.css and the .chip base from base.css.
+ * The menu pops in from the chip (scale and opacity only) and rests still under reduced motion,
+ * where every --dur-* token is 0.
+ */
+
+.remind {
+  position: relative;
+  justify-self: start;
+  display: inline-flex;
+}
+
+/* Lift the card that holds an open menu above its neighbours in the findings grid. */
+.card:has(.remind.is-open),
+li:has(> .remind.is-open) {
+  position: relative;
+  z-index: 5;
+}
+
+.remind-trigger .remind-chevron {
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+  transform: rotate(90deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.remind-trigger[aria-expanded='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.remind-trigger[aria-expanded='true'] .remind-chevron {
+  transform: rotate(-90deg);
+}
+
+.remind-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  min-width: 232px;
+  max-width: min(288px, calc(100vw - 32px));
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--guilloche), var(--paper);
+  box-shadow: var(--lift-strong);
+  transform-origin: top left;
+  animation: remind-pop var(--dur-base) var(--ease-soft) both;
+}
+
+.remind-pop[data-up] {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: bottom left;
+}
+
+.remind-pop[data-end] {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+
+.remind-pop[data-up][data-end] {
+  transform-origin: bottom right;
+}
+
+@keyframes remind-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.remind-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 6px 10px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.remind-date {
+  font-size: var(--text-sm);
+  color: var(--blue-deep);
+}
+
+.remind-list {
+  display: grid;
+  gap: 2px;
+}
+
+.remind-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.remind-item:hover,
+.remind-item:focus-visible {
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+
+.remind-item:active {
+  transform: scale(var(--press-scale));
+}
+
+.remind-item > .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+  color: var(--blue);
+}
+
+.remind-item > .remind-after {
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.remind-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.remind-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Phones: wider tap targets and a menu that never runs past the card edge. */
+@media (max-width: 480px) {
+  .remind-item {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .remind-item > .icon,
+  .remind-item > .remind-after {
+    margin-top: 0;
+  }
+}

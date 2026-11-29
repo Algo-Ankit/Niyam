@@ -60,6 +60,7 @@ ignore = ["PLR2004"]  # magic-number rule is noisy for thresholds named in confi
 "tests/**" = ["S101"]
 "src/niyam/cli.py" = ["T201"]  # the CLI's job is to print
 "scripts/bench_generation.py" = ["T201"]  # a benchmark script reports as it runs
+"web/scripts/build-stem-data.py" = ["T201"]  # a data build script reports its counts
 
 [tool.mypy]
 strict = true

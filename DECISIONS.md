@@ -788,3 +788,44 @@ relaxation of Niyam's deterministic date/citation guardrails. *Tradeoff:* all co
 disappears on reload/navigation, follow-up fact carry-forward depends on `extract()` accuracy
 (kept transparent via `"What I understood"`), and every follow-up counts as 1 ask against the
 existing hourly/daily rate limits.
+
+**D79. Revamp the web frontend as a light, white to blue product story with a paper plane hero.**
+Owner-approved on 2026-11-28 (Checkpoint 1, revision 3). Frontend only: `src/`, the API contract
+and `vercel.json` are unchanged; notes and the contract table live in `docs/REVAMP_NOTES.md`.
+- **Direction:** one light theme; navy ink on cool white, a white to sky blue gradient only on the
+  hero and closing bands, one cobalt accent reserved for primary actions and the "deadline" square.
+  Pixel motifs are kept to squares that mean a calendar day (logo, loader, live dot, day cells).
+- **Type:** Libre Caslon Display (headings), Hanken Grotesk (body), Fragment Mono (dates,
+  citations, labels), self hosted via @fontsource. Replaces Fraunces and Inter.
+- **Story:** eight beats (hook, tension, turn, how it works, live proof, proof, objections, close).
+  The hero is a hand drawn sheet of dates that folds into a paper plane and flies; the closing band
+  lands it on the deadline square. Logo direction B, "Locked day".
+- **Motion:** `motion` (already a dependency) instead of adding GSAP; transform and opacity only,
+  off screen scenes paused, a still frame under `prefers-reduced-motion`.
+*Why:* the page must make a student understand in seconds that dates come from code and cited
+rules, and look like a product with care behind it rather than a generic AI template.
+*Tradeoff:* the dark theme is dropped, and three new font files add weight to the first load.
+
+**D80. Show measured results instead of usage stats in the landing page's live section.**
+Owner-approved on 2026-11-28. The backend has no stats endpoint and none is added.
+- The "Measured" beat shows R14 and R12 from RESULTS.md with their caveat (builder written sets,
+  uncalibrated judge) and the regulation snapshot date that `GET /api/health` already returns.
+- `LIVE_ACTIVITY_SOURCE` in `web/src/config.ts` selects an optional activity strip: `"api"` (health
+  status only), `"mock"` (sample counters, always labelled "Demo data"), or `"off"` (default).
+*Why:* invented visitor or question counts on an immigration deadline tool would mislead, even with
+a label. *Tradeoff:* no live social proof until a real stats endpoint exists (listed under "Needs
+Backend" in `docs/REVAMP_NOTES.md`).
+
+**D81. Passport style interface, path N logo, and "Niyam Intelligence" as the name of the model backed stages.**
+Owner-requested on 2026-11-28 and 2026-11-29 (revamp passes 2 and 3). Supersedes the visual parts of D79.
+- The question box is a visa styled "Niyam work record" card (Guided topics with one to three date fields, or Free text), composed into the same `message` the API already takes. After submit the same card is scanned in place; the six real stage events stamp it.
+- Path N mark with a Funnel Display wordmark; a floating pill nav; a 15px base scale; a paper plane that folds from the work record and lands on the deadline square.
+- The UI calls the extraction, rerank and explanation stages "Niyam Intelligence". The privacy answer still states that it runs on Google's Gemini model.
+*Why:* the owner wanted a calm, standardized startup feel with a passport and visa story, and a product name for the model stages. *Tradeoff:* more moving parts on the landing page; every animation has a still state under reduced motion, and the card is marked "Not an official document" with no government marks.
+
+**D82. Student toolkit features that need no backend change and no AI API.**
+Owner-requested on 2026-11-29.
+- Answer actions: Download PDF (a print layout, not a library), Add to calendar (.ics), Share with your DSO (question in the URL hash only), countdown chips, per deadline reminders (Google, Outlook, .ics), and "What to prepare" checklists linked to official pages.
+- A Student toolkit section: unemployment day tracker (mirrors `rules/opt.py` counting), STEM degree check (DHS STEM list 2024 and NCES CIP 2020, built by `web/scripts/build-stem-data.py`), H-1B and E-Verify employer cards, case status (format check, opens the official USCIS page), and rule watch (Federal Register API).
+- Regulation freshness from the eCFR versioner API; a saved profile kept only in this browser.
+*Why:* real student jobs around deadlines, using official public data. *Tradeoff:* the public APIs are called from the browser with caches and quiet fallbacks; email reminders, a live USCIS case status lookup and usage stats would need a backend and are not built.

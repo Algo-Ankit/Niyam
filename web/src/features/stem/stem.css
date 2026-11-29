@@ -1,0 +1,442 @@
+/*
+ * STEM degree check (StemCheck.tsx), in the Student toolkit tab "STEM degree check".
+ * Passport language: a paper card with the guilloche, a mono top band, mono uppercase labels, a
+ * machine readable strip and the fine print line. Cobalt marks only the "On the DHS STEM list"
+ * badge, the one thing the student is looking for. Rows reveal with opacity and transform only
+ * (220ms, 40ms stagger, first 9 rows); under reduced motion the tokens collapse to 0.
+ */
+
+.stem {
+  width: 100%;
+  max-width: var(--stage);
+  margin-inline: auto;
+}
+
+.stem-card {
+  --stem-pad: var(--card-pad);
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  /* A white veil keeps the guilloche faint behind running text. */
+  background:
+    linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.5)),
+    var(--guilloche),
+    linear-gradient(180deg, var(--paper) 0%, #fafcff 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift-strong);
+  overflow: hidden;
+}
+
+/* Top band: code on the left, the card name on the right, over a hairline. */
+.stem-band {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--stem-pad);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.stem-band-code {
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.stem-band-title {
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stem-body {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5) var(--stem-pad) var(--s4);
+  min-width: 0;
+}
+
+.stem-head {
+  display: grid;
+  gap: var(--s1);
+}
+
+.stem-head h3 {
+  font-size: var(--text-card);
+}
+
+.stem-lede {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* Search row: the field grows, the filter chip sits at its baseline. */
+.stem-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s3);
+}
+
+.stem-field {
+  flex: 1;
+}
+
+.stem-input-wrap {
+  position: relative;
+}
+
+.stem-input-wrap > .icon {
+  position: absolute;
+  left: var(--s3);
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.stem-input {
+  padding-left: 36px;
+  padding-right: 40px;
+}
+
+/* The custom clear button replaces the browser's own. */
+.stem-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.stem-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  transform: translateY(-50%);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.stem-clear:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.stem-clear .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.stem-filter {
+  flex: none;
+  min-height: var(--input-h);
+}
+
+.stem-filter[aria-pressed='true'] {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.stem-status {
+  min-height: 1lh;
+  margin-top: calc(-1 * var(--s2));
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stem-status:empty {
+  display: none;
+}
+
+/* Loading, error and empty states share one quiet block. */
+.stem-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 0.8);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.stem-state .loader {
+  color: var(--blue);
+}
+
+.stem-error {
+  justify-content: space-between;
+  border-style: solid;
+  border-color: rgb(194 58 46 / 0.35);
+  background: var(--alert-soft);
+}
+
+.stem-error p {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--alert);
+}
+
+.stem-error .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.stem-empty {
+  justify-content: space-between;
+}
+
+.stem-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.stem-suggest-label {
+  margin-right: var(--s1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Results: one ruled row per program, like lines in a record book. */
+.stem-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.stem-row {
+  display: grid;
+  grid-template-columns: 7.5ch minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) var(--s4);
+  animation: stem-row-in var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+.stem-row + .stem-row {
+  border-top: 1px solid var(--line);
+}
+
+@keyframes stem-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.stem-row-code {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.stem-row-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stem-row-title {
+  font-size: var(--text-md);
+  font-weight: 560;
+  line-height: var(--leading-tight);
+  color: var(--ink);
+}
+
+.stem-row-family {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stem-row-note {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--warn);
+}
+
+/* The badge reads as a small ink stamp: cobalt hairline, mono caps, a check. */
+.stem-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1.5px solid var(--blue);
+  border-radius: var(--radius-sm);
+  background: var(--blue-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blue-deep);
+  white-space: nowrap;
+  transform: rotate(-1.5deg);
+}
+
+.stem-badge .icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.stem-off {
+  padding-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.stem-more {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.stem-ask {
+  justify-self: start;
+}
+
+.stem-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.stem-note .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--blue);
+}
+
+.stem-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  font-size: var(--text-sm);
+}
+
+.stem-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  text-decoration: none;
+}
+
+.stem-source a:hover {
+  text-decoration: underline;
+}
+
+.stem-source .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Machine readable strip and fine print, as on the work record card. */
+.stem-mrz {
+  margin: 0 var(--stem-pad);
+  padding-top: var(--s3);
+  border-top: 1px dashed var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: min(13px, calc((100cqi - 2 * var(--stem-pad)) / 30));
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.stem-fine {
+  padding: 6px var(--stem-pad) var(--s4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Phones: the filter chip drops under the field, the badge moves under the title. */
+@container (max-width: 520px) {
+  .stem-form {
+    flex-wrap: wrap;
+  }
+
+  .stem-field {
+    flex-basis: 100%;
+  }
+
+  .stem-filter {
+    min-height: var(--chip-h);
+  }
+
+  .stem-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s1) var(--s3);
+    padding: var(--s3);
+  }
+
+  .stem-row-code {
+    padding-top: 4px;
+  }
+
+  .stem-row-main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .stem-badge {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stem-row {
+    animation: none;
+  }
+}

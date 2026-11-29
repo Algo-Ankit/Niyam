@@ -1,0 +1,1245 @@
+/* Answer flow: brand lockup, results, boarding pass, timeline, sources, feedback, notices. */
+
+/* Brand lockup, shared by the nav, the footer and the 404 view */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  /* Lockup spacing is 0.32 of the mark: 8px beside a 24px mark. */
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.brand:hover {
+  color: inherit;
+}
+
+/* Results column: the hero stage width, so the answer reads as the next step of the question. */
+
+/* Answer tokens live on every answer, not only the live column, so the recorded answer inside the
+   story window gets the same padding and corners. */
+.results-anchor,
+.results {
+  --answer-radius: 20px;
+  --answer-pad: 24px;
+}
+
+.results-anchor {
+  display: grid;
+  gap: var(--s4);
+  width: 100%;
+  max-width: calc(880px + 2 * var(--s6));
+  margin: 0 auto;
+  padding-left: max(var(--s6), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--s6), env(safe-area-inset-right, 0px));
+  scroll-margin-top: 72px;
+}
+
+.results-anchor:not(:empty) {
+  padding-top: 56px;
+  padding-bottom: 80px;
+}
+
+.results-anchor .results-anchor {
+  max-width: none;
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .results {
+    --answer-pad: 20px;
+  }
+
+  .results-anchor {
+    --answer-pad: 20px;
+    padding-left: max(var(--s4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--s4), env(safe-area-inset-right, 0px));
+  }
+
+  .results-anchor:not(:empty) {
+    padding-top: 40px;
+    padding-bottom: 56px;
+  }
+}
+
+/* Shared card header: a title with an optional mono note on the right. */
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s4);
+  margin-bottom: var(--s4);
+}
+
+.card .card-head h3 {
+  margin: 0;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Results */
+
+.results {
+  display: grid;
+  gap: var(--s4);
+}
+
+.results .card {
+  border-radius: 16px;
+  padding: var(--answer-pad);
+}
+
+.sample-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--blue-deep);
+  background: var(--blue-soft);
+  border: 1px solid #d3defd;
+  border-radius: 12px;
+  padding: 10px var(--s4);
+}
+
+.sample-banner .icon {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-top: 5px;
+}
+
+.results .answer {
+  display: grid;
+  gap: var(--s3);
+  border-radius: var(--answer-radius);
+  box-shadow: var(--lift-strong);
+}
+
+.answer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+/* "You asked" opens with the deadline square, the brand's one cobalt mark. */
+.answer .asked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 11px;
+}
+
+.answer .asked::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--blue);
+}
+
+.answer-pdf {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+  gap: 6px;
+}
+
+.answer-pdf .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.answer-pdf:hover:not(:disabled) .icon {
+  transform: translateY(1px);
+}
+
+/* The answer's actions: Download PDF, Add to calendar, Share with your DSO, one small row. */
+.answer-top {
+  flex-wrap: wrap;
+}
+
+.answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.act-short {
+  display: none;
+}
+
+/* Phones: the row drops under "You asked" as three equal 40px buttons with one word each. */
+@media (max-width: 480px) {
+  .answer-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .answer-actions > .cal,
+  .answer-actions > .share {
+    display: flex;
+    min-width: 0;
+  }
+
+  .answer-actions .btn {
+    width: 100%;
+    min-height: var(--btn-h);
+    padding: 0 10px;
+  }
+
+  .act-long {
+    display: none;
+  }
+
+  .act-short {
+    display: inline;
+  }
+}
+
+/* Narrow passes: the chips drop under "Next deadline" as one row instead of stacking. */
+.pass-top {
+  flex-wrap: wrap;
+  row-gap: var(--s2);
+}
+
+.results .pass .pass-kicker {
+  white-space: nowrap;
+}
+
+/* Status pill and countdown chip side by side, wrapping under the title on narrow cards. */
+.pass-chips,
+.finding-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.finding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.question {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  /* The divider runs the full card width under the question, so the text below sits on a clean rule. */
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+
+.explanation {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  max-width: 72ch;
+}
+
+/* The last word and its footnote marker travel together across line breaks. */
+.fn-glue {
+  white-space: nowrap;
+}
+
+/* Footnote markers: small, cobalt, superscript, so the sentence keeps its rhythm. */
+.fn {
+  font-size: 11px;
+  line-height: 0;
+  vertical-align: super;
+}
+
+.fn-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 10px;
+  line-height: 1;
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.fn-btn:hover {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.fn-plain {
+  margin-left: 2px;
+  color: var(--muted);
+}
+
+.cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: baseline;
+  margin: 0 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid #c8d5fb;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+}
+
+button.cite:hover {
+  background: #dce6ff;
+  border-color: var(--blue);
+}
+
+.cite-num {
+  color: var(--blue);
+}
+
+.withheld {
+  font-size: 14px;
+  color: var(--warn);
+  background: var(--warn-soft);
+  border: 1px solid rgb(154 91 0 / 0.2);
+  border-radius: var(--radius);
+  padding: var(--s3) var(--s4);
+}
+
+/*
+ * Boarding pass for the headline deadline. The stub is cut off by a dashed perforation with two
+ * round notches; the notches are page colored circles clipped by the card, so no mask is needed.
+ */
+.results .pass {
+  --stub: 232px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--answer-radius);
+  background: linear-gradient(180deg, var(--paper) 0%, var(--sky-1) 100%);
+}
+
+.pass-main {
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+  min-width: 0;
+  padding: var(--answer-pad) calc(var(--answer-pad) + var(--s2)) var(--answer-pad) var(--answer-pad);
+}
+
+.pass-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.results .pass .pass-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.pass-rule {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pass-date {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(32px, 4.2vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dotted route from the as-of date to the deadline, with the plane on it. */
+.pass-route {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pass-route .mono {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.pass-route-line {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  background: radial-gradient(circle, var(--line-strong) 1.2px, transparent 1.7px) 0 50% / 8px 8px
+    repeat-x;
+}
+
+.pass-route-plane {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--blue);
+}
+
+.pass-route-plane .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.pass-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) 28px;
+  margin: 0;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+
+.pass-fields dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pass-fields dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pass-stub {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'label'
+    'gate'
+    'stamp'
+    'code';
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: start;
+  gap: var(--s2);
+  padding: var(--answer-pad) var(--s5) var(--answer-pad) var(--s6);
+  border-left: 1.5px dashed var(--line-strong);
+  background: rgb(255 255 255 / 0.7);
+}
+
+.pass-stub::before,
+.pass-stub::after {
+  content: '';
+  position: absolute;
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pass-stub::before {
+  top: -11px;
+}
+
+.pass-stub::after {
+  bottom: -11px;
+}
+
+.pass-stub > .label {
+  grid-area: label;
+  font-size: 11px;
+}
+
+.pass-gate {
+  grid-area: gate;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid #c8d5fb;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+}
+
+.pass-gate:hover {
+  background: #dce6ff;
+  border-color: var(--blue);
+}
+
+/* The round DEADLINE stamp; motion presses it on (scale 1.15 to 1 in 160ms). */
+.pass-stamp {
+  grid-area: stamp;
+  align-self: center;
+  justify-self: center;
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  width: 92px;
+  height: 92px;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  background: rgb(232 238 255 / 0.6);
+  color: var(--blue);
+  text-align: center;
+  transform: rotate(-9deg);
+}
+
+.pass-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.pass-stamp-word {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pass-stamp-date {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* A barcode made of days, ending on the deadline. */
+.pass-code {
+  grid-area: code;
+  display: flex;
+  gap: 3px;
+}
+
+.pass-code i {
+  width: 8px;
+  height: 8px;
+  border-radius: 1.5px;
+  background: var(--line-strong);
+}
+
+.pass-code i.is-deadline {
+  background: var(--blue);
+}
+
+@media (max-width: 640px) {
+  .results .pass {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pass-stub {
+    grid-template-areas:
+      'label stamp'
+      'gate stamp'
+      'code stamp';
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    column-gap: var(--s4);
+    padding: var(--s5) var(--answer-pad);
+    border-left: 0;
+    border-top: 1.5px dashed var(--line-strong);
+  }
+
+  .pass-stub::before,
+  .pass-stub::after {
+    top: -11px;
+    bottom: auto;
+  }
+
+  .pass-stub::before {
+    left: -11px;
+  }
+
+  .pass-stub::after {
+    left: auto;
+    right: -11px;
+  }
+
+  .pass-code {
+    align-self: end;
+  }
+
+  .pass-stamp {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@media (max-width: 380px) {
+  .pass-route {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pass-route .mono {
+    display: none;
+  }
+}
+
+/* Rules */
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--s2) 0 var(--s3);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+
+/* The status pill carries the tone, so the card itself stays neutral. */
+.results .finding {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: var(--s5);
+}
+
+.finding h4 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.finding p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.finding .cite {
+  justify-self: start;
+  margin: 0;
+}
+
+.finding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s2) var(--s3);
+}
+
+.finding-head .pill,
+.finding-head .cd {
+  font-size: 12px;
+  padding: 2px 9px;
+}
+
+.assumptions {
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 10px;
+}
+
+.assumptions summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+  border-radius: var(--radius-sm);
+  transition: color 140ms var(--ease-out);
+}
+
+.assumptions summary:hover {
+  color: var(--ink);
+}
+
+.assumptions ul {
+  margin: var(--s2) 0 0;
+  padding-left: var(--s5);
+  font-size: 13px;
+  color: var(--ink-2);
+  display: grid;
+  gap: var(--s1);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--s3);
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts div:first-child {
+  padding-top: 0;
+}
+
+.facts div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.missing {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.missing li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+/* An empty day square: a date Niyam still needs from you. */
+.missing li::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1.5px solid var(--blue);
+  flex: none;
+}
+
+.disclaimer {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 72ch;
+  padding-inline: var(--s1);
+}
+
+@media (max-width: 720px) {
+  .findings {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Timeline */
+
+.timeline {
+  display: grid;
+  gap: var(--s4);
+}
+
+.tl-axis {
+  position: relative;
+  height: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tl-axis span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.tl-axis span:last-child {
+  transform: translateX(-100%);
+}
+
+.tl-body {
+  position: relative;
+  padding-top: var(--s2);
+}
+
+.tl-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s4);
+}
+
+.tl-row {
+  display: grid;
+  gap: 6px;
+}
+
+.tl-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px var(--s3);
+  font-size: 13px;
+}
+
+.tl-label {
+  font-weight: 600;
+}
+
+.tl-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Each lane is a strip of faint days, so a bar reads as a run of real calendar days. */
+.tl-lane {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, var(--paper-2) 0 8px, var(--paper) 8px 10px);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.tl-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  transform-origin: left center;
+}
+
+/* Deadlines are single day squares, the same unit as the logo. */
+.tl-dot {
+  position: absolute;
+  top: -1px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.tl-bar.tone-ok,
+.tl-dot.tone-ok {
+  background: var(--code);
+}
+
+.tl-bar.tone-info,
+.tl-dot.tone-info {
+  background: var(--blue);
+}
+
+.tl-bar.tone-warn,
+.tl-dot.tone-warn {
+  background: var(--warn);
+}
+
+.tl-bar.tone-bad,
+.tl-dot.tone-bad {
+  background: var(--alert);
+}
+
+.tl-bar.tone-mute,
+.tl-dot.tone-mute {
+  background: var(--line-strong);
+}
+
+.tl-today {
+  position: absolute;
+  top: 0;
+  bottom: -6px;
+  width: 0;
+  border-left: 1.5px dashed var(--ink);
+  transform-origin: top center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tl-today span {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  transform: translate(-50%, -2px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* Sources: a numbered list that matches the footnote markers. */
+
+.sources-head {
+  display: grid;
+  gap: 2px;
+}
+
+.sources-head h3 {
+  margin: 0;
+}
+
+.sources-head .small {
+  font-size: 13px;
+}
+
+.sources ol {
+  list-style: none;
+  margin: var(--s3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sources li {
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  scroll-margin-top: 88px;
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+}
+
+.sources li:hover {
+  background: var(--paper-2);
+}
+
+.sources li.open {
+  background: var(--paper-2);
+  border-color: var(--line);
+}
+
+.source-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  padding: 10px var(--s3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+}
+
+.source-num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink);
+  font-size: 11px;
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.sources li.open .source-num {
+  background: var(--blue);
+  box-shadow: none;
+  color: var(--paper);
+}
+
+.source-text {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.source-cite {
+  flex: none;
+  font-size: 12px;
+  color: var(--blue-deep);
+  white-space: nowrap;
+}
+
+.source-heading {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chev {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  transition: transform 180ms var(--ease-out);
+}
+
+.sources li.open .chev {
+  transform: rotate(90deg);
+}
+
+.source-body {
+  margin: 0;
+  padding: 0 var(--s3) var(--s3) calc(var(--s3) + 24px + var(--s3));
+}
+
+.source-body p {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  border-left: 2px solid var(--blue);
+  background: var(--paper);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+@media (max-width: 560px) {
+  .source-text {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .source-heading {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .source-body {
+    padding-left: var(--s3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chev,
+  .answer-pdf .icon {
+    transition: none;
+  }
+}
+
+/* Feedback */
+
+.results .feedback-bar {
+  display: grid;
+  gap: var(--s3);
+  padding: 10px 10px 10px var(--s5);
+  background: var(--paper-2);
+  box-shadow: none;
+  border-radius: 24px;
+}
+
+.feedback-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.feedback-prompt {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.feedback-actions .chip,
+.feedback-note .chip {
+  min-height: 30px;
+  font-size: 13px;
+}
+
+.feedback-status {
+  padding-right: var(--s3);
+  font-size: 13px;
+}
+
+.feedback-note {
+  display: flex;
+  gap: var(--s2);
+}
+
+.feedback-note input {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 14px;
+  transition: border-color 140ms var(--ease-out);
+}
+
+.feedback-note input:focus-visible {
+  border-color: var(--blue);
+  border-radius: 999px;
+}
+
+.feedback-note input::placeholder {
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .results .feedback-bar {
+    padding: var(--s4);
+    border-radius: 16px;
+  }
+
+  .feedback-note {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Notices */
+
+.notice {
+  display: grid;
+  gap: var(--s2);
+  border-radius: 16px;
+  padding: var(--s6);
+}
+
+.notice h3 {
+  gap: var(--s3);
+  margin-bottom: 2px;
+  font-size: 16px;
+}
+
+.notice p {
+  font-size: 15px;
+}
+
+.notice-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--alert-soft);
+  color: var(--alert);
+  box-shadow: inset 0 0 0 1px rgb(194 58 46 / 0.2);
+}
+
+.notice-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.notice-body {
+  padding-left: calc(28px + var(--s3));
+}
+
+.notice-body .muted {
+  font-size: 14px;
+}
+
+.countdown strong {
+  display: inline-block;
+  padding: 0 var(--s2);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-size: 1.05em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.notice .retry {
+  justify-self: start;
+  margin-top: var(--s2);
+  margin-left: calc(28px + var(--s3));
+}
+
+@media (max-width: 480px) {
+  .notice {
+    padding: var(--s5);
+  }
+
+  .notice-body {
+    padding-left: 0;
+  }
+
+  .notice .retry {
+    margin-left: 0;
+  }
+}

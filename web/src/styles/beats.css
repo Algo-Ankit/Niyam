@@ -1,0 +1,2496 @@
+/* Story beats 2 to 7: shared beat frame, section heads, in-view reveals and each beat's layout.
+   Sizes follow the dense scale: 15px body, 11px mono labels, 80px beat padding (56px on phones).
+   Motion: micro-interactions 120 to 200 ms, reveals 250 to 450 ms, staggers 30 to 60 ms, and
+   only transform and opacity ever animate. */
+
+/* Story beats: shared frame */
+
+.beat {
+  --beat-pad: 80px;
+  --beat-inset: clamp(8px, 1.25vw, 20px);
+  --beat-gap: 40px;
+  --beat-nav: 76px;
+  position: relative;
+  padding-block: var(--beat-pad);
+  scroll-margin-top: var(--beat-nav);
+  /* clip, not hidden: trims the moving plane lane at the page edge and keeps the pinned beat sticky. */
+  overflow-x: clip;
+}
+
+/* Tinted beats sit on a rounded sheet inset from the page edge, so the page reads as a stack of
+   calm panels instead of hard bands. No overflow clipping here: the How it works beat pins. */
+.beat-panel {
+  width: calc(100% - 2 * var(--beat-inset));
+  max-width: 1800px;
+  margin-inline: auto;
+  background: var(--paper-2);
+  border-radius: var(--radius-xl);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Section head: chapter label, display headline, one supporting line. Single column beats
+   center it; split layouts (How it works, Close) keep it at the start of their column. */
+.beat-head {
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+  max-width: 640px;
+}
+
+.beat-head-center {
+  max-width: 720px;
+  margin-inline: auto;
+  justify-items: center;
+  text-align: center;
+}
+
+.beat-head-center .beat-actions {
+  justify-content: center;
+}
+
+.beat-title {
+  font-size: clamp(28px, 3.2vw, 42px);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.beat-lede {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.beat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--s1);
+}
+
+/* Chapter label: a quiet pill, the cobalt square is the only colour in it. */
+.chapter {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--s2);
+  padding: 4px 12px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.5;
+  box-shadow: 0 4px 12px -10px rgb(10 22 48 / 0.35);
+}
+
+.chapter-square {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--blue);
+  flex: none;
+}
+
+.chapter-count {
+  color: var(--muted);
+}
+
+.chapter-sep {
+  width: 1px;
+  height: 10px;
+  background: var(--line-strong);
+}
+
+/* In-view reveal: items rise and fade in once, staggered by --rv. Transform and opacity only. */
+.reveal .rv {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 320ms var(--ease-out) calc(var(--rv, 0) * 45ms),
+    transform 420ms var(--ease-soft) calc(var(--rv, 0) * 45ms);
+}
+
+.reveal.is-in .rv {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 699px) {
+  .beat {
+    --beat-pad: 56px;
+    --beat-gap: 32px;
+  }
+
+  .beat-lede {
+    font-size: 15px;
+  }
+}
+
+/* Clouds: flat, light shapes near the top of a tinted panel, drifting only while on screen. */
+
+.clouds {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 360px;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  height: auto;
+  animation: cloud-drift 18s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.clouds.is-live .cloud {
+  animation-play-state: running;
+}
+
+.cloud-a {
+  top: 28px;
+  left: 5%;
+  width: 128px;
+}
+
+.cloud-b {
+  top: 92px;
+  right: 7%;
+  width: 104px;
+  animation-duration: 22s;
+  animation-delay: -7s;
+}
+
+.cloud-c {
+  top: 214px;
+  right: 19%;
+  width: 64px;
+  opacity: 0.8;
+  animation-duration: 26s;
+  animation-delay: -12s;
+}
+
+@keyframes cloud-drift {
+  to {
+    transform: translate3d(22px, 0, 0);
+  }
+}
+
+@media (max-width: 699px) {
+  .cloud-a {
+    top: 12px;
+    left: -24px;
+    width: 88px;
+  }
+
+  .cloud-b {
+    top: 18px;
+    right: -20px;
+    width: 72px;
+  }
+
+  .cloud-c {
+    display: none;
+  }
+}
+
+/* Beat 2: Tension. Thirteen clocks as luggage tags, then the compare slider. */
+
+.tags {
+  list-style: none;
+  max-width: 1000px;
+  margin: var(--beat-gap) auto 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+}
+
+/* Each tag drifts in from a small, slightly tilted offset and lands square. */
+.tag {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  min-height: 32px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 0 rgb(10 22 48 / 0.04), 0 6px 14px -10px rgb(10 22 48 / 0.3);
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translate3d(var(--from-x), var(--from-y), 0) rotate(var(--tilt));
+  transition:
+    opacity 260ms var(--ease-out) calc(var(--rv) * 30ms),
+    transform 380ms var(--ease-soft) calc(var(--rv) * 30ms),
+    border-color 160ms var(--ease-out);
+}
+
+.tags.is-in .tag {
+  opacity: 1;
+  transform: none;
+}
+
+.tag:hover {
+  border-color: var(--ink-2);
+}
+
+.tag-stub {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  flex: none;
+  padding: 0 10px 0 9px;
+  background: var(--sky-1);
+  border-right: 1px dashed var(--line-strong);
+  border-radius: 7px 0 0 7px;
+}
+
+.tag-hole {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+
+.tag-value {
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.tag-what {
+  align-self: center;
+  min-width: 0;
+  padding: 6px 12px 6px 10px;
+  color: var(--ink-2);
+}
+
+/* Compare: a guess over the computed answer, split by a draggable knob. */
+
+.compare {
+  max-width: 880px;
+  margin: 56px auto 0;
+  display: grid;
+  gap: var(--s4);
+}
+
+.compare-q {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  max-width: 60ch;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.compare-q .label {
+  font-size: 11px;
+}
+
+.compare-q-text {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.compare-stage {
+  position: relative;
+  min-height: 240px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--lift-strong);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.compare-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 28px clamp(24px, 4vw, 40px);
+}
+
+.compare-niyam {
+  justify-items: end;
+  text-align: right;
+  background: var(--paper);
+}
+
+.compare-niyam .compare-note {
+  max-width: 36ch;
+}
+
+/* The split moves two layers in opposite directions (a clip window and its content), both with
+   transform, so the guess stays put on screen while its visible edge follows the knob. */
+.compare-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translate3d(calc(var(--split) - 100%), 0, 0);
+}
+
+.compare-guess {
+  justify-items: start;
+  background: var(--alert-soft);
+  transform: translate3d(calc(100% - var(--split)), 0, 0);
+}
+
+/* A click away from the knob or an arrow key glides there; a drag follows the pointer exactly. */
+.compare-stage.is-glide .compare-clip,
+.compare-stage.is-glide .compare-guess,
+.compare-stage.is-glide .compare-handle {
+  transition: transform 160ms var(--ease-out);
+}
+
+.compare-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.compare-tag .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.compare-tag-niyam {
+  background: var(--code-soft);
+  color: var(--code);
+}
+
+.compare-tag-guess {
+  background: var(--paper);
+  color: var(--alert);
+  box-shadow: inset 0 0 0 1px rgb(194 58 46 / 0.25);
+}
+
+.compare-answer {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.compare-guess .compare-answer {
+  color: var(--alert);
+}
+
+.compare-guess s {
+  text-decoration-thickness: 2px;
+}
+
+.compare-note {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 34ch;
+}
+
+.compare-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--alert);
+}
+
+.compare-flag .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* A full size layer whose left edge is the split line, moved with transform only. */
+.compare-handle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate3d(var(--split), 0, 0);
+}
+
+.compare-handle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--ink);
+}
+
+/* The knob is the focusable slider; pointer input is taken by the stage around it. */
+.compare-knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    var(--lift-strong);
+  transition: transform 160ms var(--ease-out);
+}
+
+.compare-knob .icon {
+  width: 12px;
+  height: 12px;
+  margin-inline: -1px;
+}
+
+.compare-knob-left {
+  transform: scaleX(-1);
+}
+
+.compare-stage:hover .compare-knob {
+  transform: scale(1.06);
+}
+
+.compare-stage.is-dragging .compare-knob {
+  transform: scale(0.94);
+}
+
+.compare-knob:focus-visible {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 5px var(--blue);
+}
+
+.compare-hint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Too narrow to read two overlapping answers: stack them, guess first, and drop the slider. */
+@media (max-width: 599px) {
+  .compare {
+    margin-top: 40px;
+  }
+
+  .compare-stage {
+    min-height: 0;
+    display: grid;
+    cursor: auto;
+    touch-action: auto;
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+
+  .compare-panel,
+  .compare-clip,
+  .compare-guess {
+    position: static;
+    transform: none;
+  }
+
+  .compare-panel {
+    padding: var(--s5);
+  }
+
+  .compare-clip {
+    order: -1;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .compare-niyam {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .compare-handle,
+  .compare-hint {
+    display: none;
+  }
+}
+
+/* Beat 3: Turn */
+
+.weeks {
+  --spread: 1;
+  max-width: 960px;
+  margin: var(--beat-gap) auto 0;
+  padding: var(--s6);
+  display: grid;
+  gap: 18px;
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--lift);
+}
+
+.weeks-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.weeks-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.weeks-legend .wk.on {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  opacity: 1;
+  transform: none;
+}
+
+.weeks-key-line {
+  display: inline-block;
+  height: 12px;
+  border-left: 1.5px dashed var(--ink);
+}
+
+.weeks-row {
+  display: grid;
+  gap: 10px;
+}
+
+.weeks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px var(--s4);
+}
+
+.weeks-title {
+  font-weight: 650;
+  font-size: 15px;
+}
+
+.weeks-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.weeks-date {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.weeks-meta .pill {
+  font-size: 12px;
+  padding: 2px 9px;
+}
+
+.weeks-lane {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: 3px;
+}
+
+.wk {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Loose (offset by dx, dy, r, scaled by --spread on small screens) until the timeline settles,
+   then each square eases into its week, row by row, left to right. */
+.wk.on {
+  box-shadow: none;
+  opacity: 0.4;
+  transform: translate3d(calc(var(--dx) * var(--spread)), calc(var(--dy) * var(--spread)), 0) rotate(var(--r));
+  transition:
+    transform 420ms var(--ease-soft) var(--d, 0ms),
+    opacity 240ms var(--ease-out) var(--d, 0ms);
+}
+
+.weeks.is-settled .wk.on {
+  opacity: 1;
+  transform: none;
+}
+
+.wk.tone-ok {
+  background: var(--code);
+}
+
+.wk.tone-info {
+  background: var(--blue);
+}
+
+.wk.tone-warn {
+  background: var(--warn);
+}
+
+.wk.tone-bad {
+  background: var(--alert);
+}
+
+.wk.tone-mute {
+  background: var(--line-strong);
+}
+
+/* The day asked draws down after the squares land, so the eye ends on today. */
+.weeks-today {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: calc((var(--at) + 0.5) / var(--weeks) * 100%);
+  border-left: 1.5px dashed var(--ink);
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 360ms var(--ease-soft) calc(520ms + var(--row, 0) * 50ms);
+}
+
+.weeks.is-settled .weeks-today {
+  transform: none;
+}
+
+.weeks-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 699px) {
+  .weeks {
+    --spread: 0.4;
+    padding: var(--s4);
+    gap: var(--s4);
+  }
+
+  .weeks-lane {
+    gap: 1px;
+  }
+
+  /* About four pixels per week on a phone: taller bars keep each lane readable. */
+  .weeks-lane .wk {
+    aspect-ratio: auto;
+    height: 12px;
+    border-radius: 1px;
+  }
+}
+
+/* Beat 4: How it works. A flight route of six gates. Stacked by default (a vertical dotted
+   route of cards); pinned with a moving plane on wide, tall screens with motion allowed. */
+
+.beat-how {
+  padding-block: 0;
+}
+
+.how-grid {
+  display: grid;
+  gap: var(--beat-gap);
+  padding-block: var(--beat-pad);
+}
+
+.how-top {
+  display: grid;
+  gap: var(--s5);
+}
+
+.how-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s4);
+}
+
+.how-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) 18px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.how-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.gate-key {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1.5px solid var(--ink);
+}
+
+.gate-key.code {
+  background: var(--ink);
+}
+
+.gate-key.search {
+  border-style: dashed;
+}
+
+.how-counter,
+.how-track {
+  display: none;
+}
+
+.how-route {
+  position: relative;
+  max-width: 760px;
+}
+
+.how-stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+
+.how-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 14px;
+}
+
+/* The dotted route runs from each gate down to the next one. */
+.how-stage::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 42px;
+  bottom: -8px;
+  border-left: 2px dotted var(--line-strong);
+}
+
+.how-stage:last-child::before {
+  display: none;
+}
+
+.how-stage-head {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 36px;
+  font-size: 16px;
+}
+
+.gate {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  transition:
+    border-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.who-code .gate {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.who-search .gate {
+  border-style: dashed;
+}
+
+.gate-n {
+  font-size: 12px;
+}
+
+/* The cleared stamp: shown only on the pinned route, once the plane has left the gate. */
+.gate-stamp {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--code);
+  color: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper);
+  opacity: 0;
+  transform: scale(1.15);
+}
+
+.gate-stamp .icon {
+  width: 10px;
+  height: 10px;
+}
+
+.how-stage-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.how-stage-label {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.how-stage-who {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.how-stage-body {
+  grid-column: 2;
+  padding-top: var(--s2);
+}
+
+.how-card {
+  display: grid;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+}
+
+.how-card-stub {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px var(--s5);
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+/* The gate number is already on the route in the stacked list. */
+.how-card-stub .label {
+  display: none;
+}
+
+.how-note {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.how-card-main {
+  display: grid;
+  gap: 10px;
+  padding: 14px var(--s5) 18px;
+}
+
+.how-card-main > .label {
+  font-size: 11px;
+}
+
+/* Pinned flight route. The list and its items become display: contents, so every gate head
+   lands in row 1 of a six column grid and every card stacks in the single cell of row 2.
+   Changing gate moves the plane, fills the rail and cross-fades the cards; nothing reflows. */
+@media (min-width: 1100px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .how-pin {
+    height: 300vh;
+  }
+
+  .how-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-top: var(--beat-nav);
+    display: grid;
+    align-items: center;
+  }
+
+  .how-grid {
+    gap: var(--s6);
+    padding-block: var(--s2) var(--s4);
+  }
+
+  .how-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s8);
+  }
+
+  .how-top .beat-head {
+    max-width: 780px;
+  }
+
+  .how-top .beat-title {
+    font-size: clamp(28px, 2.8vw, 40px);
+  }
+
+  .how-top .beat-lede {
+    max-width: 70ch;
+  }
+
+  .how-meta {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .how-counter {
+    display: flex;
+    align-items: baseline;
+    color: var(--muted);
+    font-size: 13px;
+    overflow: hidden;
+  }
+
+  .how-counter-now {
+    display: inline-block;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--ink);
+    animation: counter-in 200ms var(--ease-out);
+  }
+
+  .how-route {
+    max-width: none;
+    margin-top: 26px;
+  }
+
+  /* Dotted route between the first and last gate centres; the ink fill scales from scroll. */
+  .how-track {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    top: 17px;
+    left: calc(100% / 12);
+    right: calc(100% / 12);
+    height: 0;
+    border-top: 2px dotted var(--line-strong);
+  }
+
+  .how-track-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -2px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ink);
+    transform-origin: left;
+  }
+
+  /* A full width lane whose left edge is the plane's spot, moved with transform only. */
+  .how-plane-lane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -44px;
+    height: 24px;
+  }
+
+  .how-plane {
+    position: absolute;
+    left: -11px;
+    top: 0;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+  }
+
+  .how-plane .icon {
+    width: 18px;
+    height: 18px;
+    transform: rotate(45deg);
+  }
+
+  .how-stages {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    row-gap: var(--s6);
+    column-gap: 0;
+  }
+
+  .how-stage {
+    display: contents;
+  }
+
+  .how-stage::before {
+    display: none;
+  }
+
+  .how-stage-head {
+    grid-row: 1;
+    flex-direction: column;
+    gap: var(--s2);
+    padding-inline: var(--s2);
+    text-align: center;
+    font-size: 15px;
+  }
+
+  .how-stage:nth-child(1) .how-stage-head {
+    grid-column: 1;
+  }
+
+  .how-stage:nth-child(2) .how-stage-head {
+    grid-column: 2;
+  }
+
+  .how-stage:nth-child(3) .how-stage-head {
+    grid-column: 3;
+  }
+
+  .how-stage:nth-child(4) .how-stage-head {
+    grid-column: 4;
+  }
+
+  .how-stage:nth-child(5) .how-stage-head {
+    grid-column: 5;
+  }
+
+  .how-stage:nth-child(6) .how-stage-head {
+    grid-column: 6;
+  }
+
+  /* Heads reveal here, since display: contents items have no box of their own to move. */
+  .how-stages.reveal .how-stage-head {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition:
+      opacity 300ms var(--ease-out) calc(var(--rv, 0) * 45ms),
+      transform 400ms var(--ease-soft) calc(var(--rv, 0) * 45ms);
+  }
+
+  .how-stages.reveal.is-in .how-stage-head {
+    opacity: 1;
+    transform: none;
+  }
+
+  .how-stage-name {
+    flex-direction: column;
+    gap: var(--s1);
+  }
+
+  .how-stage .how-stage-label {
+    color: var(--muted);
+    transition: color 160ms var(--ease-out);
+  }
+
+  .how-stage.is-active .how-stage-label,
+  .how-stage.is-done .how-stage-label {
+    color: var(--ink);
+  }
+
+  .how-stage.is-active .gate {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px var(--blue-soft);
+  }
+
+  .who-ai.is-active .gate,
+  .who-search.is-active .gate {
+    color: var(--blue);
+  }
+
+  .who-code.is-active .gate {
+    background: var(--blue);
+  }
+
+  /* The stamp lands with a quick press once the gate is cleared. */
+  .how-stage.is-done .gate-stamp {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 120ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  /* A short dashed drop joins the current gate to its card. */
+  .how-stage.is-active .how-stage-head::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 4px);
+    height: calc(var(--s6) - 8px);
+    border-left: 1.5px dashed var(--ink);
+    animation: drop-in 200ms var(--ease-out);
+    transform-origin: top;
+  }
+
+  .how-stage-body {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(840px, 100%);
+    padding-top: 0;
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    pointer-events: none;
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+
+  .how-stage.is-active .how-stage-body {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  /* The card becomes a ticket: a stub with the stage's job, a perforation, then its output. */
+  .how-card {
+    grid-template-columns: 236px minmax(0, 1fr);
+    min-height: 196px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--lift-strong);
+  }
+
+  .how-card-stub {
+    padding: 22px var(--s6);
+    border-bottom: 0;
+    border-right: 1px dashed var(--line-strong);
+    overflow: visible;
+  }
+
+  .how-card-stub .label {
+    display: block;
+    font-size: 11px;
+  }
+
+  .how-card-stub::before,
+  .how-card-stub::after {
+    content: '';
+    position: absolute;
+    right: -9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--paper-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .how-card-stub::before {
+    top: -10px;
+  }
+
+  .how-card-stub::after {
+    bottom: -10px;
+  }
+
+  .how-note {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .how-card-main {
+    align-content: start;
+    padding: 22px var(--s6);
+  }
+}
+
+@keyframes counter-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 60%, 0);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Stage output inside the gate cards (StageOutput). */
+
+.out {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.out-fields {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--s3) var(--s5);
+}
+
+.out-fields div {
+  display: grid;
+  gap: 2px;
+}
+
+.out-fields dt {
+  font-size: 11px;
+}
+
+.out-fields dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.out-aside {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.out-big {
+  display: grid;
+  gap: 6px;
+}
+
+.out-big .label {
+  font-size: 11px;
+}
+
+.out-big .mono {
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.out-big .cite {
+  justify-self: start;
+  margin: 0;
+  font-size: 13px;
+}
+
+.out-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.out-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-block: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.out-list .mono {
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.out-cites {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.out-cites .cite {
+  margin: 0;
+  font-size: 12px;
+}
+
+.out-cites .cite.is-cited {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.out-quote blockquote {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--line-strong);
+}
+
+.out-quote p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.fn-mark {
+  margin-left: 2px;
+  font-size: 10px;
+  line-height: 0;
+  color: var(--blue-deep);
+}
+
+.fn-note {
+  display: flex;
+  gap: 6px;
+  padding-left: var(--s4);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.out-checks {
+  list-style: none;
+  padding: 0;
+  gap: var(--s2);
+  font-size: 14px;
+}
+
+.out-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+.out-checks .icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  flex: none;
+}
+
+.out-checks .ok .icon {
+  color: var(--code);
+}
+
+.out-checks .bad {
+  color: var(--alert);
+}
+
+/* Beat 5: Measured */
+
+.proof-grid {
+  max-width: 1040px;
+  margin: var(--beat-gap) auto 0;
+  display: grid;
+  gap: var(--s3);
+}
+
+.proof-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+}
+
+.proof-stat {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: var(--s5) 22px;
+  background: var(--paper-2);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.proof-number {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: clamp(40px, 3.6vw, 52px);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.proof-of {
+  font-family: var(--font-body);
+  font-size: 0.32em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* The bar is the same ratio as the number, so a miss shows as a gap, not only as a digit. */
+.proof-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.proof-bar span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms var(--ease-soft) calc(var(--rv, 0) * 60ms + 80ms);
+}
+
+.proof-grid.is-in .proof-bar span {
+  transform: scaleX(var(--ratio));
+}
+
+.proof-what {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.proof-ref {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.proof-side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px var(--s8);
+  padding: var(--s4) 22px;
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--lift);
+}
+
+.proof-side-item {
+  display: grid;
+  gap: 2px;
+}
+
+.proof-side-item .label {
+  font-size: 11px;
+}
+
+.proof-snapshot {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  font-size: 15px;
+}
+
+.proof-caveat {
+  font-size: 13px;
+}
+
+.proof-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.proof-link .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Departures board: an ink panel of flip tiles, one row per dated finding. */
+
+.board {
+  max-width: 1040px;
+  margin: var(--s3) auto 0;
+  padding: 18px 22px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift-strong);
+}
+
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s3);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.board-title,
+.board-asof {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.board-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: #d6def2;
+}
+
+.board-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--sky-2);
+}
+
+.board-asof {
+  color: #aeb9d6;
+}
+
+.board-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.board-table thead th {
+  padding: 12px var(--s4) 6px 0;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9eabcb;
+}
+
+.board-table tbody th,
+.board-table tbody td {
+  padding: 10px var(--s4) 10px 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.board-table tr > :last-child {
+  padding-right: 0;
+}
+
+.board-table .col-date,
+.board-table .col-paragraph,
+.board-table .col-status {
+  white-space: nowrap;
+}
+
+.board-label {
+  display: none;
+}
+
+.flaps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #eef3ff;
+}
+
+.col-date .flaps,
+.col-paragraph .flaps,
+.col-status .flaps {
+  flex-wrap: nowrap;
+}
+
+/* Citations keep their case: (f) and (F) are not the same paragraph label. */
+.col-paragraph .flaps {
+  text-transform: none;
+  color: #c9d5f5;
+}
+
+.col-status.tone-ok .flaps {
+  color: #7fe0bf;
+}
+
+.col-status.tone-info .flaps {
+  color: #a9bdff;
+}
+
+.col-status.tone-warn .flaps {
+  color: #ffd08a;
+}
+
+.col-status.tone-bad .flaps {
+  color: #ffaaa1;
+}
+
+.flap-word {
+  display: inline-flex;
+  gap: 1px;
+  perspective: 240px;
+}
+
+.flap-word i {
+  position: relative;
+  display: inline-block;
+  padding: 4px 1.5px;
+  border-radius: 2px;
+  background: #17264d;
+  font-style: normal;
+  text-align: center;
+  transform-origin: 50% 50%;
+}
+
+/* The split line across each tile. */
+.flap-word i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgb(10 22 48 / 0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board .flap-word i {
+    transform: rotateX(90deg);
+    opacity: 0;
+  }
+
+  .board.is-in .flap-word i {
+    animation: flap 180ms var(--ease-out) var(--d, 0ms) both;
+  }
+}
+
+@keyframes flap {
+  0% {
+    transform: rotateX(90deg);
+    opacity: 0.3;
+  }
+  70% {
+    transform: rotateX(-14deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.activity {
+  max-width: 1040px;
+  margin: var(--s3) auto 0;
+  display: grid;
+  gap: var(--s4);
+  border-radius: var(--radius-lg);
+}
+
+.activity-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.demo-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.activity-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 13px;
+  color: var(--code);
+}
+
+.activity-counters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--s4);
+}
+
+.activity-counters li {
+  display: grid;
+}
+
+.activity-counters .mono {
+  font-size: 22px;
+}
+
+.activity-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s1);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 999px) {
+  .board-table .col-paragraph {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .proof-side {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+
+@media (max-width: 759px) {
+  .proof-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* On phones each finding is a two line row: the date, then the rule beside its status. */
+@media (max-width: 599px) {
+  .board {
+    padding: var(--s4) var(--s4) var(--s1);
+  }
+
+  .board-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .board-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s2) var(--s3);
+    padding-block: var(--s3);
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .board-table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .board-table tbody th,
+  .board-table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .board-table .col-date {
+    grid-column: 1 / -1;
+  }
+
+  .board-table .col-rule {
+    grid-column: 1;
+  }
+
+  .board-table .col-status {
+    grid-column: 2;
+  }
+
+  .flaps {
+    font-size: 11px;
+  }
+}
+
+/* Beat 6: the real answer screen, framed as a boarding pass over a sky photo. */
+
+.window-stage {
+  position: relative;
+  isolation: isolate;
+  max-width: 960px;
+  margin: var(--beat-gap) auto 0;
+  padding: clamp(12px, 4vw, 44px);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--sky-2);
+}
+
+.window-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A pale veil keeps the sky calm and the pass the brightest thing in the frame. */
+.window-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(238 243 255 / 0.3), rgb(238 243 255 / 0.6));
+  pointer-events: none;
+}
+
+.window {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 30px 60px -30px rgb(10 22 48 / 0.55);
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 360ms var(--ease-out),
+    transform 450ms var(--ease-soft);
+}
+
+.window.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* The pass stub on a faint guilloche of overlapping sine waves, drawn crisp, never blurred. */
+.pass-head {
+  display: grid;
+  gap: 14px;
+  padding: var(--s4) 22px 18px;
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24'%3E%3Cg fill='none' stroke-width='0.75'%3E%3Cpath d='M0 12C15 0 45 0 60 12S105 24 120 12' stroke='%23d9e6ff'/%3E%3Cpath d='M0 12C15 24 45 24 60 12S105 0 120 12' stroke='%23e3e8f2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 24px;
+}
+
+.pass-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.pass-code {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.pass-route {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pass-route-line {
+  position: relative;
+  flex: 0 1 140px;
+  min-width: 48px;
+  height: 0;
+  border-top: 1.5px dotted var(--line-strong);
+}
+
+.pass-route-line .icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -8px 0 0 -7px;
+  padding: 1px;
+  background: var(--paper);
+  color: var(--ink);
+  transform: rotate(45deg);
+}
+
+.window.is-in .pass-route-line .icon {
+  animation: pass-fly 450ms var(--ease-soft) 200ms both;
+}
+
+@keyframes pass-fly {
+  from {
+    opacity: 0;
+    transform: translate3d(-48px, 0, 0) rotate(45deg);
+  }
+}
+
+.window-tag {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.pass-fields {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px var(--s5);
+}
+
+.pass-fields div {
+  display: grid;
+  gap: 2px;
+}
+
+.pass-fields dt {
+  font-size: 11px;
+}
+
+.pass-fields dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* The tear line between the stub and the answer. */
+.pass-tear {
+  height: 0;
+  border-top: 1.5px dashed var(--line-strong);
+}
+
+.window-body {
+  max-height: min(720px, 76vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(12px, 2vw, 24px);
+  display: grid;
+  gap: var(--s4);
+  background: var(--paper-2);
+}
+
+.window-body:focus-visible {
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+/* The question reads as the message the student sent: a dark bubble on the right. */
+.window-ask {
+  justify-self: end;
+  max-width: min(560px, 100%);
+  display: grid;
+  gap: 2px;
+  padding: var(--s3) var(--s4);
+  border-radius: 18px 18px 6px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--lift);
+}
+
+.window-ask .label {
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.window-typed {
+  font-size: 15px;
+  min-height: 1.55em;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--paper);
+  animation: live-blink 0.9s steps(1, end) infinite;
+}
+
+@media (max-width: 759px) {
+  .pass-route {
+    display: none;
+  }
+
+  .pass-brand {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 599px) {
+  .pass-head {
+    padding: 14px var(--s4) var(--s4);
+  }
+
+  .pass-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pass-fields dd {
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  .window-body {
+    max-height: min(640px, 76vh);
+  }
+}
+
+/* Beat 7: Questions. The questions first, then the comparison at the full content width. */
+
+.faq-stack {
+  max-width: 1120px;
+  margin: var(--beat-gap) auto 0;
+  display: grid;
+  gap: var(--s10);
+}
+
+.faq-list {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+  display: grid;
+  gap: var(--s2);
+}
+
+.faq {
+  border-radius: 16px;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.faq[open] {
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    var(--lift);
+}
+
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s4);
+  padding: 14px 18px;
+  border-radius: 16px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: color 160ms var(--ease-out);
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary:hover {
+  color: var(--blue-deep);
+}
+
+.faq summary:focus-visible {
+  border-radius: 16px;
+}
+
+/* A plus that turns into a minus: the vertical bar collapses while the button turns half way. */
+.faq-toggle {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: transform 200ms var(--ease-out);
+}
+
+.faq-toggle::before,
+.faq-toggle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.faq-toggle::after {
+  transform: rotate(90deg);
+  transition: transform 200ms var(--ease-out);
+}
+
+.faq[open] .faq-toggle {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+  transform: rotate(180deg);
+}
+
+.faq[open] .faq-toggle::after {
+  transform: rotate(90deg) scaleX(0);
+}
+
+.faq-body {
+  padding: 0 18px var(--s4);
+}
+
+.faq[open] .faq-body {
+  animation: faq-in 260ms var(--ease-out) both;
+}
+
+.faq-body p {
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 66ch;
+}
+
+@keyframes faq-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.compare-table {
+  display: grid;
+  gap: 14px;
+  padding: var(--s6);
+  background: var(--paper);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--lift-strong);
+}
+
+.compare-table-head .label {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Fixed columns: the row label takes 28%, each option 18%, so no cell stacks word by word. */
+.compare-table table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.compare-table .col-label {
+  width: 28%;
+}
+
+.compare-table .col-option {
+  width: 18%;
+}
+
+.compare-table th,
+.compare-table td {
+  text-align: left;
+  padding: var(--s3) 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.compare-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.compare-table thead th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  vertical-align: bottom;
+}
+
+.compare-table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.compare-table td {
+  color: var(--ink-2);
+}
+
+/* The Niyam column reads as one raised strip with rounded ends. */
+.compare-table .is-niyam {
+  background: var(--blue-soft);
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: #d3ddfb;
+}
+
+.compare-table thead .is-niyam {
+  color: var(--blue-deep);
+  border-radius: 12px 12px 0 0;
+}
+
+.compare-table tbody tr:last-child .is-niyam {
+  border-radius: 0 0 12px 12px;
+}
+
+/* One card per option on phones, holding the same claims as the table. */
+.option-cards {
+  display: none;
+}
+
+.option-card {
+  padding: var(--s4) 18px;
+  border-radius: 16px;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.option-card.is-niyam {
+  background: var(--blue-soft);
+  box-shadow: inset 0 0 0 1px #c8d5fb;
+}
+
+.option-name {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.option-card.is-niyam .option-name {
+  color: var(--blue-deep);
+}
+
+.option-card dl {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.option-card dl div {
+  display: grid;
+  gap: 2px;
+}
+
+.option-card dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.option-card dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.compare-table-foot {
+  font-size: 13px;
+}
+
+@media (max-width: 1023px) {
+  .compare-table table {
+    font-size: 13px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 759px) {
+  .compare-table {
+    padding: var(--s4);
+    border-radius: var(--radius-lg);
+  }
+
+  .table-wide {
+    display: none;
+  }
+
+  .option-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 519px) {
+  .option-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  .faq summary {
+    padding: 14px var(--s4);
+  }
+
+  .faq-body {
+    padding: 0 var(--s4) var(--s4);
+  }
+}
+
+/*
+ * Story photos (components/media/Photo, files in STORY_PHOTOS). Two placements, both inside a
+ * beat's .wrap and both capped at the stage width so photos never outrun the text above them.
+ *  .beat-photo       one wide band: 21:9 on wide screens, 16:10 on tablets, 4:3 on phones.
+ *  .beat-photo-duo   a pair: a square photo and a 2:1 photo of equal height on wide screens,
+ *                    two 4:5 portraits side by side on phones.
+ *  .beat-photo-lead  added to .beat-photo when the band opens a beat above its head.
+ * The frames crop with object-fit: cover; each photo's `position` keeps its subject in view.
+ */
+.beat-photo,
+.beat-photo-duo {
+  max-width: 1040px;
+  margin: var(--beat-gap) auto 0;
+}
+
+.beat-photo .photo-frame {
+  aspect-ratio: 21 / 9;
+}
+
+.beat-photo-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--s4);
+}
+
+.beat-photo-duo > .photo:first-child .photo-frame {
+  aspect-ratio: 1;
+}
+
+.beat-photo-duo > .photo:last-child .photo-frame {
+  aspect-ratio: 2 / 1;
+}
+
+/* After a head the photo follows the lede closely; a lead photo opens the beat above its head. */
+.beat-head + .beat-photo,
+.beat-head + .beat-photo-duo {
+  margin-top: var(--s10);
+}
+
+.beat-photo.beat-photo-lead {
+  margin: 0 auto var(--s10);
+}
+
+@media (max-width: 899px) {
+  .beat-photo .photo-frame {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 599px) {
+  .beat-photo .photo-frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .beat-photo-duo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s3);
+  }
+
+  .beat-photo-duo > .photo:first-child .photo-frame,
+  .beat-photo-duo > .photo:last-child .photo-frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Two narrow portraits leave no room for a tag; the beat's headline carries the message. */
+  .beat-photo-duo .photo-caption {
+    display: none;
+  }
+
+  .beat-photo-duo .photo-frame {
+    border-radius: var(--radius-md);
+  }
+}
+
+/* Reduced motion: every beat rests in its final, ordered, fully readable state. */
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .rv,
+  .tag,
+  .window,
+  .wk.on,
+  .weeks-today {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .cloud,
+  .caret,
+  .faq[open] .faq-body,
+  .window.is-in .pass-route-line .icon {
+    animation: none;
+  }
+
+  .proof-bar span {
+    transform: scaleX(var(--ratio));
+    transition: none;
+  }
+
+  .faq-toggle,
+  .faq-toggle::after,
+  .compare-knob,
+  .compare-stage.is-glide .compare-clip,
+  .compare-stage.is-glide .compare-guess,
+  .compare-stage.is-glide .compare-handle {
+    transition: none;
+  }
+}
