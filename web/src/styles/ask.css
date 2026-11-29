@@ -297,6 +297,20 @@
   color: var(--muted);
 }
 
+/* Character count for the Self prompt box; turns amber in the last tenth of the limit. */
+.pp-count {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+
+.pp-count.is-near {
+  color: var(--warn);
+}
+
 .pp-main {
   min-width: 0;
 }

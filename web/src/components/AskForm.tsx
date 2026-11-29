@@ -397,7 +397,11 @@ function RecordForm({
   const freeField = (
     <div className={freeError ? 'pp-field pp-free has-error' : 'pp-field pp-free'} style={{ '--n': 0 } as CSSProperties}>
       <label htmlFor="message" className="pp-label">
-        Your question
+        <span>Your question</span>
+        {/* The server accepts at most MAX characters; maxLength already enforces it, so the count is visual only. */}
+        <span className={message.length >= MAX * 0.9 ? 'pp-count is-near' : 'pp-count'} aria-hidden="true">
+          {message.length}/{MAX}
+        </span>
       </label>
       <textarea
         id="message"
