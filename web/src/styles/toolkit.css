@@ -1,6 +1,6 @@
 /*
  * Student toolkit (components/story/Toolkit.tsx), story beat 7. A segmented tab row in the same
- * style as the hero card's Guided / Free text toggle (paper-2 track, white thumb), then one panel.
+ * style as the hero card's Self prompt / Guided toggle (paper-2 track, white thumb), then one panel.
  * Each tool brings its own card and stylesheet; this file only sets the frame they share: the
  * stage width (960px, so the tracker gets its two column layout), the tab row, the panel focus
  * ring and the stack for the two employer cards. Motion: the thumb slides (transform, through

@@ -1,11 +1,11 @@
 /*
- * The question box: the hero's Niyam student work record card (Guided or Free text, and the in
+ * The question box: the hero's Niyam student work record card (Self prompt or Guided, and the in
  * place scan), the follow-up form, the conversation line and earlier turns.
  *
  * The card borrows the shape of a travel visa foil, as inspiration only: a colored header band
- * over a sky photo, a toolbar with the Guided or Free text toggle, a photo slot holding the Niyam
+ * over a sky photo, a toolbar with the Self prompt or Guided toggle, a photo slot holding the Niyam
  * mark, a two column grid of mono uppercase 11px labels over 15px values, a faint guilloche and a
- * ghost of the mark, round ink stamps, a two line machine readable style strip and the line
+ * ghost of the mark, round ink stamps and one centered line,
  * "Niyam work record. Not an official document." No seals, flags, official names or numbers.
  * Motion: micro-interactions 120 to 200 ms, reveals 220 to 400 ms, transform and opacity only.
  */
@@ -81,7 +81,6 @@
 .pp-bar,
 .pp-body,
 .pp-slot,
-.pp-mrz,
 .pp-fine {
   position: relative;
   z-index: 1;
@@ -133,7 +132,7 @@
   text-overflow: ellipsis;
 }
 
-/* Toolbar: the Guided or Free text toggle, and the ask date. */
+/* Toolbar: the Self prompt or Guided toggle, and the ask date. */
 
 .pp-bar {
   display: flex;
@@ -168,7 +167,7 @@
   transition: transform var(--dur-base) var(--ease-soft);
 }
 
-.pp-mode[data-mode='free'] .pp-mode-thumb {
+.pp-mode[data-mode='guided'] .pp-mode-thumb {
   transform: translateX(100%);
 }
 
@@ -669,32 +668,16 @@
   color: var(--warn);
 }
 
-/* Machine readable style strip and the fine print. */
-
-.pp-mrz {
-  display: grid;
-  gap: 2px;
-  margin: 0 var(--pp-pad);
-  padding-top: 10px;
-  border-top: 1px dashed var(--line-strong);
-  font-family: var(--font-mono);
-  font-size: min(13px, calc((100cqi - 2 * var(--pp-pad)) / 29));
-  line-height: 1.35;
-  letter-spacing: 0.1em;
-  color: var(--ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.pp-mrz span {
-  overflow: hidden;
-}
+/* The closing line, centered under a dashed rule. */
 
 .pp-fine {
-  padding: 6px var(--pp-pad) 14px;
+  margin: 0 var(--pp-pad);
+  padding: 12px 0 14px;
+  border-top: 1px dashed var(--line-strong);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.4;
+  text-align: center;
   color: var(--muted);
 }
 
@@ -917,7 +900,7 @@
   }
 
   .pp-fine {
-    padding: 6px var(--pp-pad) 12px;
+    padding: 10px 0 12px;
   }
 }
 

@@ -2,8 +2,8 @@
  * AskForm: the question box.
  * - Hero (first question): a Niyam student work record card laid out like a travel visa foil
  *   (components/passport/PassportCard). A segmented toggle at the top picks how to ask:
- *   "Guided" (one of four topics plus one to three dates, a yes box where the rule needs it and an
- *   optional note) or "Free text" (one text box). Guided fields are composed into one plain
+ *   "Self prompt" (one text box, the default) or "Guided" (one of four topics plus one to three
+ *   dates, a yes box where the rule needs it and an optional note). Guided fields are composed into one plain
  *   English message (components/passport/record.ts). Helper text stays hidden until the student
  *   tries to submit. After the first question is sent, the same card is scanned in place: it
  *   reads the scan state from HeroScanContext (set by App) and shows the six stage stamps as real
@@ -30,13 +30,10 @@ import {
   TOPICS,
   canCompose,
   composeMessage,
-  datesInText,
   fieldErrors,
   fieldOrder,
   fieldsFromValues,
-  mrzLines,
   topicById,
-  typedDates,
   valuesFromFields,
   type DateKey,
   type FieldKey,
@@ -97,7 +94,7 @@ function ModeToggle({ mode, disabled, onChange }: { mode: Mode; disabled: boolea
   return (
     <div className="pp-mode" role="radiogroup" aria-label="How to ask" data-mode={mode} aria-disabled={disabled || undefined}>
       <span className="pp-mode-thumb" aria-hidden="true" />
-      {(['guided', 'free'] as const).map((m) => (
+      {(['free', 'guided'] as const).map((m) => (
         <label key={m} className={m === mode ? 'pp-mode-opt is-active' : 'pp-mode-opt'}>
           <input
             type="radio"
@@ -108,14 +105,14 @@ function ModeToggle({ mode, disabled, onChange }: { mode: Mode; disabled: boolea
             disabled={disabled}
             onChange={() => onChange(m)}
           />
-          {m === 'guided' ? 'Guided' : 'Free text'}
+          {m === 'guided' ? 'Guided' : 'Self prompt'}
         </label>
       ))}
     </div>
   )
 }
 
-/* The hero card: guided fields or free text, scanned in place once sent. */
+/* The hero card: a self prompt box or guided fields, scanned in place once sent. */
 function RecordForm({
   busy,
   blockedSeconds,
@@ -129,7 +126,7 @@ function RecordForm({
   guidedExtra,
 }: Props) {
   const scan = useHeroScan()
-  const [mode, setMode] = useState<Mode>('guided')
+  const [mode, setMode] = useState<Mode>('free')
   const [topicId, setTopicId] = useState<TopicId>(() => valuesFromFields(initialFields).topicId ?? 'opt')
   const [values, setValues] = useState<Values>(() => valuesFromFields(initialFields).values)
   const [touched, setTouched] = useState<ReadonlySet<FieldKey>>(new Set())
@@ -216,10 +213,6 @@ function RecordForm({
   const errorFor = (key: FieldKey) =>
     attempted || (touched.has(key) && values[key] !== '' && values[key] !== false) ? errors[key] : undefined
 
-  const mrz =
-    mode === 'guided'
-      ? mrzLines(topic.code, typedDates(topic, values), topic.fiscalYear && /^\d{4}$/.test(values.fiscalYear) ? `FY${values.fiscalYear}` : '')
-      : mrzLines('QUESTION', datesInText(message))
   const askedOn = formatDate(scan.asOf ?? today)
 
   // --n orders the one time highlight that runs across the fields while the card is scanned.
@@ -489,7 +482,6 @@ function RecordForm({
           </>
         }
         stamps={stamps}
-        mrz={mrz}
         askedOn={askedOn}
       >
         <div className="pp-pane" key={mode}>

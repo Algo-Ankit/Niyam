@@ -5,7 +5,6 @@
  * optional yes box and an optional short note. composeMessage turns the filled fields into the
  * one English "message" string that AskForm passes to onAsk; nothing else leaves the card. Dates
  * are sent as YYYY-MM-DD, which the extract stage reads exactly.
- * mrzLines builds the card's machine readable style strip only from what the student typed.
  * fieldsFromValues and valuesFromFields turn the card into a flat string record and back, for an
  * optional saved profile (topic, dates, yes boxes and fiscal year; never the note or free text).
  */
@@ -59,8 +58,6 @@ export interface DateField {
 export interface Topic {
   id: TopicId
   label: string
-  /** Short code for the machine readable strip. */
-  code: string
   /** Dates shown as single fields, in order; the first one carries id="message". */
   dates: DateField[]
   /** The optional job pair, drawn as one row (Unemployment days only). */
@@ -74,7 +71,6 @@ export const TOPICS: Topic[] = [
   {
     id: 'opt',
     label: 'OPT filing',
-    code: 'FILING<WINDOW',
     dates: [
       { key: 'programEnd', label: 'Program end date', short: 'Program end', required: true },
       { key: 'optRec', label: 'DSO recommended OPT on', short: 'DSO recommended OPT', required: false },
@@ -86,7 +82,6 @@ export const TOPICS: Topic[] = [
   {
     id: 'unemployment',
     label: 'Unemployment days',
-    code: 'UNEMPLOYMENT',
     dates: [
       { key: 'programEnd', label: 'Program end date', short: 'Program end', required: true },
       { key: 'eadStart', label: 'OPT EAD start date', short: 'EAD start', required: true },
@@ -98,7 +93,6 @@ export const TOPICS: Topic[] = [
   {
     id: 'stem',
     label: 'STEM OPT',
-    code: 'STEM<EXTENSION',
     dates: [
       { key: 'optEnd', label: 'OPT end date', short: 'OPT end', required: true },
       { key: 'stemRec', label: 'DSO recommended STEM OPT on', short: 'DSO recommended STEM', required: false },
@@ -117,7 +111,6 @@ export const TOPICS: Topic[] = [
   {
     id: 'capgap',
     label: 'Cap-gap',
-    code: 'CAP<GAP',
     dates: [{ key: 'optEnd', label: 'OPT end date', short: 'OPT end', required: true }],
     jobPair: false,
     check: {
@@ -226,34 +219,6 @@ export function composeMessage(topic: Topic, v: Values, today: string): string {
   const note = v.note.trim()
   if (note) s.push(/[.?!]$/.test(note) ? note : `${note}.`)
   return s.join(' ')
-}
-
-/** The dates of a topic in card order, as typed (empty ones left out). */
-export function typedDates(topic: Topic, v: Values): string[] {
-  const keys: DateKey[] = topic.dates.map((d) => d.key)
-  if (topic.jobPair) keys.push('jobStart', 'jobEnd')
-  return keys.map((k) => v[k]).filter((d) => validDate(d))
-}
-
-const MRZ_LEN = 40
-
-function mrzPad(text: string): string {
-  const clean = text.toUpperCase().replace(/[^A-Z0-9<]/g, '<')
-  return clean.length >= MRZ_LEN ? clean.slice(0, MRZ_LEN) : clean + '<'.repeat(MRZ_LEN - clean.length)
-}
-
-/**
- * Two lines in the style of a passport's machine readable zone, built only from what the student
- * typed: the topic code, then their dates (and fiscal year) with "<" fillers. Free text mode
- * passes the ISO dates found in the text.
- */
-export function mrzLines(code: string, dates: string[], extra = ''): [string, string] {
-  const line2 = [...dates.map((d) => d.replace(/-/g, '')), extra].filter(Boolean).join('<<')
-  return [mrzPad(`NIYAM<<F1<OPT<<${code}`), mrzPad(line2)]
-}
-
-export function datesInText(text: string): string[] {
-  return [...text.matchAll(/\b(\d{4}-\d{2}-\d{2})\b/g)].map((m) => m[1] ?? '').filter(validDate).slice(0, 4)
 }
 
 /** A flat string record of the card, for an optional saved profile. */

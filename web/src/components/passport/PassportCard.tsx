@@ -3,15 +3,15 @@
  * borrows the shape of a travel visa foil, as inspiration only: a colored header band over a sky
  * photo, a toolbar row, a photo slot on the left holding the Niyam mark (never a person), a two
  * column grid of mono labelled fields on the right, a faint guilloche, a small pale ghost of the
- * mark under the photo, a two line machine readable style strip built from what the student typed, and the line
+ * mark under the photo, and one centered closing line,
  * "Niyam work record. Not an official document." It imitates no real document: no seals, eagles,
  * flags, government or document names, control or document numbers, or security features.
  * Story beat: 1 (Hook). The same card is scanned in place after the first question is sent.
  *
  * Props: `state` drives the scan look (data-scan); `toolbar` sits in the row under the band (the
- * Guided or Free text toggle); `children` are the fields; `slot` is the bottom cell (actions or
+ * Self prompt or Guided toggle); `children` are the fields; `slot` is the bottom cell (actions or
  * the scan row), rendered with id="passport-scan" so App can glide to it; `stamps` are round
- * stamps laid over the photo corner; `mrz` is the two strip lines; `askedOn` is the formatted ask
+ * stamps laid over the photo corner; `askedOn` is the formatted ask
  * date, shown at the end of the toolbar row.
  */
 import { useRef, type ReactNode } from 'react'
@@ -27,11 +27,10 @@ interface Props {
   children: ReactNode
   slot: ReactNode
   stamps?: ReactNode
-  mrz: [string, string]
   askedOn: string
 }
 
-export function PassportCard({ state, toolbar, children, slot, stamps, mrz, askedOn }: Props) {
+export function PassportCard({ state, toolbar, children, slot, stamps, askedOn }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   useOffscreenPause(ref)
 
@@ -81,10 +80,6 @@ export function PassportCard({ state, toolbar, children, slot, stamps, mrz, aske
         {slot}
       </div>
 
-      <div className="pp-mrz" aria-hidden="true">
-        <span>{mrz[0]}</span>
-        <span>{mrz[1]}</span>
-      </div>
       <p className="pp-fine">Niyam work record. Not an official document.</p>
     </div>
   )
