@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://niyam-flame.vercel.app/sitemap.xml
